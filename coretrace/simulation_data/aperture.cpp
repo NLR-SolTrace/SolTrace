@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <cmath>
 #include <stdexcept>
+#include <typeinfo>
 #include <vector>
 
 // #include <iostream>
@@ -284,6 +285,15 @@ namespace SolTrace::Data
         jnode["arc_angle"] = this->arc_angle;
     }
 
+    bool Annulus::equals(const Aperture &other) const
+    {
+        const auto *typed = dynamic_cast<const Annulus *>(&other);
+        return typed != nullptr && typeid(*this) == typeid(*typed) &&
+               this->inner_radius == typed->inner_radius &&
+               this->outer_radius == typed->outer_radius &&
+               this->arc_angle == typed->arc_angle;
+    }
+
     Circle::Circle(const nlohmann::ordered_json &jnode)
         : Aperture(ApertureType::CIRCLE)
     {
@@ -337,6 +347,13 @@ namespace SolTrace::Data
         ApertureType type = ApertureType::CIRCLE;
         jnode["aperture_type"] = ApertureTypeMap.at(type);
         jnode["diameter"] = this->diameter;
+    }
+
+    bool Circle::equals(const Aperture &other) const
+    {
+        const auto *typed = dynamic_cast<const Circle *>(&other);
+        return typed != nullptr && typeid(*this) == typeid(*typed) &&
+               this->diameter == typed->diameter;
     }
 
     std::tuple<std::vector<double>, std::vector<int>>
@@ -462,6 +479,13 @@ namespace SolTrace::Data
         ApertureType type = ApertureType::EQUILATERAL_TRIANGLE;
         jnode["aperture_type"] = ApertureTypeMap.at(type);
         jnode["circumscribe_diameter"] = this->circumscribe_diameter;
+    }
+
+    bool EquilateralTriangle::equals(const Aperture &other) const
+    {
+        const auto *typed = dynamic_cast<const EquilateralTriangle *>(&other);
+        return typed != nullptr && typeid(*this) == typeid(*typed) &&
+               this->circumscribe_diameter == typed->circumscribe_diameter;
     }
 
     Hexagon::Hexagon(const nlohmann::ordered_json &jnode)
@@ -606,6 +630,13 @@ namespace SolTrace::Data
         jnode["circumscribe_diameter"] = this->circumscribe_diameter;
     }
 
+    bool Hexagon::equals(const Aperture &other) const
+    {
+        const auto *typed = dynamic_cast<const Hexagon *>(&other);
+        return typed != nullptr && typeid(*this) == typeid(*typed) &&
+               this->circumscribe_diameter == typed->circumscribe_diameter;
+    }
+
     IrregularTriangle::IrregularTriangle(double x1, double y1,
                                          double x2, double y2,
                                          double x3, double y3)
@@ -707,6 +738,15 @@ namespace SolTrace::Data
         jnode["y2"] = this->y2;
         jnode["x3"] = this->x3;
         jnode["y3"] = this->y3;
+    }
+
+    bool IrregularTriangle::equals(const Aperture &other) const
+    {
+        const auto *typed = dynamic_cast<const IrregularTriangle *>(&other);
+        return typed != nullptr && typeid(*this) == typeid(*typed) &&
+               this->x1 == typed->x1 && this->y1 == typed->y1 &&
+               this->x2 == typed->x2 && this->y2 == typed->y2 &&
+               this->x3 == typed->x3 && this->y3 == typed->y3;
     }
 
     IrregularQuadrilateral::IrregularQuadrilateral(double x1, double y1,
@@ -880,6 +920,17 @@ namespace SolTrace::Data
         jnode["y4"] = this->y4;
     }
 
+    bool IrregularQuadrilateral::equals(const Aperture &other) const
+    {
+        const auto *typed =
+            dynamic_cast<const IrregularQuadrilateral *>(&other);
+        return typed != nullptr && typeid(*this) == typeid(*typed) &&
+               this->x1 == typed->x1 && this->y1 == typed->y1 &&
+               this->x2 == typed->x2 && this->y2 == typed->y2 &&
+               this->x3 == typed->x3 && this->y3 == typed->y3 &&
+               this->x4 == typed->x4 && this->y4 == typed->y4;
+    }
+
     Rectangle::Rectangle(double xlen, double ylen)
         : Aperture(ApertureType::RECTANGLE),
           m_length(xlen, ylen)
@@ -959,6 +1010,16 @@ namespace SolTrace::Data
         jnode["y_length"] = m_length.y;
         jnode["x_coord"] = m_coord.x;
         jnode["y_coord"] = m_coord.y;
+    }
+
+    bool Rectangle::equals(const Aperture &other) const
+    {
+        const auto *typed = dynamic_cast<const Rectangle *>(&other);
+        return typed != nullptr && typeid(*this) == typeid(*typed) &&
+               this->x_length() == typed->x_length() &&
+               this->y_length() == typed->y_length() &&
+               this->x_coord() == typed->x_coord() &&
+               this->y_coord() == typed->y_coord();
     }
 
     std::tuple<std::vector<double>, std::vector<int>>

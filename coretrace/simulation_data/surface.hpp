@@ -14,12 +14,16 @@
 #ifndef SOLTRACE_SURFACE_H
 #define SOLTRACE_SURFACE_H
 
+#include <map>
 #include <memory>
+#include <string>
+#include <utility>
 #include <vector>
 #include <nlohmann/json.hpp>
 
 namespace SolTrace::Data
 {
+    struct Aperture;
 
     enum SurfaceType
     {
@@ -85,6 +89,10 @@ namespace SolTrace::Data
 
         virtual void write_json(nlohmann::ordered_json &jnode) const = 0;
 
+        virtual bool equals(const Surface &other) const = 0;
+
+        virtual void validate_with(const Aperture &) const {}
+
         virtual double z(double x, double y) const { return 0; }
 
         inline std::string get_type_string() const
@@ -133,6 +141,7 @@ namespace SolTrace::Data
         virtual void write_json(nlohmann::ordered_json &jnode) const override;
 
         virtual double z(double x, double y) const override;
+        bool equals(const Surface &other) const override;
 
     private:
         void validate() const override;
@@ -157,6 +166,8 @@ namespace SolTrace::Data
         virtual void write_json(nlohmann::ordered_json &jnode) const override;
 
         virtual double z(double x, double y) const override;
+        bool equals(const Surface &other) const override;
+        void validate_with(const Aperture &aperture) const override;
 
     private:
         void validate() const override;
@@ -173,6 +184,7 @@ namespace SolTrace::Data
                                   double &z_max) const override;
         virtual surface_ptr make_copy() const override;
         virtual void write_json(nlohmann::ordered_json &jnode) const override;
+        bool equals(const Surface &other) const override;
     };
 
     struct Parabola : public Surface
@@ -203,6 +215,7 @@ namespace SolTrace::Data
         virtual void write_json(nlohmann::ordered_json &jnode) const override;
 
         virtual double z(double x, double y) const override;
+        bool equals(const Surface &other) const override;
 
     private:
         void validate() const override;
@@ -234,6 +247,7 @@ namespace SolTrace::Data
         virtual void write_json(nlohmann::ordered_json &jnode) const override;
 
         virtual double z(double x, double y) const override;
+        bool equals(const Surface &other) const override;
 
     private:
         void validate() const override;

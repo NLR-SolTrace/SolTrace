@@ -17,6 +17,7 @@
 // Geometry and optics
 #include "aperture.hpp"
 #include "error_distributions.hpp"
+#include "geometry.hpp"
 #include "optical_properties.hpp"
 #include "surface.hpp"
 

@@ -23,6 +23,7 @@
 
 #include "container.hpp"
 #include "element.hpp"
+#include "geometry.hpp"
 #include "model_context.hpp"
 #include "model_state.hpp"
 #include "ray_source.hpp"
@@ -236,6 +237,31 @@ public:
         return this->model_state->optics.is_at_end(it);
     }
 
+    // Geometries are shared resources: many elements can use one entry, and
+    // a change to it affects all of them. IDs start at 0 and are not reused
+    // within the model.
+    GeometryRef add_geometry(const Geometry &geometry);
+    GeometryRef find_or_add_geometry(const Geometry &geometry);
+    GeometryRef get_geometry(geometry_id id) const;
+    Geometry *get_mutable_geometry(geometry_id id);
+    bool remove_geometry(geometry_id id);
+    void clear_geometries();
+
+    uint_fast64_t get_number_of_geometries() const
+    {
+        return this->model_state->geometries.size();
+    }
+
+    GeometryContainer::iterator get_geometry_iterator()
+    {
+        return this->model_state->geometries.get_iterator();
+    }
+
+    bool is_geometry_at_end(GeometryContainer::iterator it)
+    {
+        return this->model_state->geometries.is_at_end(it);
+    }
+
     /// @brief Set the number of rays to trace
     /// @param nrays number of rays to trace
     void set_number_of_rays(uint_fast64_t nrays)
@@ -376,6 +402,7 @@ private:
     // For loaders: recreates an entry with a saved ID
     OpticsRef restore_optical_property_set(optics_id id,
                                            const OpticalPropertySet& opt_set);
+    GeometryRef restore_geometry(geometry_id id, const Geometry &geometry);
 };
 
 } // namespace SolTrace::Data

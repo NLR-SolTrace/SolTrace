@@ -14,7 +14,11 @@
 #define SOLTRACE_APERTURE_H
 
 #include <cmath>
+#include <map>
 #include <memory>
+#include <string>
+#include <tuple>
+#include <utility>
 #include <vector>
 
 #include <glm/vec2.hpp>
@@ -24,6 +28,7 @@
 
 namespace SolTrace::Data
 {
+    struct Surface;
 
     // TODO: For apertures that do not include the origin, should the
     // "circumscribing" circle be centered at the origin? Or should it
@@ -159,6 +164,10 @@ namespace SolTrace::Data
          * @param jnode JSON node
          */
         virtual void write_json(nlohmann::ordered_json &jnode) const = 0;
+
+        virtual bool equals(const Aperture &other) const = 0;
+
+        virtual void validate_with(const Surface &) const {}
 
         /**
          * @brief Get the aperture type string
@@ -319,6 +328,7 @@ namespace SolTrace::Data
          */
         virtual std::tuple<std::vector<double>, std::vector<int>>
         triangulation() const override;
+        bool equals(const Aperture &other) const override;
 
     private:
         void validate() const override;
@@ -385,6 +395,7 @@ namespace SolTrace::Data
          */
         virtual std::tuple<std::vector<double>, std::vector<int>>
         triangulation() const override;
+        bool equals(const Aperture &other) const override;
 
     private:
         void validate() const override;
@@ -457,6 +468,7 @@ namespace SolTrace::Data
          */
         virtual std::tuple<std::vector<double>, std::vector<int>>
         triangulation() const override;
+        bool equals(const Aperture &other) const override;
 
     private:
         void validate() const override;
@@ -527,6 +539,7 @@ namespace SolTrace::Data
          */
         virtual std::tuple<std::vector<double>, std::vector<int>>
         triangulation() const override;
+        bool equals(const Aperture &other) const override;
 
     private:
         void validate() const override;
@@ -638,6 +651,7 @@ namespace SolTrace::Data
          */
         virtual std::tuple<std::vector<double>, std::vector<int>>
         triangulation() const override;
+        bool equals(const Aperture &other) const override;
     };
 
     // struct SingleAxisCurvatureSection : public Aperture
@@ -719,6 +733,7 @@ namespace SolTrace::Data
          */
         virtual std::tuple<std::vector<double>, std::vector<int>>
         triangulation() const override;
+        bool equals(const Aperture &other) const override;
 
     private:
         void validate() const override;
@@ -811,6 +826,7 @@ namespace SolTrace::Data
          */
         virtual std::tuple<std::vector<double>, std::vector<int>>
         triangulation() const override;
+        bool equals(const Aperture &other) const override;
 
         /**
          * @brief Ensure the x1-x3 diagonal is interior to the quadrilateral.

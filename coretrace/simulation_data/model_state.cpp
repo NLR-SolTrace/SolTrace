@@ -56,6 +56,7 @@ void ElementIdAllocator::reset()
 ModelState::ModelState() : identity_(std::make_shared<const ModelIdentity>())
 {
     this->optics = OpticsRegistry(this->token());
+    this->geometries = GeometryRegistry(this->token());
 }
 
 void ModelState::reset()
@@ -63,6 +64,7 @@ void ModelState::reset()
     this->identity_ = std::make_shared<const ModelIdentity>();
     this->ids.reset();
     this->optics = OpticsRegistry(this->token());
+    this->geometries = GeometryRegistry(this->token());
 }
 
 } // namespace SolTrace::Data

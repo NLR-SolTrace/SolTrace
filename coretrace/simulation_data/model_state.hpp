@@ -13,6 +13,7 @@
 #include <set>
 
 #include "element_id.hpp"
+#include "geometry.hpp"
 #include "model_identity.hpp"
 #include "optical_properties.hpp"
 
@@ -57,6 +58,7 @@ public:
 
     // Issues references stamped with this model's token
     OpticsRegistry optics;
+    GeometryRegistry geometries;
 
     // Both are set by the SimulationData that owns this state. An empty
     // `registrar` means the model cannot register elements.

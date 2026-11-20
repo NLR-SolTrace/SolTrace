@@ -23,6 +23,7 @@ set(SIMDATA_SRC
     aperture.cpp
     composite_element.cpp
     element.cpp
+    geometry.cpp
     json_schema.cpp
     matvec.cpp
     model_state.cpp
@@ -55,6 +56,7 @@ set(SIMDATA_HDRS
     element.hpp
     element_id.hpp
     error_distributions.hpp
+    geometry.hpp
     json_helpers.hpp
     json_schema.hpp
     simulation_data_export.hpp

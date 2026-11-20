@@ -79,6 +79,9 @@ using SolTrace::Data::make_aperture;
 using SolTrace::Data::make_ray_source;
 using SolTrace::Data::make_surface;
 using SolTrace::Data::make_surface_from_type;
+using SolTrace::Data::Geometry;
+using SolTrace::Data::GeometryRef;
+using SolTrace::Data::geometry_id;
 
 // File Input and Output
 using SolTrace::Data::kSchemaVersion;

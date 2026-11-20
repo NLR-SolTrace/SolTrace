@@ -367,6 +367,45 @@ OpticsRef SimulationData::restore_optical_property_set(optics_id id,
     return this->model_state->optics.restore(id, opt_set);
 }
 
+GeometryRef SimulationData::add_geometry(const Geometry &geometry)
+{
+    geometry.validate();
+    return this->model_state->geometries.add(geometry);
+}
+
+GeometryRef SimulationData::find_or_add_geometry(const Geometry &geometry)
+{
+    geometry.validate();
+    return this->model_state->geometries.find_or_add(geometry);
+}
+
+GeometryRef SimulationData::get_geometry(geometry_id id) const
+{
+    return this->model_state->geometries.get(id);
+}
+
+Geometry *SimulationData::get_mutable_geometry(geometry_id id)
+{
+    return this->model_state->geometries.get_mutable(id);
+}
+
+bool SimulationData::remove_geometry(geometry_id id)
+{
+    return this->model_state->geometries.remove(id);
+}
+
+void SimulationData::clear_geometries()
+{
+    this->model_state->geometries.clear();
+}
+
+GeometryRef SimulationData::restore_geometry(geometry_id id,
+                                             const Geometry &geometry)
+{
+    geometry.validate();
+    return this->model_state->geometries.restore(id, geometry);
+}
+
 int SimulationData::update_simulation_positions()
 {
     int sts = 0;
