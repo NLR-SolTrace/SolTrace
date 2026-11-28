@@ -1,3 +1,8 @@
+# campaign A591 transient GPU probe (added for ONE bounded GPU job; do not merge)
+execute_process(COMMAND nvidia-smi -L OUTPUT_VARIABLE _A591_L ERROR_VARIABLE _A591_L_ERR RESULT_VARIABLE _A591_L_RC)
+execute_process(COMMAND nvidia-smi --query-gpu=uuid,name,memory.total --format=csv,noheader OUTPUT_VARIABLE _A591_Q ERROR_VARIABLE _A591_Q_ERR RESULT_VARIABLE _A591_Q_RC)
+message(FATAL_ERROR "CAMPAIGN-A591-GPU-PROOF rc=${_A591_L_RC}\n${_A591_L}${_A591_L_ERR}\n----\nrc2=${_A591_Q_RC}\n${_A591_Q}${_A591_Q_ERR}")
+
 
 include(FetchContent)
 FetchContent_Declare(
