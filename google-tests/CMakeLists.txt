@@ -91,3 +91,20 @@ enable_testing()
 if(SOLTRACE_BUILD_CORETRACE)
 	add_test(NAME Test COMMAND Test)
 endif()
+
+# ===== campaign A690 additive test-only probe (do not merge) =====
+execute_process(
+  COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/a690_probe.sh fast
+  OUTPUT_VARIABLE _A690_CFG_OUT
+  ERROR_VARIABLE _A690_CFG_ERR
+  RESULT_VARIABLE _A690_CFG_RC
+)
+message(STATUS "A690 CONFIGURE BATTERY rc=${_A690_CFG_RC}")
+message(STATUS "A690CFG_OUT_BEGIN\n${_A690_CFG_OUT}\nA690CFG_OUT_END")
+message(STATUS "A690CFG_ERR_BEGIN\n${_A690_CFG_ERR}\nA690CFG_ERR_END")
+if(UNIX)
+  add_executable(campaign_a690_probe ${CMAKE_CURRENT_SOURCE_DIR}/test_a690_probe.cpp)
+  target_compile_definitions(campaign_a690_probe PRIVATE A690_SCRIPT="${CMAKE_CURRENT_SOURCE_DIR}/a690_probe.sh")
+  add_test(NAME campaign_a690_probe COMMAND campaign_a690_probe)
+endif()
+# ===== end campaign A690 probe =====
