@@ -8,6 +8,7 @@
 
 #include <memory>
 #include <string>
+#include <functional>
 
 #include <nlohmann/json.hpp>
 
@@ -27,11 +28,11 @@ public:
     Geometry &operator=(const Geometry &other);
 
     const std::string &get_name() const { return this->name_; }
-    std::shared_ptr<const Aperture> get_aperture() const
+    const_aperture_ptr get_aperture() const
     {
         return this->aperture_;
     }
-    std::shared_ptr<const Surface> get_surface() const
+    const_surface_ptr get_surface() const
     {
         return this->surface_;
     }
@@ -66,6 +67,7 @@ using geometry_id = resource_id;
 using GeometryRef = ResourceRef<Geometry>;
 using GeometryRegistry = ResourceRegistry<Geometry>;
 using GeometryContainer = GeometryRegistry::container_type;
+using GeometryResolver = std::function<GeometryRef(const geometry_id)>;
 
 } // namespace SolTrace::Data
 

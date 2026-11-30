@@ -14,8 +14,8 @@
 
 using SolTrace::Runner::RunnerStatus;
 
-static OpticsRef
-add_plate_optics(SimulationData& sd, DistributionType distribution)
+static OpticsRef add_plate_optics(SimulationData&  sd,
+                                  DistributionType distribution)
 {
     OpticalPropertySet plate_optics(InteractionType::REFLECTION,
                                     "plate_optics");
@@ -51,8 +51,8 @@ TEST(OpticalErrors, Disabled)
     auto plate = new_element<SingleElement>(sd);
     plate->set_origin(0, 0, 0);
     plate->set_aim_vector(0, 0, 100); // Face up towards sun
-    plate->set_surface(make_surface<Flat>());
-    plate->set_aperture(make_aperture<Rectangle>(5, 5));
+    set_element_shape(
+        sd, plate, make_aperture<Rectangle>(5, 5), make_surface<Flat>());
     plate->set_name("plate");
     plate->set_optical_property_set(
         add_plate_optics(sd, DistributionType::GAUSSIAN));
@@ -150,8 +150,8 @@ TEST(OpticalErrors, None)
     auto plate = new_element<SingleElement>(sd);
     plate->set_origin(0, 0, 0);
     plate->set_aim_vector(0, 0, 100); // Face up towards sun
-    plate->set_surface(make_surface<Flat>());
-    plate->set_aperture(make_aperture<Rectangle>(5, 5));
+    set_element_shape(
+        sd, plate, make_aperture<Rectangle>(5, 5), make_surface<Flat>());
     plate->set_name("plate");
     plate->set_optical_property_set(
         add_plate_optics(sd, DistributionType::NONE));
@@ -249,8 +249,8 @@ TEST(OpticalErrors, Gaussian)
     auto plate = new_element<SingleElement>(sd);
     plate->set_origin(0, 0, 0);
     plate->set_aim_vector(0, 0, 100); // Face up towards sun
-    plate->set_surface(make_surface<Flat>());
-    plate->set_aperture(make_aperture<Rectangle>(5, 5));
+    set_element_shape(
+        sd, plate, make_aperture<Rectangle>(5, 5), make_surface<Flat>());
     plate->set_name("plate");
     plate->set_optical_property_set(
         add_plate_optics(sd, DistributionType::GAUSSIAN));
@@ -347,8 +347,8 @@ TEST(OpticalErrors, Pillbox)
     auto plate = new_element<SingleElement>(sd);
     plate->set_origin(0, 0, 0);
     plate->set_aim_vector(0, 0, 100); // Face up towards sun
-    plate->set_surface(make_surface<Flat>());
-    plate->set_aperture(make_aperture<Rectangle>(5, 5));
+    set_element_shape(
+        sd, plate, make_aperture<Rectangle>(5, 5), make_surface<Flat>());
     plate->set_name("plate");
     plate->set_optical_property_set(
         add_plate_optics(sd, DistributionType::PILLBOX));
@@ -439,8 +439,8 @@ TEST(OpticalErrors, DiffuseIsLambertian)
     auto plate = new_element<SingleElement>(simulation);
     plate->set_origin(0.0, 0.0, 0.0);
     plate->set_aim_vector(normal.x, normal.y, normal.z);
-    plate->set_surface(make_surface<Flat>());
-    plate->set_aperture(make_aperture<Rectangle>(40.0, 40.0));
+    set_element_shape(
+        sd, plate, make_aperture<Rectangle>(40.0, 40.0), make_surface<Flat>());
     plate->set_optical_property_set(
         add_plate_optics(simulation, DistributionType::DIFFUSE));
     attach_child(stage, plate);
@@ -514,8 +514,8 @@ TEST(OpticalErrors, DiffuseUsesSurfaceNormal)
     auto plate = new_element<SingleElement>(simulation);
     plate->set_origin(0.0, 0.0, 0.0);
     plate->set_aim_vector(normal.x, normal.y, normal.z);
-    plate->set_surface(make_surface<Flat>());
-    plate->set_aperture(make_aperture<Rectangle>(40.0, 40.0));
+    set_element_shape(
+        sd, plate, make_aperture<Rectangle>(40.0, 40.0), make_surface<Flat>());
     plate->set_optical_property_set(
         add_plate_optics(simulation, DistributionType::DIFFUSE));
     attach_child(stage, plate);

@@ -54,6 +54,7 @@ namespace SolTrace::Data
 
     struct Surface;
     using surface_ptr = std::shared_ptr<Surface>;
+    using const_surface_ptr = std::shared_ptr<const Surface>;
 
     template <typename S, typename... Args>
     inline auto make_surface(Args &&...args)
@@ -69,7 +70,7 @@ namespace SolTrace::Data
         Surface(SurfaceType st) : my_type(st) {}
         virtual ~Surface() {}
 
-        SurfaceType get_type() { return my_type; }
+        SurfaceType get_type() const { return my_type; }
 
         virtual void bounding_box(const double x_minmax[2],
                                   const double y_minmax[2],

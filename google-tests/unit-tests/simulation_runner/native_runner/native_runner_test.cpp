@@ -177,8 +177,10 @@ TEST(NativeRunner, SetupReportsOpticsRemovedAfterCommit)
 
     auto stage = sd.create_element<StageElement>(0);
     auto mirror = stage->create_child<SingleElement>();
-    mirror->set_aperture(make_aperture<Rectangle>(10.0, 10.0));
-    mirror->set_surface(make_surface<Flat>());
+    set_element_shape(sd,
+                      mirror,
+                      make_aperture<Rectangle>(10.0, 10.0),
+                      make_surface<Flat>());
     mirror->set_optical_property_set(optics);
     stage.commit();
 
@@ -922,8 +924,10 @@ TEST(NativeRunner, MaxRaysReturnsPartialResults)
     for (int k = 0; k < NUM_ELEMENTS; ++k)
     {
         auto el = my_st->create_child<SingleElement>();
-        el->set_aperture(SolTrace::Data::make_aperture<Circle>(2.0));
-        el->set_surface(SolTrace::Data::make_surface<Flat>());
+        set_element_shape(my_sim,
+                          el,
+                          SolTrace::Data::make_aperture<Circle>(2.0),
+                          SolTrace::Data::make_surface<Flat>());
         el->set_reference_frame_geometry(glm::dvec3(x[k], y[k], 0.0),
                                          glm::dvec3(-x[k], -y[k], 1.0),
                                          0.0);

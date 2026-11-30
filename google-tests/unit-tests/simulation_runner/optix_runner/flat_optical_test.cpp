@@ -30,8 +30,8 @@ void make_default_sd(SimulationData& sd, element_ptr& plate)
 	plate = new_element<SingleElement>(sd);
 	plate->set_origin(0, 0, 50);
 	plate->set_aim_vector(0, 0, 100);	// Face up towards sun
-	plate->set_surface(make_surface<Flat>());
-	plate->set_aperture(make_aperture<Rectangle>(5, 5));
+	set_element_shape(sd, plate, make_aperture<Rectangle>(5, 5),
+	                  make_surface<Flat>());
 	InteractionType itype = InteractionType::REFLECTION;
 	DistributionType dtype = DistributionType::NONE;	// No errors
 	double transmissivity = 0;

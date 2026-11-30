@@ -37,8 +37,11 @@ namespace
         auto optics_ref = sd.add_optical_property_set(mirror_optics);
 
         auto mirror = new_element<SingleElement>(sd);
-        mirror->set_aperture(SolTrace::Data::make_aperture<Circle>(5.0));
-        mirror->set_surface(SolTrace::Data::make_surface<Flat>());
+        set_element_shape(
+            sd,
+            mirror,
+            SolTrace::Data::make_aperture<Circle>(5.0),
+            SolTrace::Data::make_surface<Flat>());
         mirror->set_reference_frame_geometry(
             glm::dvec3(0.0, 0.0, 0.0),
             glm::dvec3(std::sin(incidence_angle_rad), 0.0, std::cos(incidence_angle_rad)),

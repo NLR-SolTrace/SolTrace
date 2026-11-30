@@ -29,12 +29,10 @@ TEST(SimulationData, AddPartiallyConfiguredSingleElementThrowsError)
 {
     SimulationData my_sim;
 
-    // Create a SingleElement with only aperture set (missing surface)
+    // A missing shared geometry leaves the element unconfigured.
     auto partially_configured = new_element<SingleElement>(my_sim);
-    auto aperture = SolTrace::Data::make_aperture<SolTrace::Data::Rectangle>(1.0, 1.0);
-    partially_configured->set_aperture(aperture);
 
-    // Adding a partially configured element should throw an exception
+    // Adding an unconfigured element should throw an exception
     EXPECT_THROW(register_element(my_sim, partially_configured), std::invalid_argument);
 
     // The element should not be added to the simulation

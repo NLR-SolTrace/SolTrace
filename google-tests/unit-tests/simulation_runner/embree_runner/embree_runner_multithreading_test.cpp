@@ -184,8 +184,10 @@ TEST(EmbreeRunner, MaxRaysReturnsPartialResultsMultiThread)
     for (int k = 0; k < NUM_ELEMENTS; ++k)
     {
         auto el = my_st->create_child<SingleElement>();
-        el->set_aperture(SolTrace::Data::make_aperture<Circle>(2.0));
-        el->set_surface(SolTrace::Data::make_surface<Flat>());
+        el->set_geometry(sd.find_or_add_geometry(SolTrace::Data::Geometry(
+            "Multithread test",
+            SolTrace::Data::make_aperture<SolTrace::Data::Circle>(2.0),
+            SolTrace::Data::make_surface<SolTrace::Data::Flat>())));
         el->set_reference_frame_geometry(glm::dvec3(x[k], y[k], 0.0),
                                          glm::dvec3(-x[k], -y[k], 1.0),
                                          0.0);

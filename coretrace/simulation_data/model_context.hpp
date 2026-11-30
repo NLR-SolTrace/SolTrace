@@ -64,6 +64,20 @@ public:
         return state != nullptr ? state->token() : ModelToken();
     }
 
+    GeometryRef find_or_add_geometry(const Geometry &geometry,
+                                     const ModelToken &expected_token) const
+    {
+        auto state = this->lock();
+        if (!same_model(expected_token, state->token()))
+        {
+            throw std::invalid_argument(
+                "ModelContext: the model was cleared after this element was "
+                "created");
+        }
+        geometry.validate();
+        return state->geometries.find_or_add(geometry);
+    }
+
 private:
     template <class>
     friend class PendingElement;

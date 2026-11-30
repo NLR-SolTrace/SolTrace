@@ -46,8 +46,8 @@ void make_tilted_plate_sd(SimulationData& sd,
     const double theta = incidence_angle_deg * D2R;
     plate->set_aim_vector(
         0, 100.0 * std::sin(theta), 50.0 + 100.0 * std::cos(theta));
-    plate->set_surface(make_surface<Flat>());
-    plate->set_aperture(make_aperture<Rectangle>(5, 5));
+    set_element_shape(sd, plate, make_aperture<Rectangle>(5, 5),
+                      make_surface<Flat>());
     plate->set_name("plate");
 
     // Placeholder optics; tests mutate this in place via
@@ -396,8 +396,8 @@ void make_mirror_and_target_sd(SimulationData& sd,
     mirror->set_aim_vector(mirror_x,
                            mirror_y + 100.0 * std::sin(theta),
                            mirror_z + 100.0 * std::cos(theta));
-    mirror->set_surface(make_surface<Flat>());
-    mirror->set_aperture(make_aperture<Rectangle>(5, 5));
+    set_element_shape(sd, mirror, make_aperture<Rectangle>(5, 5),
+                      make_surface<Flat>());
     mirror->set_name("mirror");
 
     OpticalPropertySet mirror_optics(
@@ -420,8 +420,8 @@ void make_mirror_and_target_sd(SimulationData& sd,
     target->set_origin(target_x, target_y, target_z);
     target->set_aim_vector(
         target_x - 100.0 * rx, target_y - 100.0 * ry, target_z - 100.0 * rz);
-    target->set_surface(make_surface<Flat>());
-    target->set_aperture(make_aperture<Rectangle>(10, 10));
+    set_element_shape(sd, target, make_aperture<Rectangle>(10, 10),
+                      make_surface<Flat>());
     target->set_name("target");
 
     OpticalPropertySet target_optics(
@@ -512,8 +512,8 @@ void make_refracting_plate_and_target_sd(SimulationData& sd,
     plate->set_aim_vector(plate_x,
                          plate_y + normal_sign * 100.0 * std::sin(theta),
                          plate_z + normal_sign * 100.0 * std::cos(theta));
-    plate->set_surface(make_surface<Flat>());
-    plate->set_aperture(make_aperture<Rectangle>(5, 5));
+    set_element_shape(sd, plate, make_aperture<Rectangle>(5, 5),
+                      make_surface<Flat>());
     plate->set_name("plate");
 
     OpticalPropertySet plate_optics(InteractionType::REFRACTION,
@@ -553,8 +553,8 @@ void make_refracting_plate_and_target_sd(SimulationData& sd,
     target->set_origin(target_x, target_y, target_z);
     target->set_aim_vector(
         target_x, target_y - 100.0 * dt_y, target_z - 100.0 * dt_z);
-    target->set_surface(make_surface<Flat>());
-    target->set_aperture(make_aperture<Rectangle>(10, 10));
+    set_element_shape(sd, target, make_aperture<Rectangle>(10, 10),
+                      make_surface<Flat>());
     target->set_name("target");
 
     OpticalPropertySet target_optics(

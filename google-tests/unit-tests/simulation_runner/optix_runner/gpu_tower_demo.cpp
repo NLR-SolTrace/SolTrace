@@ -32,8 +32,10 @@ TEST(GpuTowerDemo, OptixRunnerWithStages)
     auto absorber = new_element<SingleElement>(sd);
     absorber->set_origin(0.0, 0.0, 10.0);
     absorber->set_aim_vector(0.0, 5.0, 0.0);
-    absorber->set_surface(make_surface<Flat>());
-    absorber->set_aperture(make_aperture<Rectangle>(2.0, 2.0));
+    set_element_shape(sd,
+                      absorber,
+                      make_aperture<Rectangle>(2.0, 2.0),
+                      make_surface<Flat>());
 
     SolTrace::Data::OpticalPropertySet absorber_optics(
         InteractionType::REFLECTION,
@@ -109,8 +111,10 @@ TEST(GpuTowerDemo, OptixRunnerWithStages)
         // // Could also be set in radians
         // el->set_zrot_radians(PI / 3.0 * i);
 
-        el->set_surface(make_surface<Flat>());
-        el->set_aperture(make_aperture<Rectangle>(1.0, 1.95));
+        set_element_shape(sd,
+                          el,
+                          make_aperture<Rectangle>(1.0, 1.95),
+                          make_surface<Flat>());
 
         std::stringstream name;
         name << "Reflector " << i;
@@ -185,8 +189,10 @@ static void setup_tower_sd(SimulationData &sd, uint_fast64_t nrays)
     auto absorber = new_element<SingleElement>(sd);
     absorber->set_origin(0.0, 0.0, 10.0);
     absorber->set_aim_vector(0.0, 5.0, 0.0);
-    absorber->set_surface(make_surface<Flat>());
-    absorber->set_aperture(make_aperture<Rectangle>(2.0, 2.0));
+    set_element_shape(sd,
+                      absorber,
+                      make_aperture<Rectangle>(2.0, 2.0),
+                      make_surface<Flat>());
     SolTrace::Data::OpticalPropertySet absorber_optics(
         InteractionType::REFLECTION,
         0.0,
@@ -225,8 +231,10 @@ static void setup_tower_sd(SimulationData &sd, uint_fast64_t nrays)
         glm::dvec3 avec = 0.5 * rvec + 0.5 * svec;
         el->set_aim_vector(pos + 100.0 * avec);
         el->set_zrot(30.0 * i);
-        el->set_surface(make_surface<Flat>());
-        el->set_aperture(make_aperture<Rectangle>(1.0, 1.95));
+        set_element_shape(sd,
+                          el,
+                          make_aperture<Rectangle>(1.0, 1.95),
+                          make_surface<Flat>());
         attach_child(st0, el);
     }
 

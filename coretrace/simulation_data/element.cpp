@@ -73,6 +73,23 @@ ElementBase::~ElementBase()
     return;
 }
 
+std::string ElementBase::make_geometry_name(const std::string &template_type,
+                                            const std::string &part) const
+{
+    const std::string &template_name = this->get_name();
+    return (template_name.empty() ? template_type : template_name) + " " +
+           part;
+}
+
+GeometryRef ElementBase::create_shared_geometry(const std::string &name,
+                                                aperture_ptr aperture,
+                                                surface_ptr surface) const
+{
+    Geometry geometry(name, std::move(aperture), std::move(surface));
+    return this->model_context.find_or_add_geometry(geometry,
+                                                     this->model_token);
+}
+
 // ElementContainer::iterator ElementBase::get_iterator()
 // {
 //     return empty_container.get_iterator();

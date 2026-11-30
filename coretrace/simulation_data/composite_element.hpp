@@ -36,7 +36,8 @@ namespace SolTrace::Data
         explicit CompositeElement(ElementKey key);
         CompositeElement(ElementKey key,
             const nlohmann::ordered_json& jnode,
-            const OpticalPropertySetResolver& resolve_optics);
+            const OpticalPropertySetResolver& resolve_optics,
+            const GeometryResolver& resolve_geometry);
         virtual ~CompositeElement();
 
         /**
@@ -74,41 +75,20 @@ namespace SolTrace::Data
         virtual uint_fast64_t get_number_of_elements() const override;
 
         // Element interface functions
-        /**
-         * @brief Get aperture pointer (always null for composite elements)
-         * @return nullptr (composite elements don't have apertures)
-         */
-        virtual const aperture_ptr get_aperture() const override { return nullptr; }
-
-        /**
-         * @brief Get aperture pointer (always null for composite elements)
-         * @return nullptr (composite elements don't have apertures)
-         */
-        virtual aperture_ptr get_aperture() override { return nullptr; }
-
-        /**
-         * @brief Set aperture (no-op for composite elements)
-         * @param aperture_ptr Ignored for composite elements
-         */
-        virtual void set_aperture(aperture_ptr) override {}
-
-        /**
-         * @brief Get surface pointer (always null for composite elements)
-         * @return nullptr (composite elements don't have surfaces)
-         */
-        virtual const surface_ptr get_surface() const override { return nullptr; }
-
-        /**
-         * @brief Get surface pointer (always null for composite elements)
-         * @return nullptr (composite elements don't have surfaces)
-         */
-        virtual surface_ptr get_surface() override { return nullptr; }
-
-        /**
-         * @brief Set surface (no-op for composite elements)
-         * @param surface_ptr Ignored for composite elements
-         */
-        virtual void set_surface(surface_ptr) override {}
+        GeometryRef get_geometry() const override { return {}; }
+        geometry_id get_geometry_id() const override
+        {
+            return RESOURCE_ID_UNASSIGNED;
+        }
+        const_aperture_ptr get_aperture() const override
+        {
+            return nullptr;
+        }
+        const_surface_ptr get_surface() const override
+        {
+            return nullptr;
+        }
+        void set_geometry(const GeometryRef&) override {}
 
         /**
          * @brief Get optical propertiy set id (always undefined for composite elements)

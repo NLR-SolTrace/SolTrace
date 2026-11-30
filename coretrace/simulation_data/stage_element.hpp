@@ -23,7 +23,8 @@ public:
     StageElement(ElementKey key, int_fast64_t stage);
     StageElement(ElementKey key,
         const nlohmann::ordered_json& jnode,
-        const OpticalPropertySetResolver& resolve_optics);
+        const OpticalPropertySetResolver& resolve_optics,
+        const GeometryResolver& resolve_geometry);
     ~StageElement();
     virtual bool is_stage() const override { return true; }
     virtual void write_json(nlohmann::ordered_json& jnode) const override;

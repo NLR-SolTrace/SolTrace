@@ -31,11 +31,39 @@ OpticsRef add_optics(SimulationData &sd)
     return sd.add_optical_property_set(opt_set);
 }
 
-void configure(SingleElement &el, const OpticsRef &optics)
+void configure(SimulationData &sd, SingleElement &el, const OpticsRef &optics)
 {
-    el.set_aperture(make_aperture<Rectangle>(1.0, 1.0));
-    el.set_surface(make_surface<Flat>());
+    el.set_geometry(sd.find_or_add_geometry(
+        Geometry("Creation test", make_aperture<Rectangle>(1.0, 1.0),
+                 make_surface<Flat>())));
     el.set_optical_property_set(optics);
+}
+
+void inline_geometries_for_legacy_schema(nlohmann::ordered_json &root)
+{
+    const auto geometries = root.at("geometries");
+    std::function<void(nlohmann::ordered_json &)> process =
+        [&](nlohmann::ordered_json &element) {
+            if (element.contains("geom_id")) {
+                const auto geometry =
+                    geometries.at(std::to_string(
+                        element.at("geom_id").get<geometry_id>()));
+                element["aperture"] = geometry.at("aperture");
+                element["surface"] = geometry.at("surface");
+                element.erase("geom_id");
+            }
+            if (element.contains("elements") &&
+                element["elements"].is_structured()) {
+                for (auto &[key, child] : element["elements"].items()) {
+                    process(child);
+                }
+            }
+        };
+    for (auto &[key, element] : root.at("elements").items()) {
+        process(element);
+    }
+    root.erase("geometries");
+    root["schema_version"] = "2026.07.15";
 }
 
 } // namespace
@@ -50,9 +78,9 @@ TEST(ElementCreation, CommitRegistersTheWholeTreeInCreationOrder)
     auto child1 = comp->create_child<SingleElement>();
     auto child2 = comp->create_child<SingleElement>();
     auto direct = stage->create_child<SingleElement>();
-    configure(*child1, optics);
-    configure(*child2, optics);
-    configure(*direct, optics);
+    configure(sd, *child1, optics);
+    configure(sd, *child2, optics);
+    configure(sd, *direct, optics);
 
     EXPECT_EQ(stage.id(), 1);
     EXPECT_EQ(comp->get_id(), 2);
@@ -83,7 +111,7 @@ TEST(ElementCreation, ChildrenAddedLateCountAndJoinTheStage)
     EXPECT_EQ(stage->get_number_of_elements(), 0);
 
     auto child = comp->create_child<SingleElement>();
-    configure(*child, optics);
+    configure(sd, *child, optics);
     EXPECT_EQ(comp->get_number_of_elements(), 1);
     EXPECT_EQ(stage->get_number_of_elements(), 1);
     EXPECT_EQ(child->get_stage(), 3);
@@ -112,7 +140,7 @@ TEST(ElementCreation, CreateChildThrowsAfterRegistrationOrClear)
     auto optics = add_optics(sd);
 
     auto comp = sd.create_element<CompositeElement>();
-    configure(*comp->create_child<SingleElement>(), optics);
+    configure(sd, *comp->create_child<SingleElement>(), optics);
     comp.commit();
     EXPECT_THROW(comp->create_child<SingleElement>(), std::invalid_argument);
 
@@ -128,7 +156,7 @@ TEST(ElementCreation, AddChildReturnsTheChildIdAndEmptiesTheHandle)
 
     auto comp = sd.create_element<CompositeElement>();
     auto child = sd.create_element<SingleElement>();
-    configure(*child, optics);
+    configure(sd, *child, optics);
     const element_id child_id = child.id();
 
     EXPECT_EQ(comp->add_child(std::move(child)), child_id);
@@ -156,7 +184,7 @@ TEST(ElementCreation, AddChildFailuresLeaveTheHandleUsable)
 
     // A child that is already registered
     auto done = sd.create_element<SingleElement>();
-    configure(*done, optics);
+    configure(sd, *done, optics);
     done.commit();
     EXPECT_EQ(comp->add_child(std::move(done)), ELEMENT_ALREADY_REGISTERED);
     EXPECT_NE(done.get(), nullptr);
@@ -168,7 +196,7 @@ TEST(ElementCreation, AddChildFailuresLeaveTheHandleUsable)
 
     // A registered composite cannot take children
     auto registered = sd.create_element<CompositeElement>();
-    configure(*registered->create_child<SingleElement>(), optics);
+    configure(sd, *registered->create_child<SingleElement>(), optics);
     registered.commit();
     auto late = sd.create_element<SingleElement>();
     EXPECT_EQ(registered->add_child(std::move(late)), ELEMENT_INVALID_SETUP);
@@ -185,14 +213,14 @@ TEST(ElementCreation, FailedCommitRegistersNothingAndCanBeRetried)
     auto comp = sd.create_element<CompositeElement>();
     auto good = comp->create_child<SingleElement>();
     auto bad = comp->create_child<SingleElement>();
-    configure(*good, optics);
+    configure(sd, *good, optics);
 
     EXPECT_THROW(comp.commit(), std::invalid_argument);
     EXPECT_EQ(sd.get_number_of_elements(), 0);
     EXPECT_EQ(sd.get_element(comp.id()), nullptr);
     EXPECT_EQ(sd.get_element(good->get_id()), nullptr);
 
-    configure(*bad, optics);
+    configure(sd, *bad, optics);
     EXPECT_EQ(comp.commit(), comp.id());
     EXPECT_EQ(sd.get_number_of_elements(), 2);
 
@@ -206,7 +234,7 @@ TEST(ElementCreation, RemovedElementKeepsItsIdAndCannotBeCommittedAgain)
     auto optics = add_optics(sd);
 
     auto el = sd.create_element<SingleElement>();
-    configure(*el, optics);
+    configure(sd, *el, optics);
     const element_id id = el.commit();
 
     EXPECT_EQ(sd.remove_element(id), 1);
@@ -223,7 +251,7 @@ TEST(ElementCreation, RemoveElementMaintainsTheGroupIndex)
     SimulationData original;
     auto optics = add_optics(original);
     auto el = original.create_element<SingleElement>();
-    configure(*el, optics);
+    configure(original, *el, optics);
     el.commit();
 
     const auto path = std::filesystem::temp_directory_path() /
@@ -278,13 +306,13 @@ struct SavedModel
         auto comp  = stage->create_child<CompositeElement>();
         auto c1    = comp->create_child<SingleElement>();
         auto c2    = comp->create_child<SingleElement>();
-        configure(*c1, optics);
-        configure(*c2, optics);
+        configure(sd, *c1, optics);
+        configure(sd, *c2, optics);
 
         auto gap = stage->create_child<SingleElement>();
-        configure(*gap, optics);
+        configure(sd, *gap, optics);
         auto direct = stage->create_child<SingleElement>();
-        configure(*direct, optics);
+        configure(sd, *direct, optics);
 
         // Leave the gap's ID unused, so the saved IDs are not contiguous
         stage->remove_element(gap->get_id());
@@ -360,7 +388,7 @@ TEST(ElementIdsJson, LegacyParabolaUpgradePreservesNestedIds)
     model.sd.export_json_file(path.string());
 
     auto root = read_json(path);
-    root["schema_version"] = "2026.07.15";
+    inline_geometries_for_legacy_schema(root);
     ASSERT_EQ(root["elements"].size(), 1u);
     auto &stage = root["elements"].begin().value();
     auto &comp = stage.at("elements").at(std::to_string(model.comp_id));
@@ -381,7 +409,7 @@ TEST(ElementIdsJson, LegacyParabolaUpgradePreservesNestedIds)
     auto loaded_child = std::dynamic_pointer_cast<SingleElement>(
         loaded.get_element(model.child1_id));
     ASSERT_NE(loaded_child, nullptr);
-    auto parabola = std::dynamic_pointer_cast<Parabola>(
+    auto parabola = std::dynamic_pointer_cast<const Parabola>(
         loaded_child->get_surface());
     ASSERT_NE(parabola, nullptr);
     EXPECT_DOUBLE_EQ(parabola->vertex_curv_x, 0.25);
@@ -395,7 +423,11 @@ TEST(ElementIdsJson, LegacyParabolaUpgradePreservesNestedIds)
         upgraded_stage.at("elements").at(std::to_string(model.comp_id));
     const auto &upgraded_child =
         upgraded_comp.at("elements").at(std::to_string(model.child1_id));
-    const auto &surface = upgraded_child.at("surface");
+    const auto &geometry = upgraded.at("geometries")
+                               .at(std::to_string(
+                                   upgraded_child.at("geom_id")
+                                       .get<geometry_id>()));
+    const auto &surface = geometry.at("surface");
     EXPECT_EQ(upgraded_child.at("my_id"), model.child1_id);
     EXPECT_DOUBLE_EQ(surface.at("vertex_curv_x").get<double>(), 0.25);
     EXPECT_DOUBLE_EQ(surface.at("vertex_curv_y").get<double>(), 0.125);
@@ -462,8 +494,8 @@ TEST(ElementIdsJson, ChildrenAreKeyedAndOrderedByElementId)
     auto comp  = stage->create_child<CompositeElement>();
     auto a     = comp->create_child<SingleElement>();
     auto b     = comp->create_child<SingleElement>();
-    configure(*a, optics);
-    configure(*b, optics);
+    configure(sd, *a, optics);
+    configure(sd, *b, optics);
 
     std::vector<element_id> keys;
     for (auto it = comp->get_const_iterator(); !comp->is_at_end(it); ++it)
@@ -570,8 +602,8 @@ TEST(OpticsIdsJson, OpticsIdsSurviveWriteReadIncludingGaps)
     auto a = stage->create_child<SingleElement>();
     auto b = stage->create_child<SingleElement>();
     auto plane = stage->create_child<VirtualPlane>(1.0, 1.0);
-    configure(*a, first);
-    configure(*b, last);
+    configure(sd, *a, first);
+    configure(sd, *b, last);
     stage.commit();
 
     const auto path = temp_json("soltrace_optics_ids.json");

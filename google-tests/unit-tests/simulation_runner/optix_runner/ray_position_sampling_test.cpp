@@ -111,8 +111,10 @@ namespace
         auto plate = new_element<SingleElement>(sd);
         plate->set_origin(0, 0, 50);
         plate->set_aim_vector(0, 0, 100);
-        plate->set_surface(make_surface<Flat>());
-        plate->set_aperture(make_aperture<Rectangle>(200, 200));
+        set_element_shape(sd,
+                          plate,
+                          make_aperture<Rectangle>(200, 200),
+                          make_surface<Flat>());
         SolTrace::Data::OpticalPropertySet plate_optics(
             SolTrace::Data::InteractionType::REFLECTION,
             0.0,

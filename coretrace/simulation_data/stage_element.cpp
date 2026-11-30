@@ -17,8 +17,9 @@ StageElement::StageElement(ElementKey key, int_fast64_t stage)
 
 StageElement::StageElement(ElementKey key,
     const nlohmann::ordered_json& jnode,
-    const OpticalPropertySetResolver& resolve_optics) 
-    : CompositeElement(key, jnode, resolve_optics)
+    const OpticalPropertySetResolver& resolve_optics,
+    const GeometryResolver& resolve_geometry)
+    : CompositeElement(key, jnode, resolve_optics, resolve_geometry)
 {
     // Check that it is a stage
     if (jnode.contains("is_stage") == false || jnode.at("is_stage").get<bool>() == false)

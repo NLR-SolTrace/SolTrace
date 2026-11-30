@@ -21,7 +21,8 @@ public:
     explicit VirtualElement(ElementKey key);
     VirtualElement(ElementKey key,
         const nlohmann::ordered_json& jnode,
-        const OpticalPropertySetResolver& resolve_optics);
+        const OpticalPropertySetResolver& resolve_optics,
+        const GeometryResolver& resolve_geometry);
     virtual ~VirtualElement();
 
     virtual bool is_virtual() const override { return true; }
@@ -39,10 +40,8 @@ public:
     VirtualPlane(ElementKey key, double x_len, double y_len);
     virtual ~VirtualPlane();
 
-    void set_aperture(aperture_ptr ap) override {}
-    void set_surface(surface_ptr sp) override {}
-
 private:
+    void set_geometry(const GeometryRef&) override {}
 };
 
 } // namespace SolTrace::Data

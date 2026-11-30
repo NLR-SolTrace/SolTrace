@@ -19,6 +19,7 @@
 #include <memory>
 
 #include "aperture.hpp"
+#include "geometry.hpp"
 #include "surface.hpp"
 
 namespace SolTrace::Data {
@@ -29,40 +30,17 @@ public:
     explicit SingleElement(ElementKey key);
     SingleElement(ElementKey key,
         const nlohmann::ordered_json& jnode,
-        const OpticalPropertySetResolver& resolve_optics);
+        const OpticalPropertySetResolver& resolve_optics,
+        const GeometryResolver& resolve_geometry);
     virtual ~SingleElement();
 
     virtual bool is_single() const override { return true; }
 
-    virtual const aperture_ptr get_aperture() const override
-    {
-        return this->aperture;
-    }
-    virtual aperture_ptr get_aperture() override
-    {
-        return this->aperture;
-    }
-    virtual void set_aperture(aperture_ptr ap) override
-    {
-        this->aperture = ap;
-        return;
-    }
-
-    virtual const surface_ptr get_surface() const override
-    {
-        return this->surface;
-    }
-    virtual surface_ptr get_surface() override
-    {
-        return this->surface;
-    }
-    virtual void set_surface(surface_ptr sp) override
-    {
-        this->surface = sp;
-        return;
-    }
-
-
+    GeometryRef get_geometry() const override { return this->geometry; }
+    geometry_id get_geometry_id() const override { return this->geometry.id(); }
+    const_aperture_ptr get_aperture() const override;
+    const_surface_ptr get_surface() const override;
+    void set_geometry(const GeometryRef& geometry) override;
 
     optics_id get_optical_property_set_id() const override
     {
@@ -99,8 +77,7 @@ public:
     virtual void write_json(nlohmann::ordered_json& jnode) const override;
 
 protected:
-    aperture_ptr aperture;
-    surface_ptr surface;
+    GeometryRef geometry;
 
     OpticsRef optics;
 

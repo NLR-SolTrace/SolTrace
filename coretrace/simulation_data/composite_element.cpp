@@ -19,7 +19,8 @@ namespace SolTrace::Data
 
     CompositeElement::CompositeElement(ElementKey key,
         const nlohmann::ordered_json &jnode,
-        const OpticalPropertySetResolver& resolve_optics) 
+        const OpticalPropertySetResolver& resolve_optics,
+        const GeometryResolver& resolve_geometry)
         : ElementBase(key, jnode), my_elements()
     {
         using json = nlohmann::ordered_json;
@@ -42,18 +43,21 @@ namespace SolTrace::Data
                 if (jelement.at("virtual_flag") == true)
                 {
                     this->create_child_in<VirtualElement>(
-                        in_stage, saved_id, jelement, resolve_optics);
+                        in_stage, saved_id, jelement, resolve_optics,
+                        resolve_geometry);
                 }
                 else
                 {
                     this->create_child_in<SingleElement>(
-                        in_stage, saved_id, jelement, resolve_optics);
+                        in_stage, saved_id, jelement, resolve_optics,
+                        resolve_geometry);
                 }
             }
             else
             {
                 this->create_child_in<CompositeElement>(
-                    in_stage, saved_id, jelement, resolve_optics);
+                    in_stage, saved_id, jelement, resolve_optics,
+                    resolve_geometry);
             }
         }
         return;

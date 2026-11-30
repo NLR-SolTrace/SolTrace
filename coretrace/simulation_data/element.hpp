@@ -20,14 +20,13 @@
 #include <glm/vec3.hpp>
 #include <glm/mat3x3.hpp>
 
-#include "aperture.hpp"
 #include "constants.hpp"
 #include "container.hpp"
 #include "element_id.hpp"
+#include "geometry.hpp"
 #include "model_context.hpp"
 #include "optical_properties.hpp"
 #include "ray_source.hpp"
-#include "surface.hpp"
 
 
 namespace SolTrace::Data {
@@ -176,13 +175,12 @@ public:
   // virtual const glm::dvec3 &get_upper_bounding_box() const = 0;
   // virtual const glm::dvec3 &get_lower_bounding_box() const = 0;
 
-  // Accessors for SingleElements
-  virtual const aperture_ptr get_aperture() const = 0;
-  virtual aperture_ptr get_aperture() = 0;
-  virtual void set_aperture(aperture_ptr) = 0;
-  virtual const surface_ptr get_surface() const = 0;
-  virtual surface_ptr get_surface() = 0;
-  virtual void set_surface(surface_ptr) = 0;
+  // Geometry is shared and may only be inspected through const shortcuts.
+  virtual GeometryRef get_geometry() const = 0;
+  virtual geometry_id get_geometry_id() const = 0;
+  virtual const_aperture_ptr get_aperture() const = 0;
+  virtual const_surface_ptr get_surface() const = 0;
+  virtual void set_geometry(const GeometryRef&) = 0;
 
   // virtual const OpticalProperties &get_optical_properties() const = 0;
   // virtual void set_optical_properties(const OpticalProperties &) = 0;
@@ -516,6 +514,12 @@ public:
   }
 
 protected:
+  std::string make_geometry_name(const std::string &template_type,
+                                 const std::string &part) const;
+  GeometryRef create_shared_geometry(const std::string &name,
+                                     aperture_ptr aperture,
+                                     surface_ptr surface) const;
+
   // TODO: Do these need to be mutable?
   mutable bool active;
   mutable bool virtual_flag;

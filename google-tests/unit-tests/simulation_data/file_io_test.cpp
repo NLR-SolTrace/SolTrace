@@ -28,27 +28,42 @@ void get_default_element_base(nlohmann::ordered_json& jnode)
     jnode["zrot"] = 0;
 }
 
-void get_default_single_element(nlohmann::ordered_json& jnode, uint64_t opt_id)
+void inline_geometries_for_legacy_schema(nlohmann::ordered_json& root)
+{
+    const auto geometries = root.at("geometries");
+    std::function<void(nlohmann::ordered_json&)> process =
+        [&](nlohmann::ordered_json& element) {
+            if (element.contains("geom_id")) {
+                const auto geometry =
+                    geometries.at(std::to_string(
+                        element.at("geom_id").get<geometry_id>()));
+                element["aperture"] = geometry.at("aperture");
+                element["surface"] = geometry.at("surface");
+                element.erase("geom_id");
+            }
+            if (element.contains("elements") &&
+                element["elements"].is_structured()) {
+                for (auto& [key, child] : element["elements"].items()) {
+                    process(child);
+                }
+            }
+        };
+    for (auto& [key, element] : root.at("elements").items()) {
+        process(element);
+    }
+    root.erase("geometries");
+    root["schema_version"] = "2026.07.15";
+}
+
+void get_default_single_element(nlohmann::ordered_json& jnode,
+                                uint64_t opt_id,
+                                geometry_id geom_id)
 {
     get_default_element_base(jnode);
     jnode["is_single"] = true;
     jnode["aim"] = SolTrace::Data::to_array(glm::dvec3(0, 1, 0));
     jnode["opt_id"] = opt_id;
-    
-    nlohmann::ordered_json jrectangle;
-    jrectangle["aperture_type"] = SolTrace::Data::ApertureTypeMap.at(ApertureType::RECTANGLE);
-    jrectangle["x_length"] = 4;
-    jrectangle["y_length"] = 5;
-    jrectangle["x_coord"] = -2;
-    jrectangle["y_coord"] = -2.5;
-    jnode["aperture"] = jrectangle;
-    
-    nlohmann::ordered_json jpara;
-    jpara["surface_type"] = SolTrace::Data::SurfaceTypeMap.at(SolTrace::Data::PARABOLA);
-    jpara["vertex_curv_x"] = 0.5 / 3.0; // focal length 3
-    jpara["vertex_curv_y"] = 0.5 / 4.0; // focal length 4
-
-    jnode["surface"] = jpara;
+    jnode["geom_id"] = geom_id;
 }
 
 void get_default_optical_set(nlohmann::ordered_json& jnode)
@@ -806,7 +821,7 @@ TEST(io_json, stage_read_fail)
 
     // Try to make stage
     SimulationData sd;
-    EXPECT_THROW(new_stage(sd, jstage, nullptr), std::invalid_argument);
+    EXPECT_THROW(new_stage(sd, jstage, nullptr, nullptr), std::invalid_argument);
 
 }
 
@@ -891,8 +906,10 @@ TEST(io_json, upgrade_parabola_focal_length_to_curvature)
     auto optics_ref = sd.add_optical_property_set(optics);
     for (int i = 0; i < 4; ++i) {
         auto el = sd.create_element<SingleElement>();
-        el->set_aperture(SolTrace::Data::make_aperture<Circle>(2.0));
-        el->set_surface(SolTrace::Data::make_surface<Parabola>(1.0, 1.0));
+        el->set_geometry(sd.find_or_add_geometry(
+            Geometry("Legacy parabola test",
+                     SolTrace::Data::make_aperture<Circle>(2.0),
+                     SolTrace::Data::make_surface<Parabola>(1.0, 1.0))));
         el->set_optical_property_set(optics_ref);
         el.commit();
     }
@@ -918,6 +935,7 @@ TEST(io_json, upgrade_parabola_focal_length_to_curvature)
     std::vector<std::string> keys;
     for (auto& [key, jel] : root["elements"].items()) keys.push_back(key);
     ASSERT_EQ(keys.size(), 4u);
+    inline_geometries_for_legacy_schema(root);
     root["elements"][keys[0]]["surface"] = legacy_surface(2.0, 4.0);     // finite
     root["elements"][keys[1]]["surface"] = legacy_surface(2.0, nullptr); // inf saved as null
     root["elements"][keys[2]]["surface"] = legacy_surface(2.0, 0.0);     // legacy 0 = flat
@@ -942,8 +960,11 @@ TEST(io_json, upgrade_parabola_focal_length_to_curvature)
     EXPECT_EQ(upgraded["schema_version"], SolTrace::Data::kSchemaVersion);
 
     std::vector<json> surfaces;
-    for (auto& [key, jel] : upgraded["elements"].items())
-        surfaces.push_back(jel["surface"]);
+    for (auto& [key, jel] : upgraded["elements"].items()) {
+        surfaces.push_back(upgraded["geometries"]
+                               [std::to_string(jel["geom_id"].get<geometry_id>())]
+                                   ["surface"]);
+    }
     ASSERT_EQ(surfaces.size(), 4u);
 
     EXPECT_EQ(surfaces[0]["surface_type"], para_type);
@@ -966,6 +987,187 @@ TEST(io_json, upgrade_parabola_focal_length_to_curvature)
         std::error_code ec;
         fs::remove(output_path, ec);
     }
+}
+
+TEST(io_json, upgrades_array_hierarchies_and_removes_only_exact_duplicate_composites)
+{
+    namespace fs = std::filesystem;
+    using json = nlohmann::ordered_json;
+
+    SimulationData source;
+    OpticalPropertySet optics(InteractionType::REFLECTION, "upgrade optics");
+    optics.set_ideal_reflection(OpticalSide::Both);
+    auto optics_ref = source.add_optical_property_set(optics);
+    auto geometry = source.add_geometry(Geometry(
+        "Upgrade geometry",
+        make_aperture<Rectangle>(2.0, 3.0),
+        make_surface<Flat>()));
+
+    auto stage = source.create_element<StageElement>(0);
+    auto composite = stage->create_child<CompositeElement>();
+    auto child = composite->create_child<SingleElement>();
+    child->set_geometry(geometry);
+    child->set_optical_property_set(optics_ref);
+    stage.commit();
+
+    const fs::path path =
+        fs::temp_directory_path() / "soltrace_array_geometry_upgrade.json";
+    source.export_json_file(path.string());
+
+    json root;
+    {
+        std::ifstream input(path);
+        input >> root;
+    }
+
+    inline_geometries_for_legacy_schema(root);
+    const json current_optics = root.at("optical_properties").at("0");
+    auto legacy_side = [&](const char* side_name) {
+        json side;
+        side["my_type"] = current_optics.at("my_type");
+        side["refraction_index_front"] =
+            current_optics.at("refraction_index_front");
+        side["refraction_index_back"] =
+            current_optics.at("refraction_index_back");
+        const auto& properties = current_optics.at(side_name);
+        for (const char* field : {"error_distribution_type",
+                                  "transmissivity",
+                                  "reflectivity",
+                                  "slope_error",
+                                  "specularity_error"}) {
+            side[field] = properties.at(field);
+        }
+        return side;
+    };
+    const json legacy_front = legacy_side("front");
+    const json legacy_back = legacy_side("back");
+    std::function<void(json&)> downgrade_optics = [&](json& element) {
+        if (element.value("is_single", false)) {
+            element["optics_front"] = legacy_front;
+            element["optics_back"] = legacy_back;
+            element.erase("opt_id");
+        }
+        if (element.contains("elements") &&
+            element["elements"].is_structured()) {
+            for (auto& [key, nested] : element["elements"].items()) {
+                downgrade_optics(nested);
+            }
+        }
+    };
+    for (auto& [key, element] : root["elements"].items()) {
+        downgrade_optics(element);
+    }
+    root.erase("optical_properties");
+
+    json legacy_stage = root["elements"].begin().value();
+    json legacy_composite =
+        legacy_stage["elements"].begin().value();
+    json legacy_child =
+        legacy_composite["elements"].begin().value();
+    legacy_composite["elements"] = json::array({legacy_child});
+    legacy_stage["elements"] = json::array({legacy_composite});
+    root["elements"] = json::array({legacy_stage, legacy_composite});
+    root["schema_version"] = "2025.11.12";
+
+    {
+        std::ofstream output(path, std::ios::trunc);
+        output << root.dump();
+    }
+
+    SimulationData loaded;
+    std::string upgrade_log;
+    ASSERT_NO_THROW(
+        SolTrace::Data::load_json_file(loaded, path.string(), &upgrade_log));
+    EXPECT_EQ(loaded.get_number_of_elements(), 1u);
+    EXPECT_EQ(loaded.get_number_of_geometries(), 1u);
+    EXPECT_NE(upgrade_log.find("removed 1 exact redundant"),
+              std::string::npos);
+
+    auto loaded_child = std::dynamic_pointer_cast<SingleElement>(
+        loaded.get_element(child->get_id()));
+    ASSERT_NE(loaded_child, nullptr);
+    EXPECT_EQ(loaded_child->get_geometry_id(), geometry.id());
+
+    json mismatched = root;
+    mismatched["elements"][1]["my_name"] = "Not an exact duplicate";
+    {
+        std::ofstream output(path, std::ios::trunc);
+        output << mismatched.dump();
+    }
+    SimulationData rejected;
+    EXPECT_THROW(rejected.import_json_file(path.string()),
+                 std::invalid_argument);
+
+    std::error_code ec;
+    fs::remove(path, ec);
+}
+
+TEST(io_json, invalid_nested_geometry_does_not_truncate_export_destination)
+{
+    namespace fs = std::filesystem;
+    SimulationData sd;
+    OpticalPropertySet optics(InteractionType::REFLECTION, "test optics");
+    auto optics_ref = sd.add_optical_property_set(optics);
+    auto geometry = sd.add_geometry(Geometry(
+        "Test geometry",
+        make_aperture<Rectangle>(2.0, 2.0),
+        make_surface<Flat>()));
+    auto stage = sd.create_element<StageElement>(0);
+    auto child = stage->create_child<SingleElement>();
+    child->set_geometry(geometry);
+    child->set_optical_property_set(optics_ref);
+    stage.commit();
+    child->disable();
+    ASSERT_TRUE(sd.remove_geometry(geometry.id()));
+
+    const fs::path path =
+        fs::temp_directory_path() / "soltrace_invalid_geometry_export.json";
+    {
+        std::ofstream output(path, std::ios::trunc);
+        output << "keep this file";
+    }
+    EXPECT_THROW(sd.export_json_file(path.string()), std::invalid_argument);
+    std::ifstream input(path);
+    std::string contents((std::istreambuf_iterator<char>(input)),
+                         std::istreambuf_iterator<char>());
+    EXPECT_EQ(contents, "keep this file");
+
+    std::error_code ec;
+    fs::remove(path, ec);
+}
+
+TEST(io_json, invalid_nested_optics_does_not_truncate_export_destination)
+{
+    namespace fs = std::filesystem;
+    SimulationData sd;
+    OpticalPropertySet optics(InteractionType::REFLECTION, "test optics");
+    auto optics_ref = sd.add_optical_property_set(optics);
+    auto geometry = sd.add_geometry(Geometry(
+        "Test geometry",
+        make_aperture<Rectangle>(2.0, 2.0),
+        make_surface<Flat>()));
+    auto stage = sd.create_element<StageElement>(0);
+    auto child = stage->create_child<SingleElement>();
+    child->set_geometry(geometry);
+    child->set_optical_property_set(optics_ref);
+    stage.commit();
+    child->disable();
+    ASSERT_TRUE(sd.remove_optical_property_set(optics_ref.id()));
+
+    const fs::path path =
+        fs::temp_directory_path() / "soltrace_invalid_optics_export.json";
+    {
+        std::ofstream output(path, std::ios::trunc);
+        output << "keep this file";
+    }
+    EXPECT_THROW(sd.export_json_file(path.string()), std::invalid_argument);
+    std::ifstream input(path);
+    std::string contents((std::istreambuf_iterator<char>(input)),
+                         std::istreambuf_iterator<char>());
+    EXPECT_EQ(contents, "keep this file");
+
+    std::error_code ec;
+    fs::remove(path, ec);
 }
 
 TEST(io_json, upgrade_rejects_unknown_version)
@@ -1161,12 +1363,21 @@ TEST(io_json, element_groups)
     {
         return sd.get_optical_property_set(id);
     };
+    auto geometry = sd.add_geometry(Geometry(
+        "Group test geometry",
+        make_aperture<Rectangle>(4, 5, -2, -2.5),
+        make_surface<Parabola>(0.5 / 3.0, 0.5 / 4.0)));
+    auto resolve_geometry = [&sd](const geometry_id id)
+    {
+        return sd.get_geometry(id);
+    };
     
 
     // test an element with no group
     json j_no_group;
-    get_default_single_element(j_no_group, opt_id_int);
-    auto e_no_group = new_element<SingleElement>(sd, j_no_group, resolve_optics);
+    get_default_single_element(j_no_group, opt_id_int, geometry.id());
+    auto e_no_group = new_element<SingleElement>(
+        sd, j_no_group, resolve_optics, resolve_geometry);
 
     ASSERT_EQ(e_no_group->get_group(), -1);
     
@@ -1175,18 +1386,20 @@ TEST(io_json, element_groups)
 
     // test 2 elements with a group 0
     json j_group_0_1;
-    get_default_single_element(j_group_0_1, opt_id_int);
+    get_default_single_element(j_group_0_1, opt_id_int, geometry.id());
     j_group_0_1["group"] = 0;
-    auto e_group_0_1 = new_element<SingleElement>(sd, j_group_0_1, resolve_optics);
+    auto e_group_0_1 = new_element<SingleElement>(
+        sd, j_group_0_1, resolve_optics, resolve_geometry);
     ASSERT_EQ(e_group_0_1->get_group(), 0);
     
     register_element(sd, e_group_0_1);
     ASSERT_EQ(sd.get_groups().size(), 1);
     
     json j_group_0_2;
-    get_default_single_element(j_group_0_2, opt_id_int);
+    get_default_single_element(j_group_0_2, opt_id_int, geometry.id());
     j_group_0_2["group"] = 0;
-    auto e_group_0_2 = new_element<SingleElement>(sd, j_group_0_2, resolve_optics);
+    auto e_group_0_2 = new_element<SingleElement>(
+        sd, j_group_0_2, resolve_optics, resolve_geometry);
     ASSERT_EQ(e_group_0_2->get_group(), 0);
     
     register_element(sd, e_group_0_2);
@@ -1194,18 +1407,20 @@ TEST(io_json, element_groups)
     
     // add group 1
     json j_group_1;
-    get_default_single_element(j_group_1, opt_id_int);
+    get_default_single_element(j_group_1, opt_id_int, geometry.id());
     j_group_1["group"] = 1;
-    auto e_group_1 = new_element<SingleElement>(sd, j_group_1, resolve_optics);
+    auto e_group_1 = new_element<SingleElement>(
+        sd, j_group_1, resolve_optics, resolve_geometry);
     ASSERT_EQ(e_group_1->get_group(), 1);
     
     register_element(sd, e_group_1);
     ASSERT_EQ(sd.get_groups().size(), 2);
 
     json j_group_0_3;
-    get_default_single_element(j_group_0_3, opt_id_int);
+    get_default_single_element(j_group_0_3, opt_id_int, geometry.id());
     j_group_0_3["group"] = 0;
-    auto e_group_0_3 = new_element<SingleElement>(sd, j_group_0_3, resolve_optics);
+    auto e_group_0_3 = new_element<SingleElement>(
+        sd, j_group_0_3, resolve_optics, resolve_geometry);
     ASSERT_EQ(e_group_0_3->get_group(), 0);
     
     register_element(sd, e_group_0_3);

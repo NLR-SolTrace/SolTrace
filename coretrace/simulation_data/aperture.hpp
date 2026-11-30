@@ -62,6 +62,7 @@ namespace SolTrace::Data
 
     struct Aperture;
     using aperture_ptr = std::shared_ptr<Aperture>;
+    using const_aperture_ptr = std::shared_ptr<const Aperture>;
 
     /**
      * @brief Factory function to create aperture objects

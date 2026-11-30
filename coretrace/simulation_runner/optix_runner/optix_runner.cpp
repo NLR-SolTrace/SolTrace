@@ -247,8 +247,8 @@ RunnerStatus OptixRunner::setup_elements(const SimulationData* data)
             }
             case SurfaceType::PARABOLA:
             {
-                auto el_surface =
-                    std::dynamic_pointer_cast<Parabola>(el->get_surface());
+                auto el_surface = std::dynamic_pointer_cast<const Parabola>(
+                    el->get_surface());
                 assert(el_surface != nullptr);
                 double cx = el_surface->vertex_curv_x;
                 double cy = el_surface->vertex_curv_y;
@@ -262,11 +262,11 @@ RunnerStatus OptixRunner::setup_elements(const SimulationData* data)
             }
             case SurfaceType::CYLINDER:
             {
-                auto el_surface =
-                    std::dynamic_pointer_cast<Cylinder>(el->get_surface());
+                auto el_surface = std::dynamic_pointer_cast<const Cylinder>(
+                    el->get_surface());
                 assert(el_surface != nullptr);
-                auto el_aperture =
-                    std::dynamic_pointer_cast<Rectangle>(el->get_aperture());
+                auto el_aperture = std::dynamic_pointer_cast<const Rectangle>(
+                    el->get_aperture());
                 // assert(el_aperture != nullptr);
                 if (el_aperture == nullptr)
                 {
@@ -291,7 +291,7 @@ RunnerStatus OptixRunner::setup_elements(const SimulationData* data)
             case SurfaceType::SPHERE:
             {
                 auto el_surface =
-                    std::dynamic_pointer_cast<Sphere>(el->get_surface());
+                    std::dynamic_pointer_cast<const Sphere>(el->get_surface());
                 assert(el_surface != nullptr);
                 double c = el_surface->vertex_curv;
 
@@ -316,8 +316,8 @@ RunnerStatus OptixRunner::setup_elements(const SimulationData* data)
             {
             case ApertureType::RECTANGLE:
             {
-                auto el_aperture =
-                    std::dynamic_pointer_cast<Rectangle>(el->get_aperture());
+                auto el_aperture = std::dynamic_pointer_cast<const Rectangle>(
+                    el->get_aperture());
                 assert(el_aperture != nullptr);
                 // TODO: account for x and y coord?
                 // auto aperture =
@@ -333,8 +333,8 @@ RunnerStatus OptixRunner::setup_elements(const SimulationData* data)
             }
             case ApertureType::ANNULUS:
             {
-                auto el_aperture =
-                    std::dynamic_pointer_cast<Annulus>(el->get_aperture());
+                auto el_aperture = std::dynamic_pointer_cast<const Annulus>(
+                    el->get_aperture());
                 assert(el_aperture != nullptr);
                 auto aperture = std::make_shared<OptixCSP::ApertureAnnulus>(
                     el_aperture->inner_radius,
@@ -346,7 +346,7 @@ RunnerStatus OptixRunner::setup_elements(const SimulationData* data)
             case ApertureType::CIRCLE:
             {
                 auto el_aperture =
-                    std::dynamic_pointer_cast<Circle>(el->get_aperture());
+                    std::dynamic_pointer_cast<const Circle>(el->get_aperture());
                 assert(el_aperture != nullptr);
                 auto aperture = std::make_shared<OptixCSP::ApertureCircle>(
                     0.5 * el_aperture->diameter);
@@ -356,7 +356,7 @@ RunnerStatus OptixRunner::setup_elements(const SimulationData* data)
             case ApertureType::EQUILATERAL_TRIANGLE:
             {
                 auto el_aperture =
-                    std::dynamic_pointer_cast<EquilateralTriangle>(
+                    std::dynamic_pointer_cast<const EquilateralTriangle>(
                         el->get_aperture());
                 assert(el_aperture != nullptr);
                 double r = 0.5 * el_aperture->circumscribe_diameter;
@@ -373,8 +373,9 @@ RunnerStatus OptixRunner::setup_elements(const SimulationData* data)
             }
             case ApertureType::IRREGULAR_TRIANGLE:
             {
-                auto el_aperture = std::dynamic_pointer_cast<IrregularTriangle>(
-                    el->get_aperture());
+                auto el_aperture =
+                    std::dynamic_pointer_cast<const IrregularTriangle>(
+                        el->get_aperture());
                 assert(el_aperture != nullptr);
 
 
@@ -399,7 +400,7 @@ RunnerStatus OptixRunner::setup_elements(const SimulationData* data)
             case ApertureType::IRREGULAR_QUADRILATERAL:
             {
                 auto el_aperture =
-                    std::dynamic_pointer_cast<IrregularQuadrilateral>(
+                    std::dynamic_pointer_cast<const IrregularQuadrilateral>(
                         el->get_aperture());
                 assert(el_aperture != nullptr);
 
@@ -428,8 +429,8 @@ RunnerStatus OptixRunner::setup_elements(const SimulationData* data)
             }
             case ApertureType::HEXAGON:
             {
-                auto el_aperture =
-                    std::dynamic_pointer_cast<Hexagon>(el->get_aperture());
+                auto el_aperture = std::dynamic_pointer_cast<const Hexagon>(
+                    el->get_aperture());
                 assert(el_aperture != nullptr);
                 auto aperture = std::make_shared<OptixCSP::ApertureHexagon>(
                     el_aperture->radius_circumscribed_circle());
@@ -677,9 +678,8 @@ RunnerStatus OptixRunner::report_simulation(SimulationResult* result, int level)
     double sun_width  = 0.0;
     double sun_height = 0.0;
     this->get_sun_plane_dimensions(sun_width, sun_height);
-    result->set_sun_sampling_stats(sun_width,
-                                   sun_height,
-                                   this->get_N_sun_rays());
+    result->set_sun_sampling_stats(
+        sun_width, sun_height, this->get_N_sun_rays());
     result->set_exceeded_depth_count(m_sys.get_N_depth_exceeded_rays());
 
     // attach grouped results

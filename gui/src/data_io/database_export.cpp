@@ -30,11 +30,13 @@ static void install_transform(SD::element_ptr           ptr,
     ptr->set_zrot_radians(roll);
 }
 
-static void install_group(SD::element_ptr                 ptr,
-                          SD::OpticsRef param,
-                          GeometryComponent const&        geom_param) {
-    ptr->set_aperture(geom_param.aperture);
-    ptr->set_surface(geom_param.surface);
+static void install_group(SD::element_ptr          ptr,
+                          SD::OpticsRef            param,
+                          GeometryComponent const& geom_param,
+                          std::string const&       geometry_name,
+                          SD::SimulationData&      data) {
+    ptr->set_geometry(data.find_or_add_geometry(
+        SD::Geometry(geometry_name, geom_param.aperture, geom_param.surface)));
 
     ptr->set_optical_property_set(param);
 }
@@ -166,7 +168,11 @@ Database::export_to_simdata() {
                     Q_ASSERT(composite);
 
                     auto n = composite->create_child<SD::SingleElement>();
-                    install_group(n, mat_group, geom_group);
+                    install_group(n,
+                                  mat_group,
+                                  geom_group,
+                                  name_of(geom.group).toStdString(),
+                                  ret);
 
                     continue;
                 }
@@ -174,7 +180,11 @@ Database::export_to_simdata() {
 
             // has no children
 
-            install_group(element, mat_group, geom_group);
+            install_group(element,
+                          mat_group,
+                          geom_group,
+                          name_of(geom.group).toStdString(),
+                          ret);
         }
     }
 
@@ -201,7 +211,8 @@ Database::export_to_simdata() {
                     continue;
                 }
 
-                auto status = composite->add_child(std::move(pending.at(child)));
+                auto status =
+                    composite->add_child(std::move(pending.at(child)));
 
                 if (!SD::Element::is_success(status)) {
                     qCritical() << "Add failed";
@@ -254,8 +265,8 @@ Database::export_to_simdata() {
     }
 
     DatabaseExport export_ret;
-    export_ret.data        = std::move(data);
-    export_ret.element_map = std::move(entity_rev_map);
+    export_ret.data            = std::move(data);
+    export_ret.element_map     = std::move(entity_rev_map);
     export_ret.source_database = std::move(clone_result.database);
 
     return std::make_shared<DatabaseExport>(std::move(export_ret));

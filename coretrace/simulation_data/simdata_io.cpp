@@ -485,8 +485,6 @@ bool read_element(FILE*                                      fp,
         ss << "]" << std::endl;
         throw std::runtime_error(ss.str());
     }
-    el->set_aperture(ap_ptr);
-
     // Make surface
     SurfaceType surface_type = char_to_surface(SurfaceIndex);
     if (surface_type == SurfaceType::SURFACE_UNKNOWN)
@@ -507,10 +505,8 @@ bool read_element(FILE*                                      fp,
         throw std::invalid_argument(ss.str());
     }
 
-    el->set_surface(surf_ptr);
     if (surface_type == SurfaceType::CYLINDER)
     {
-        ap_ptr    = el->get_aperture();
         auto rect = std::dynamic_pointer_cast<Rectangle>(ap_ptr);
         if (rect == nullptr)
         {
@@ -540,6 +536,8 @@ bool read_element(FILE*                                      fp,
 
     // Set element position and orientation
     el->set_reference_frame_geometry(glm::dvec3(xyz), glm::dvec3(aim), zrot);
+    el->set_geometry(sd.find_or_add_geometry(
+        Geometry("Imported geometry", ap_ptr, surf_ptr)));
 
     // Set optical properties
     if (!virt)

@@ -77,15 +77,17 @@ TEST(Element, SingleElementAccessors)
 
     const double D = 1.0;
     auto ap = SolTrace::Data::make_aperture<SolTrace::Data::Circle>(D);
-    ref.set_aperture(ap);
-    auto rap = std::dynamic_pointer_cast<SolTrace::Data::Circle>(ref.get_aperture());
+    auto surf = SolTrace::Data::make_surface<SolTrace::Data::Cone>(0.25);
+    ref.set_geometry(sd.find_or_add_geometry(
+        Geometry("Element test", ap, surf)));
+    auto rap = std::dynamic_pointer_cast<const SolTrace::Data::Circle>(
+        ref.get_aperture());
     EXPECT_NE(rap, nullptr);
     EXPECT_EQ(rap->diameter, D);
 
     const double HA = 0.25;
-    auto sp = SolTrace::Data::make_surface<SolTrace::Data::Cone>(HA);
-    ref.set_surface(sp);
-    auto rsp = std::dynamic_pointer_cast<SolTrace::Data::Cone>(ref.get_surface());
+    auto rsp = std::dynamic_pointer_cast<const SolTrace::Data::Cone>(
+        ref.get_surface());
     EXPECT_NE(rsp, nullptr);
     EXPECT_EQ(rsp->half_angle, HA);
 }
@@ -100,10 +102,14 @@ TEST(Element, VirtualElement)
 
     const double LX = 1.0;
     const double LY = 2.0;
-    ve.set_aperture(make_aperture<Rectangle>(LX, LY));
+    auto ve_geometry = sd.find_or_add_geometry(
+        Geometry("Virtual element test",
+                 make_aperture<Rectangle>(LX, LY),
+                 make_surface<Flat>()));
+    ve.set_geometry(ve_geometry);
     auto aptr = ve.get_aperture();
     EXPECT_EQ(aptr->get_type(), ApertureType::RECTANGLE);
-    auto rptr = std::dynamic_pointer_cast<Rectangle>(aptr);
+    auto rptr = std::dynamic_pointer_cast<const Rectangle>(aptr);
     EXPECT_NE(rptr, nullptr);
     if (rptr != nullptr)
     {
@@ -111,10 +117,9 @@ TEST(Element, VirtualElement)
         EXPECT_EQ(rptr->y_length(), LY);
     }
 
-    ve.set_surface(make_surface<Flat>());
     auto sptr = ve.get_surface();
     EXPECT_EQ(sptr->get_type(), SurfaceType::FLAT);
-    auto fptr = std::dynamic_pointer_cast<Flat>(sptr);
+    auto fptr = std::dynamic_pointer_cast<const Flat>(sptr);
     EXPECT_NE(fptr, nullptr);
 
     EXPECT_TRUE(ve.is_virtual());
@@ -136,19 +141,13 @@ TEST(Element, VirtualPlane)
     EXPECT_EQ(vp.get_aperture()->get_type(), ApertureType::RECTANGLE);
     EXPECT_EQ(vp.get_surface()->get_type(), SurfaceType::FLAT);
 
-    auto rptr = std::dynamic_pointer_cast<Rectangle>(vp.get_aperture());
+    auto rptr = std::dynamic_pointer_cast<const Rectangle>(vp.get_aperture());
     EXPECT_NE(rptr, nullptr);
     if (rptr != nullptr)
     {
         EXPECT_EQ(rptr->x_length(), LX);
         EXPECT_EQ(rptr->y_length(), LY);
     }
-
-    // These functions should have no effects
-    vp.set_aperture(make_aperture<Circle>(2.0));
-    EXPECT_EQ(vp.get_aperture()->get_type(), ApertureType::RECTANGLE);
-    vp.set_surface(make_surface<Parabola>(1.0, 1.0));
-    EXPECT_EQ(vp.get_surface()->get_type(), SurfaceType::FLAT);
 
     return;
 }
@@ -164,9 +163,9 @@ TEST(Element, CompositeElementAccessors)
     EXPECT_EQ(cmp->get_surface(), nullptr);
     EXPECT_EQ(cmp->get_optical_property_set_id(), SolTrace::Data::OPTICS_ID_UNASSIGNED);
     EXPECT_EQ(cmp->get_optical_property_set(), nullptr);
-    const aperture_ptr ap = cmp->get_aperture();
+    const SolTrace::Data::const_aperture_ptr ap = cmp->get_aperture();
     EXPECT_EQ(ap, nullptr);
-    const surface_ptr sp = cmp->get_surface();
+    const SolTrace::Data::const_surface_ptr sp = cmp->get_surface();
     EXPECT_EQ(sp, nullptr);
 
     // Add/remove/change elements. Children are keyed by their element IDs.
@@ -851,12 +850,10 @@ TEST(Element, SingleElementEnforceUserFieldsSet)
     // Test that it throws when aperture is missing
     EXPECT_THROW(elem->enforce_user_fields_set(), std::invalid_argument);
 
-    // Set aperture but not surface - should still throw
-    elem->set_aperture(SolTrace::Data::make_aperture<SolTrace::Data::Circle>(1.0));
-    EXPECT_THROW(elem->enforce_user_fields_set(), std::invalid_argument);
-
-    // Set both aperture and surface - should not throw
-    elem->set_surface(SolTrace::Data::make_surface<SolTrace::Data::Flat>());
+    elem->set_geometry(sd.find_or_add_geometry(
+        Geometry("Enforcement test",
+                 SolTrace::Data::make_aperture<SolTrace::Data::Circle>(1.0),
+                 SolTrace::Data::make_surface<SolTrace::Data::Flat>())));
     EXPECT_NO_THROW(elem->enforce_user_fields_set());
 }
 

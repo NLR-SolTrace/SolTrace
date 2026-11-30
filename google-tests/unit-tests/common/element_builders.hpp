@@ -57,13 +57,13 @@ std::shared_ptr<StageElement> new_stage(SimulationData &sd, Args &&...args)
 }
 
 // Gives `el` its aperture and surface.
-inline void set_element_shape(SimulationData & /* sd */,
+inline void set_element_shape(SimulationData &sd,
                               const element_ptr &el,
                               aperture_ptr ap,
                               surface_ptr surf)
 {
-    el->set_aperture(ap);
-    el->set_surface(surf);
+    el->set_geometry(sd.find_or_add_geometry(
+        Geometry("Test geometry", std::move(ap), std::move(surf))));
 }
 
 // Creates a single element with its aperture, surface, and optics set.

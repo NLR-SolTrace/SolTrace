@@ -239,8 +239,8 @@ static void import_optics(
     // };
 
     auto local_geom = GeometryComponent {
-        .aperture = item.get_aperture(),
-        .surface  = item.get_surface(),
+        .aperture = item.get_aperture()->make_copy(),
+        .surface  = item.get_surface()->make_copy(),
     };
 
     if (auto group = material_groups.map.find(property_sptr);

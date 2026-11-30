@@ -118,8 +118,10 @@ TEST(OpticalProperties, RemovedOpticsExpire)
 
     // An element given the expired reference later cannot be committed
     auto late = sd.create_element<SingleElement>();
-    late->set_aperture(make_aperture<Circle>(1));
-    late->set_surface(make_surface<Flat>());
+    late->set_geometry(sd.find_or_add_geometry(
+        Geometry("Expired optics test",
+                 make_aperture<Circle>(1),
+                 make_surface<Flat>())));
     late->set_optical_property_set(ref);
     EXPECT_THROW(late.commit(), std::invalid_argument);
 }

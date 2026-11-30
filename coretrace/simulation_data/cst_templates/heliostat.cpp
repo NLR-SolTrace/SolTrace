@@ -157,7 +157,6 @@ namespace SolTrace::Data
                 }
 
                 ap = make_aperture<Rectangle>(panel_len_x, panel_len_y);
-                elem->set_aperture(ap);
 
                 if (this->focal_length_x <= 0.0 && this->focal_length_y <= 0.0)
                 {
@@ -175,7 +174,8 @@ namespace SolTrace::Data
                     surf = make_surface<Parabola>(to_curv(this->focal_length_x),
                                                   to_curv(this->focal_length_y));
                 }
-                elem->set_surface(surf);
+                elem->set_geometry(this->create_shared_geometry(
+                    this->make_geometry_name("Heliostat", "facet"), ap, surf));
 
                 elem->set_reference_frame_geometry(origin,
                                                    aim,
