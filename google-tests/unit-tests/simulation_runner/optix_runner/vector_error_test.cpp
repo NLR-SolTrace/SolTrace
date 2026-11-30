@@ -439,8 +439,10 @@ TEST(OpticalErrors, DiffuseIsLambertian)
     auto plate = new_element<SingleElement>(simulation);
     plate->set_origin(0.0, 0.0, 0.0);
     plate->set_aim_vector(normal.x, normal.y, normal.z);
-    set_element_shape(
-        sd, plate, make_aperture<Rectangle>(40.0, 40.0), make_surface<Flat>());
+    set_element_shape(simulation,
+                      plate,
+                      make_aperture<Rectangle>(40.0, 40.0),
+                      make_surface<Flat>());
     plate->set_optical_property_set(
         add_plate_optics(simulation, DistributionType::DIFFUSE));
     attach_child(stage, plate);
@@ -514,8 +516,10 @@ TEST(OpticalErrors, DiffuseUsesSurfaceNormal)
     auto plate = new_element<SingleElement>(simulation);
     plate->set_origin(0.0, 0.0, 0.0);
     plate->set_aim_vector(normal.x, normal.y, normal.z);
-    set_element_shape(
-        sd, plate, make_aperture<Rectangle>(40.0, 40.0), make_surface<Flat>());
+    set_element_shape(simulation,
+                      plate,
+                      make_aperture<Rectangle>(40.0, 40.0),
+                      make_surface<Flat>());
     plate->set_optical_property_set(
         add_plate_optics(simulation, DistributionType::DIFFUSE));
     attach_child(stage, plate);

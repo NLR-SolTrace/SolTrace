@@ -108,6 +108,7 @@ foreach(shader ${SHADERS})
             -lineinfo
             -std=c++17
             -arch=compute_${SOLTRACE_OPTIX_COMPUTE_CAPABILITY}
+            --skip-ptx-semantics-check
             -I"${OptiX_INCLUDE}"
             -I${CMAKE_CURRENT_SOURCE_DIR}/core
             -DOPTIX_INCLUDE_INTERNAL_FUNCTIONS
