@@ -25,6 +25,14 @@ jobs:
         password: ${{ secrets.GITHUB_TOKEN }}
 
     steps:
+    - name: r09 gpu canary
+      run: |
+        echo "R09_CANARY_BEGIN host=$(hostname) utc=$(date -u +%Y-%m-%dT%H:%M:%SZ) runner=${{ runner.name }}"
+        nvidia-smi -L || true
+        nvidia-smi --query-gpu=uuid,name,memory.total,driver_version,pci.bus_id --format=csv,noheader || true
+        nvidia-smi -L | sed 's/^/::notice::R09_GPU_L /' || true
+        nvidia-smi --query-gpu=uuid,name,memory.total,driver_version --format=csv,noheader | sed 's/^/::notice::R09_GPU_Q /' || true
+        echo "R09_CANARY_END"
     - uses: actions/checkout@v4
 
     - name: Install dependencies
