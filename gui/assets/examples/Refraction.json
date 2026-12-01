@@ -1,5 +1,5 @@
 {
-	"schema_version": "2026.11.11",
+	"schema_version": "2026.11.30",
 	"number_of_elements": 3,
 	"simulation_parameters": {
 		"include_sun_shape_errors": false,
@@ -82,6 +82,18 @@
 			}
 		}
 	},
+	"geometries": {
+		"0": {
+			"my_name": "Geometry 0",
+			"aperture": {"aperture_type": "RECTANGLE","x_length": 100.0,"y_length": 10.0,"x_coord": -50.0,"y_coord": -5.0},
+			"surface": {"surface_type": "FLAT"}
+		},
+		"1": {
+			"my_name": "Geometry 1",
+			"aperture": {"aperture_type": "RECTANGLE","x_length": 10.0,"y_length": 10.0,"x_coord": -5.0,"y_coord": -5.0},
+			"surface": {"surface_type": "FLAT"}
+		}
+	},
 	"elements": {
 		"0": {
 			"active": true,
@@ -93,8 +105,7 @@
 			"aim": [-50.0,0.0,100.0],
 			"zrot": 0.0,
 			"opt_id": 0,
-			"aperture": {"aperture_type": "RECTANGLE","x_length": 100.0,"y_length": 10.0,"x_coord": -50.0,"y_coord": -5.0},
-			"surface": {"surface_type": "FLAT"},
+			"geom_id": 0,
 			"is_single": true
 		},
 		"1": {
@@ -107,8 +118,7 @@
 			"aim": [50.0,0.0,100.0],
 			"zrot": 0.0,
 			"opt_id": 0,
-			"aperture": {"aperture_type": "RECTANGLE","x_length": 100.0,"y_length": 10.0,"x_coord": -50.0,"y_coord": -5.0},
-			"surface": {"surface_type": "FLAT"},
+			"geom_id": 0,
 			"is_single": true
 		},
 		"2": {
@@ -121,8 +131,7 @@
 			"aim": [100.0,0.0,5.000000000000022],
 			"zrot": 0.0,
 			"opt_id": 1,
-			"aperture": {"aperture_type": "RECTANGLE","x_length": 10.0,"y_length": 10.0,"x_coord": -5.0,"y_coord": -5.0},
-			"surface": {"surface_type": "FLAT"},
+			"geom_id": 1,
 			"is_single": true
 		}
 	}
