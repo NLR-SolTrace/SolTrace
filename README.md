@@ -2,7 +2,7 @@
 ![Build](https://github.com/NLR-SolTrace/SolTrace/actions/workflows/CI.yml/badge.svg)[![Coverage Status](https://coveralls.io/repos/github/NLR-SolTrace/SolTrace/badge.svg)](https://coveralls.io/github/NLR-SolTrace/SolTrace?branch=develop)
 
 
-The SolTrace<sup>TM</sup> Open Source Project repository contains the source code, tools, and instructions to build a desktop version of the National Renewable Energy Laboratory's SolTrace. SolTrace is a software tool developed at NREL to model concentrating solar power (CSP) systems and analyze their optical performance. Although ideally suited for solar applications, the code can also be used to model and characterize many general optical systems. The creation of the code evolved out of a need to model more complex solar optical systems than could be modeled with existing tools. For more details about SolTrace's capabilities, see the [SolTrace website](https://www.nrel.gov/csp/soltrace.html). For details on integration with SAM, see the [SAM website](https://sam.nrel.gov).
+The SolTrace<sup>TM</sup> Open Source Project repository contains the source code, tools, and instructions to build a desktop version of the National Laboratory of the Rockes's SolTrace. SolTrace is a software tool developed at NLR to model concentrating solar power (CSP) systems and analyze their optical performance. Although ideally suited for solar applications, the code can also be used to model and characterize many general optical systems. The creation of the code evolved out of a need to model more complex solar optical systems than could be modeled with existing tools. For more details about SolTrace's capabilities, see the [SolTrace website](https://www.nlr.gov/csp/soltrace). For details on integration with SAM, see the [SAM website](https://sam.nlr.gov/).
 
 ## SolTrace Qt GUI
 
@@ -45,7 +45,7 @@ API and are not currently supported.
 Building SolTrace core libraries and command-line targets requires a C++17-capable compiler and CMake 3.19 or greater. Once these are available, building can be done in the normal pattern of configure and build:
 
 ```sh
-git clone https://github.com/NatLabRockies/SolTrace.git
+git clone https://github.com/NLR-SolTrace/SolTrace.git
 cd SolTrace
 mkdir build
 cd build
@@ -80,7 +80,7 @@ On Windows (this works for Linux and MacOS as well), you need to download the bi
 Once Embree is installed, clone the SolTrace repo, configure with embree enabled, and build:
 
 ```sh
-git clone https://github.com/NatLabRockies/SolTrace.git
+git clone https://github.com/NLR-SolTrace/SolTrace.git
 cd SolTrace
 mkdir build
 cd build
@@ -150,7 +150,7 @@ If your NVIDIA driver does not support the latest OptiX release, use the legacy 
 Linux example:
 
 ```sh
-git clone https://github.com/NREL/SolTrace.git
+git clone https://github.com/NLR-SolTrace/SolTrace.git
 cd SolTrace
 mkdir build
 cd build
@@ -183,7 +183,7 @@ a specialized build, configure with, for example,
 
 ## Contributing
 
-If you would like to report an issue with SolTrace or make a feature request, please let us know by adding a new issue on the [issues page](https://github.com/NREL/SolTrace/issues).
+If you would like to report an issue with SolTrace or make a feature request, please let us know by adding a new issue on the [issues page](https://github.com/NLR-SolTrace/SolTrace/issues).
 
 If you would like to submit code to fix an issue or add a feature, you can use GitHub to do so. Please see [Contributing](CONTRIBUTING.md) for instructions.
 
