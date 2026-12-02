@@ -28,7 +28,7 @@ std::filesystem::path temporary_json_file(const std::string& name)
 } // namespace
 
 // Keep the full construction-to-result path executable as the API evolves.
-TEST(ModelApiExamples, BuildModelAndTraceIt)
+TEST(DataApiExamples, BuildModelAndTraceIt)
 {
     SimulationData model;
     auto&          parameters     = model.get_simulation_parameters();
@@ -70,7 +70,7 @@ TEST(ModelApiExamples, BuildModelAndTraceIt)
 }
 
 // Committing a root registers its nested children and their creation-time IDs.
-TEST(ModelApiExamples, CommitStageWithCompositeChildren)
+TEST(DataApiExamples, CommitStageWithCompositeChildren)
 {
     SimulationData     model;
     OpticalPropertySet mirror_optics(InteractionType::REFLECTION,
@@ -103,7 +103,7 @@ TEST(ModelApiExamples, CommitStageWithCompositeChildren)
 }
 
 // A CST template can generate and register its facets inside a model stage.
-TEST(ModelApiExamples, BuildHeliostatTemplateInStage)
+TEST(DataApiExamples, BuildHeliostatTemplateInStage)
 {
     SimulationData     model;
     OpticalPropertySet mirror_optics(InteractionType::REFLECTION,
@@ -131,7 +131,7 @@ TEST(ModelApiExamples, BuildHeliostatTemplateInStage)
 
 // Resource sharing keeps the registered model small; pruning removes only
 // resources no registered element references.
-TEST(ModelApiExamples, ShareAndPruneResources)
+TEST(DataApiExamples, ShareAndPruneResources)
 {
     SimulationData     model;
     OpticalPropertySet shared_mirror_optics(InteractionType::REFLECTION,
@@ -172,7 +172,7 @@ TEST(ModelApiExamples, ShareAndPruneResources)
 }
 
 // Element IDs are issued at creation and remain stable across file round trips.
-TEST(ModelApiExamples, JsonRoundTripPreservesElementIds)
+TEST(DataApiExamples, JsonRoundTripPreservesElementIds)
 {
     SimulationData     model;
     OpticalPropertySet mirror_optics(InteractionType::REFLECTION,
@@ -209,7 +209,7 @@ TEST(ModelApiExamples, JsonRoundTripPreservesElementIds)
 
 // A failed commit leaves its handle fixable, while references from another
 // model are rejected before they can become part of this model.
-TEST(ModelApiExamples, FixCommitFailureAndRejectForeignReference)
+TEST(DataApiExamples, FixCommitFailureAndRejectForeignReference)
 {
     SimulationData model;
     SimulationData other_model;
@@ -240,7 +240,7 @@ TEST(ModelApiExamples, FixCommitFailureAndRejectForeignReference)
 }
 
 // Lookup by persisted ID gives a stable way to find and remove an element.
-TEST(ModelApiExamples, FindLoadedElementsByIdAndRemoveOne)
+TEST(DataApiExamples, FindLoadedElementsByIdAndRemoveOne)
 {
     SimulationData     model;
     OpticalPropertySet mirror_optics(InteractionType::REFLECTION,

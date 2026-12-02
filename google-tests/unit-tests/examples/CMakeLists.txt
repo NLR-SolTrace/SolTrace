@@ -1,4 +1,4 @@
-Project(ModelApiExamples)
+Project(DataApiExamples)
 
 include_directories(
     ../../../coretrace/simulation_data
@@ -7,7 +7,7 @@ include_directories(
     ../../../coretrace/simulation_runner/native_runner
 )
 
-add_executable(ModelApiExamples
+add_executable(DataApiExamples
     data_api_examples.cpp
 )
 
