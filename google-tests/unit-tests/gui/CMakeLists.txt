@@ -30,6 +30,7 @@ set(GUI_UNIT_TEST_SRC
     euler_angles_test.cpp
     hierarchy_test.cpp
     heliostat_template_test.cpp
+    popup_test.cpp
     script_executor_test.cpp
     script_references_test.cpp
     tag_test.cpp
@@ -88,3 +89,4 @@ if(UNIX)
 endif()
 
 add_test(NAME GUIUnitTests COMMAND GUIUnitTests)
+set_tests_properties(GUIUnitTests PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")

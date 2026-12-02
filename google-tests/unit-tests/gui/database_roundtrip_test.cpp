@@ -2,9 +2,11 @@
 
 #include "composite_element.hpp"
 #include "native_runner.hpp"
+#include "single_element.hpp"
 #include "simulation_data.hpp"
 #include "simulation_result.hpp"
 #include "simulation_runner.hpp"
+#include "stage_element.hpp"
 #include "sun.hpp"
 
 #include <gtest/gtest.h>
@@ -14,6 +16,7 @@
 #include <glm/vec3.hpp>
 
 #include <algorithm>
+#include <chrono>
 #include <cmath>
 #include <cstdint>
 #include <filesystem>
@@ -23,7 +26,9 @@
 #include <sstream>
 #include <string>
 #include <string_view>
+#include <system_error>
 #include <tuple>
+#include <unordered_map>
 #include <vector>
 
 namespace {
@@ -552,6 +557,244 @@ TEST(DatabaseRoundTrip, PowerTowerSurroundExportsEquivalentGlobalSimData) {
     for (size_t i = 0; i < expected_snapshots.size(); ++i) {
         expect_snapshots_near(actual_snapshots[i], expected_snapshots[i], i);
     }
+}
+
+TEST(DatabaseRoundTrip, ElementIdsSurviveImportExportAndDatabaseClone)
+{
+    SD::SimulationData original;
+    auto               sun = SD::make_ray_source<SD::Sun>();
+    sun->set_shape(SD::SunShape::PILLBOX, 4.65, 4.65, 0.0);
+    original.add_ray_source(sun);
+
+    auto geometry = original.add_geometry(
+        SD::Geometry("facet",
+                     SD::make_aperture<SD::Rectangle>(4.0, 4.0),
+                     SD::make_surface<SD::Flat>()));
+
+    SD::OpticalPropertySet optics;
+    optics.set_ideal_reflection(SD::OpticalSide::Both);
+    auto optics_ref = original.add_optical_property_set(optics);
+
+    auto stage = original.create_element_with_id<SD::StageElement>(10, 1);
+    stage->set_name("stage");
+    stage->set_origin(5.0, 0.0, 0.0);
+
+    auto assembly =
+        stage->create_child_with_id<SD::CompositeElement>(41);
+    assembly->set_name("assembly");
+
+    auto facet = assembly->create_child<SD::SingleElement>();
+    facet->set_name("facet");
+    facet->set_geometry(geometry);
+    facet->set_optical_property_set(optics_ref);
+
+    auto standalone = original.create_element_with_id<SD::SingleElement>(80);
+    standalone->set_name("standalone");
+    standalone->set_geometry(geometry);
+    standalone->set_optical_property_set(optics_ref);
+    standalone.commit();
+    stage.commit();
+
+    SolTrace::GUI::Data::Database database("element-id-round-trip");
+    database.import(original);
+
+    auto& registry = database.as_registry();
+    std::unordered_map<std::string, entt::entity> entities_by_name;
+    for (auto [entity, element_component, identity] :
+         registry
+             .view<const SolTrace::GUI::Data::ElementComponent,
+                   const SolTrace::GUI::Data::IdentityComponent>()
+             .each())
+    {
+        (void)element_component;
+        entities_by_name.emplace(identity.name.toStdString(), entity);
+    }
+
+    ASSERT_TRUE(entities_by_name.contains("assembly"));
+    ASSERT_TRUE(entities_by_name.contains("facet"));
+    ASSERT_TRUE(entities_by_name.contains("standalone"));
+    EXPECT_EQ(registry
+                  .get<SolTrace::GUI::Data::ElementComponent>(
+                      entities_by_name.at("assembly"))
+                  .id,
+              41);
+    EXPECT_EQ(registry
+                  .get<SolTrace::GUI::Data::ElementComponent>(
+                      entities_by_name.at("facet"))
+                  .id,
+              42);
+    EXPECT_EQ(registry
+                  .get<SolTrace::GUI::Data::ElementComponent>(
+                      entities_by_name.at("standalone"))
+                  .id,
+              80);
+
+    entt::entity material_group = entt::null;
+    for (auto [entity, component] :
+         registry.view<const SolTrace::GUI::Data::MaterialGroupComponent>()
+             .each())
+    {
+        material_group = entity;
+        break;
+    }
+    entt::entity geometry_group = entt::null;
+    for (auto [entity, component] :
+         registry.view<const SolTrace::GUI::Data::GeometryGroupComponent>()
+             .each())
+    {
+        geometry_group = entity;
+        break;
+    }
+    ASSERT_NE(material_group, entt::entity { entt::null });
+    ASSERT_NE(geometry_group, entt::entity { entt::null });
+    EXPECT_EQ(database.name_of(geometry_group), QStringLiteral("facet"));
+
+    database.assign_material(entities_by_name.at("assembly"), material_group);
+    database.assign_geometry(entities_by_name.at("assembly"), geometry_group);
+
+    auto new_element = database.add_element("new facet");
+    database.assign_material(new_element, material_group);
+    database.assign_geometry(new_element, geometry_group);
+    EXPECT_FALSE(
+        registry.get<SolTrace::GUI::Data::ElementComponent>(new_element).id);
+
+    auto exported_result = database.export_to_simdata();
+    ASSERT_TRUE(export_succeeded(exported_result));
+    auto exported = exported_result.get_success();
+    ASSERT_NE(exported, nullptr);
+    ASSERT_NE(exported->data, nullptr);
+
+    EXPECT_EQ(exported->data->get_element(41)->get_id(), 41);
+    EXPECT_EQ(exported->data->get_element(42)->get_id(), 42);
+    EXPECT_EQ(exported->data->get_element(80)->get_id(), 80);
+    EXPECT_EQ(exported->data->get_element(10)->get_id(), 10);
+
+    auto exported_stage = std::dynamic_pointer_cast<SD::StageElement>(
+        exported->data->get_element(10));
+    ASSERT_NE(exported_stage, nullptr);
+    auto exported_stage_assembly = exported_stage->get_element(41);
+    ASSERT_NE(exported_stage_assembly, nullptr);
+    EXPECT_EQ(exported_stage->get_number_of_elements(), 2);
+    EXPECT_NEAR(exported_stage->get_origin_ref().x,
+                5.0,
+                kTransformTolerance);
+    EXPECT_NEAR(exported_stage_assembly->get_origin_ref().x,
+                0.0,
+                kTransformTolerance);
+
+    const auto json_path =
+        std::filesystem::temp_directory_path() /
+        ("soltrace_gui_element_ids_" +
+         std::to_string(
+             std::chrono::steady_clock::now().time_since_epoch().count()) +
+         ".json");
+    struct RemoveJsonOnExit
+    {
+        std::filesystem::path path;
+        ~RemoveJsonOnExit()
+        {
+            std::error_code ignored;
+            std::filesystem::remove(path, ignored);
+        }
+    } remove_json { json_path };
+    ASSERT_NO_THROW(exported->data->export_json_file(json_path.string()));
+    SD::SimulationData reloaded;
+    ASSERT_NO_THROW(reloaded.import_json_file(json_path.string()));
+    EXPECT_NE(reloaded.get_element(41), nullptr);
+    EXPECT_NE(reloaded.get_element(42), nullptr);
+    EXPECT_NE(reloaded.get_element(80), nullptr);
+    EXPECT_NE(reloaded.get_element(10), nullptr);
+
+    const auto new_id =
+        registry.get<SolTrace::GUI::Data::ElementComponent>(new_element).id;
+    ASSERT_TRUE(new_id.has_value());
+    EXPECT_GT(*new_id, 80);
+    ASSERT_NE(exported->data->get_element(*new_id), nullptr);
+    ASSERT_NE(reloaded.get_element(*new_id), nullptr);
+    EXPECT_EQ(reloaded.get_element(*new_id)->get_id(), *new_id);
+
+    auto exported_assembly = std::dynamic_pointer_cast<SD::CompositeElement>(
+        exported->data->get_element(41));
+    ASSERT_NE(exported_assembly, nullptr);
+    ASSERT_EQ(exported_assembly->get_number_of_elements(), 2);
+
+    SD::element_id proxy_id = SD::RESOURCE_ID_UNASSIGNED;
+    for (auto iter = exported_assembly->get_const_iterator();
+         !exported_assembly->is_at_end(iter);
+         ++iter)
+    {
+        if (iter->second->get_id() != 42) { proxy_id = iter->second->get_id(); }
+    }
+    ASSERT_NE(proxy_id, SD::RESOURCE_ID_UNASSIGNED);
+    ASSERT_NE(reloaded.get_element(proxy_id), nullptr);
+
+    auto proxy_map_entry = exported->element_map.find(proxy_id);
+    ASSERT_NE(proxy_map_entry, exported->element_map.end());
+    ASSERT_NE(exported->source_database, nullptr);
+    const auto& proxy_owner = exported->source_database->as_registry()
+                                  .get<SolTrace::GUI::Data::ElementComponent>(
+                                      proxy_map_entry->second);
+    ASSERT_TRUE(proxy_owner.id.has_value());
+    EXPECT_EQ(*proxy_owner.id, 41);
+
+    auto stage_map_entry = exported->element_map.find(10);
+    ASSERT_NE(stage_map_entry, exported->element_map.end());
+    const auto& exported_stage_metadata =
+        exported->source_database->as_registry()
+            .get<SolTrace::GUI::Data::StageWrapperComponent>(
+                stage_map_entry->second);
+    EXPECT_EQ(exported_stage_metadata.id, 10);
+
+    std::unique_ptr<SolTrace::GUI::Data::Database> database_clone(
+        database.clone(QStringLiteral("element-id-snapshot")));
+    ASSERT_NE(database_clone, nullptr);
+    auto& cloned_registry          = database_clone->as_registry();
+    bool  found_cloned_new_element = false;
+    for (auto [entity, element_component, identity] :
+         cloned_registry
+             .view<const SolTrace::GUI::Data::ElementComponent,
+                   const SolTrace::GUI::Data::IdentityComponent>()
+             .each())
+    {
+        (void)element_component;
+        if (identity.name != QStringLiteral("new facet")) continue;
+        const auto& cloned_element =
+            cloned_registry.get<SolTrace::GUI::Data::ElementComponent>(entity);
+        ASSERT_TRUE(cloned_element.id.has_value());
+        EXPECT_EQ(*cloned_element.id, *new_id);
+        found_cloned_new_element = true;
+        break;
+    }
+    EXPECT_TRUE(found_cloned_new_element);
+
+    entt::entity cloned_stage = entt::null;
+    for (auto entity : cloned_registry.view<
+             SolTrace::GUI::Data::StageWrapperComponent>()) {
+        cloned_stage = entity;
+        break;
+    }
+    ASSERT_NE(cloned_stage, entt::entity { entt::null });
+    bool found_cloned_stage_child = false;
+    for (auto [entity, stage_child] :
+         cloned_registry
+             .view<const SolTrace::GUI::Data::StageChildComponent>()
+             .each()) {
+        (void)entity;
+        EXPECT_EQ(stage_child.stage.value, cloned_stage);
+        found_cloned_stage_child = true;
+    }
+    EXPECT_TRUE(found_cloned_stage_child);
+
+    auto reexported_result = database.export_to_simdata();
+    ASSERT_TRUE(export_succeeded(reexported_result));
+    EXPECT_EQ(
+        reexported_result.get_success()->data->get_element(*new_id)->get_id(),
+        *new_id);
+
+    auto duplicate_element = database.add_element("duplicate ID");
+    registry.get<SolTrace::GUI::Data::ElementComponent>(duplicate_element).id =
+        41;
+    EXPECT_FALSE(export_succeeded(database.export_to_simdata()));
 }
 
 TEST(DatabaseRoundTrip, LegacyImportNormalizesNumericElementNames) {

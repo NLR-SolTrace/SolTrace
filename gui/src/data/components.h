@@ -8,7 +8,10 @@
 #include <entt/entt.hpp>
 #include <glm/gtc/quaternion.hpp>
 
+#include <optional>
+
 #include "aperture.hpp"
+#include "element_id.hpp"
 #include "entity.h"
 #include "optical_properties.hpp"
 #include "ray_source.hpp"
@@ -32,7 +35,9 @@ struct IdentityComponent {
 };
 
 /// The entity represents an element in the world
-struct ElementComponent { };
+struct ElementComponent {
+    std::optional<SD::element_id> id;
+};
 
 /// The entity is virtual, or a non-interacting probe element
 struct VirtualTagComponent { };
@@ -69,6 +74,24 @@ struct TransformComponent {
 
     static TransformComponent from_json(QJsonObject const&);
     QJsonObject               to_json() const;
+};
+
+struct StageWrapperComponent {
+    SD::element_id    id;
+    QString           name;
+    int_fast64_t      stage;
+    bool              enabled;
+    TransformComponent transform;
+};
+
+struct StageChildComponent {
+    Entity              stage;
+    TransformComponent  transform;
+
+    template <class M>
+    void remap_entities(M& mapper) {
+        stage = mapper(stage);
+    }
 };
 
 /// Describe the global attitude of this entity.

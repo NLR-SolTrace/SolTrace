@@ -20,6 +20,10 @@ STPopup {
     signal selectedEntity(db_entity item)
     signal selectedNothing()
 
+    ListModel {
+        id: empty_model
+    }
+
     onFilterTextChanged: {
         filtered_model.invalidate()
     }
@@ -56,7 +60,8 @@ STPopup {
 
             model: SortFilterProxyModel {
                 id: filtered_model
-                model: root.source_model
+                // Qt's QML proxy can crash when a view queries a null source.
+                model: root.source_model ?? empty_model
 
                 filters: [
                     FunctionFilter {

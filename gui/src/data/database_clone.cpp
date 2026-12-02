@@ -35,8 +35,8 @@ template <class T>
 void copy_plain_component(entt::registry const& from,
                           EntityMapper&         mapper,
                           entt::registry&       to) {
-    for (auto [e, c] : from.view<T>().each()) {
-        to.emplace_or_replace<T>(mapper(e), c);
+    for (auto e : from.view<T>()) {
+        to.emplace_or_replace<T>(mapper(e), from.get<T>(e));
     }
 }
 
@@ -75,7 +75,7 @@ DatabaseCloneResult clone_database_with_entity_map(Database const& from,
     copy_plain_component<IdentityComponent>(from_registry, mapper, to_registry);
 
 
-    copy_marker_component<ElementComponent>(from_registry, mapper, to_registry);
+    copy_plain_component<ElementComponent>(from_registry, mapper, to_registry);
 
 
     copy_nested_component<ChildOfComponent>(from_registry, mapper, to_registry);
@@ -85,6 +85,12 @@ DatabaseCloneResult clone_database_with_entity_map(Database const& from,
 
 
     copy_plain_component<TransformComponent>(
+        from_registry, mapper, to_registry);
+
+    copy_plain_component<StageWrapperComponent>(
+        from_registry, mapper, to_registry);
+
+    copy_nested_component<StageChildComponent>(
         from_registry, mapper, to_registry);
 
     copy_plain_component<GlobalTransformComponent>(
