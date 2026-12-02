@@ -221,6 +221,12 @@ public:
         return this->model_state->optics.size();
     }
 
+    /// @brief Remove optical property sets not used by registered elements.
+    ///        Pending elements are not included; references they hold to
+    ///        pruned entries expire. Built-in optics are unaffected.
+    /// @return Number of entries removed.
+    std::size_t prune_optical_property_sets();
+
     /// @brief Get an iterator that can be used to access all 
     ///  optical property sets owned by this SimulationData object.
     /// @return iterator
@@ -251,6 +257,18 @@ public:
     {
         return this->model_state->geometries.size();
     }
+
+    /// @brief Remove geometries not used by registered elements. Pending
+    ///        elements are not included; references they hold to pruned
+    ///        entries expire.
+    /// @return Number of entries removed.
+    std::size_t prune_geometries();
+
+    /// @brief Remove all unused optical property sets and geometries.
+    ///        Pending elements are not included; references they hold to
+    ///        pruned entries expire.
+    /// @return Total number of entries removed.
+    std::size_t prune_unused_resources();
 
     GeometryContainer::iterator get_geometry_iterator()
     {

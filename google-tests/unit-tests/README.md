@@ -1,109 +1,88 @@
-# Unit Tests Reorganization Summary
+# Unit tests
 
-## Overview
-The unit tests are organized to mirror the directory structure found in the `coretrace` directory, creating separate test executables for each major component.
+The unit tests are GoogleTest executables registered with CTest. They are
+organized by component under `google-tests/unit-tests/`; the `common/`
+directory contains test helpers shared by multiple targets.
 
-## Directory Structure
+## Layout
 
-```
+```text
 google-tests/unit-tests/
-├── CMakeLists.txt                      # Main CMake file that includes subdirectories
-├── common/                             # Shared source utilities
-│   ├── common.cpp                     # Shared source helper functions
-│   └── common.hpp                     # Shared source helper declarations
-├── simulation_data/                    # Tests for coretrace/simulation_data
-│   ├── CMakeLists.txt                 # Builds SimulationDataUnitTests executable
-│   ├── aperture_test.cpp              # Tests for aperture classes
-│   ├── surface_test.cpp               # Tests for surface classes
-│   ├── container_test.cpp             # Tests for container template
-│   ├── element_test.cpp               # Tests for element classes
-│   ├── simulation_data_test.cpp       # Tests for main SimulationData class
-│   ├── linear_algebra_test.cpp        # Tests for Vector3d/Matrix3d classes
-│   └── cst-templates/                 # CST template tests (subdirectory)
-│       ├── CMakeLists.txt             # Builds CSTUnitTests executable
-│       ├── heliostat_test.cpp
-│       ├── linear_fresnel_test.cpp
-│       ├── parabolic_dish_test.cpp
-│       └── parabolic_trough_test.cpp
-├── simulation_results/                 # Tests for coretrace/simulation_results
-│   ├── CMakeLists.txt                 # Builds SimulationResultsUnitTests executable
-│   └── simulation_result_test.cpp
-└── simulation_runner/                  # Tests for coretrace/simulation_runner
-    ├── CMakeLists.txt                 # Builds SimulationRunnerUnitTests executable
-    ├── flat_calculator_test.cpp       # Calculator tests
-    ├── newton_calculator_test.cpp
-    ├── parabola_calculator_test.cpp
-    ├── sphere_calculator_test.cpp
-    ├── cylinder_calculator_test.cpp
-    ├── calculator_factory_test.cpp
-    ├── native_runner_test.cpp         # Runner tests
-    ├── tower_demo.cpp                 # Integration demos
-    └── gpu_tower_demo.cpp             # Builds when Optix enabled
+├── common/
+├── simulation_data/
+│   └── cst-templates/
+├── simulation_results/
+├── simulation_runner/
+│   ├── native_runner/
+│   ├── embree_runner/       (when Embree support is enabled)
+│   └── optix_runner/        (when OptiX support is enabled)
+└── gui/                     (when SOLTRACE_BUILD_GUI is enabled)
 ```
 
-## Test Executables
+## Targets
 
-### 1. SimulationDataUnitTests
-- **Location**: `google-tests/unit-tests/simulation_data/SimulationDataUnitTests`
-- **Tests**: All components from `coretrace/simulation_data`
-- **Dependencies**: `simdata`, `GTest::gtest_main`
-- **Test Count**: ~25 test suites covering apertures, surfaces, elements, containers, and linear algebra
+With `SOLTRACE_BUILD_TESTS=ON`, the following unit-test targets are registered
+with CTest:
 
-### 2. CSTUnitTests  
-- **Location**: `google-tests/unit-tests/simulation_data/cst-templates/CSTUnitTests`
-- **Tests**: CST template classes (Heliostat, LinearFresnel, ParabolicDish, ParabolicTrough)
-- **Dependencies**: `simdata`, `native_runner`, `GTest::gtest_main`
-- **Test Count**: ~15 test suites covering template construction and tracing
+| Target | Contents | Condition |
+|---|---|---|
+| `SimulationDataUnitTests` | Simulation model, elements, geometry, optics, JSON, and related utilities | Always |
+| `CSTUnitTests` | Concentrating solar technology templates | Always |
+| `SimulationResultsUnitTests` | Simulation result data | Always |
+| `NativeRunnerUnitTests` | Native runner, calculators, and tracing behavior | Always |
+| `EmbreeRunnerUnitTests` | Embree runner tests | `SOLTRACE_BUILD_EMBREE_SUPPORT=ON` |
+| `OptixRunnerUnitTests` | OptiX runner tests | `SOLTRACE_BUILD_OPTIX_SUPPORT=ON` |
+| `GUIUnitTests` | GUI data, conversion, hierarchy, popup, and scripting tests | `SOLTRACE_BUILD_GUI=ON` |
 
-### 3. SimulationResultsUnitTests
-- **Location**: `google-tests/unit-tests/simulation_results/SimulationResultsUnitTests`
-- **Tests**: Components from `coretrace/simulation_results`
-- **Dependencies**: `simdata`, `simresult`, `GTest::gtest_main`
-- **Test Count**: Tests for simulation result handling
+The Embree and OptiX runner tests are conditional; there is no
+`SimulationRunnerUnitTests` executable. `CSTUnitTests` is a separate target
+under `simulation_data/cst-templates/`. GUI tests require the Qt version and
+components found by the GUI CMake configuration.
 
-### 4. SimulationRunnerUnitTests
-- **Location**: `google-tests/unit-tests/simulation_runner/SimulationRunnerUnitTests`
-- **Tests**: Components from `coretrace/simulation_runner` (native runner only)
-- **Dependencies**: `simdata`, `simresult`, `native_runner`, `GTest::gtest_main`
-- **Test Count**: ~30+ test suites covering calculators, runners, and integration demos
-- **Note**: OptIX-related tests are currently disabled
+These are unit tests, not the separate `RegressionTests` target or the
+conditional `CSTRegressionTests` target configured in the regression-test
+directories. Regression and round-robin test configuration is maintained
+separately from this README.
 
-## Benefits
+## Configure, build, and run
 
-1. **Modular Testing**: Each component can be tested independently
-2. **Faster Builds**: Only rebuild tests for the component being modified
-3. **Clear Organization**: Test structure mirrors source code structure
-4. **Better Maintainability**: Easy to add new tests to the appropriate category
-5. **Parallel Development**: Different teams can work on different test suites
-6. **Shared Utilities**: Common test functions are maintained in a single location
+Configure from the repository root. To configure the core unit tests without
+the Qt GUI test target:
 
-## Running Tests
-
-### Build Individual Test Executables
-```bash
-make SimulationDataUnitTests
-make SimulationResultsUnitTests
-make SimulationRunnerUnitTests
-make CSTUnitTests
+```sh
+cmake -S . -B build \
+    -DSOLTRACE_BUILD_TESTS=ON \
+    -DSOLTRACE_BUILD_GUI=OFF
 ```
 
-### Run Individual Test Suites
-```bash
-./google-tests/unit-tests/simulation_data/SimulationDataUnitTests
-./google-tests/unit-tests/simulation_results/SimulationResultsUnitTests
-./google-tests/unit-tests/simulation_runner/SimulationRunnerUnitTests
-./google-tests/unit-tests/simulation_data/cst-templates/CSTUnitTests
+Build one or more test executables by target name:
+
+```sh
+cmake --build build --target SimulationDataUnitTests NativeRunnerUnitTests
 ```
 
-### Run Specific Tests
-```bash
-./google-tests/unit-tests/simulation_data/SimulationDataUnitTests --gtest_filter="Aperture.*"
+Run all CTest-registered tests, or select a unit-test executable by its CTest
+name:
+
+```sh
+ctest --test-dir build --output-on-failure
+ctest --test-dir build -R '^SimulationDataUnitTests$' --output-on-failure
 ```
 
-## Migration Notes
+Enable the optional backend targets when configuring, and provide the
+backend's required dependencies:
 
-- The original `UnitTests` executable has been removed
-- Common test utilities (`common.cpp`, `common.hpp`) have been moved to a shared `common/` directory
-- All test files have been moved to appropriate subdirectories based on the coretrace structure
-- CMake structure updated to build separate executables with shared common files
-- Fixed regression test CMake file that incorrectly referenced old target names
+```sh
+cmake -S . -B build-embree \
+    -DSOLTRACE_BUILD_TESTS=ON \
+    -DSOLTRACE_BUILD_GUI=OFF \
+    -DSOLTRACE_BUILD_EMBREE_SUPPORT=ON
+```
+
+Use `-DSOLTRACE_BUILD_OPTIX_SUPPORT=ON` for OptiX. The project README
+documents backend prerequisites.
+
+To select individual GoogleTest cases, pass `--gtest_filter` to the relevant
+test executable. Executable paths are generated inside the build tree and
+depend on the CMake generator and configuration; CTest's `-R` option is
+portable for selecting whole test targets.

@@ -8,13 +8,37 @@ The SolTrace<sup>TM</sup> Open Source Project repository contains the source cod
 
 SolTrace includes a Qt-based graphical interface in [`gui/`](gui/). The legacy wxWidgets/LK/WEX user-interface build instructions have been retired from this README. For current GUI requirements, Qt Creator workflow, command-line build instructions, deployment notes, and translation guidance, see the [SolTrace Qt GUI README](gui/README.md).
 
+## Documentation
+
+Offline developer and user guides are collected in [`docs/`](docs/); see the
+[documentation index](docs/README.md). The GUI's in-app help is maintained
+separately, as described in the [GUI README](gui/README.md).
+
+## C++ SimulationData API
+
+The current C++ model API is in [`coretrace/simulation_data/`](coretrace/simulation_data/) and is separate from the legacy `coretrace` ray-tracing interface. Include [`simulation_data_api.hpp`](coretrace/simulation_data/simulation_data_api.hpp) to access model-scoped element creation, shared optical properties and geometry, and JSON input/output. Its names are in `SolTrace::Data`. Alternatively, [`simulation_data_export.hpp`](coretrace/simulation_data/simulation_data_export.hpp) includes the same API and brings selected names into the global namespace; use it when name conflicts are not a concern. Elements receive IDs when created; call `commit()` on their pending handle to validate and register them. See the [C++ API guide](docs/cpp_api.md) for a creation example and usage details.
+
+Shared resources remain in the model until explicitly removed or pruned. To remove resources unused by registered elements:
+
+```cpp
+#include <simulation_data_api.hpp>
+
+SolTrace::Data::SimulationData simulation;
+// Build and register the model before pruning.
+const std::size_t removed = simulation.prune_unused_resources();
+```
+
+The individual `prune_optical_property_sets()` and `prune_geometries()` methods are available when only one resource type should be pruned. Pruning does not include pending, unregistered elements; references they hold to pruned resources expire. See the [JSON schema documentation](docs/json_schema.md) for the current file format and upgrade behavior.
+
+> **Legacy coretrace build:** `SOLTRACE_BUILD_CORETRACE` enables an unmaintained legacy backend that uses APIs removed from the current model framework. It is disabled by default and does not compile against the current APIs. Do not enable it for new C++ development; use the current `SimulationData` API instead.
+
 ## SolTrace Python API
 
-Users can also run simulations via the [`pysoltrace`](https://github.com/NREL/SolTrace/blob/develop/app/deploy/api/pysoltrace.py) SolTrace Python API found in the folder `app/deploy/api`. Example files for running the API are found in the `app/deploy/api/examples` subfolder. Documentation is available in HTML or PDF format in the corresponding API subfolder. 
-
-The `pysoltrace` API is capable of running multi-threaded simulations, generating flux maps, creating 3D interactive trace plots, and provides other capabilities that are found in the SolTrace graphical interface. The functionality and flexibility of the API generally exceeds that of the graphical interface. 
-
-The API requires the compiled coretrace library. Project files for building this library are generated using CMake as outlined in the core build steps below. To work without the graphical interface, leave the GUI build option disabled and build the coretrace API target from the generated project.
+The SolTrace Python API is currently unavailable. Its implementation and
+documentation are being updated to use the current C++ model API, and a
+revised version is planned for a future release. No release date is available
+yet. The existing `pysoltrace` source and documentation describe the previous
+API and are not currently supported.
 
 ## Steps for Building SolTrace Core
 
@@ -30,6 +54,10 @@ cmake --build . -j4
 ```
 
 Note the `-j4` instructs cmake to use 4 processes to compile the source code. This can be adjusted if the number of processors available is greater (or less) than 4.
+
+The `simdriver` command-line target loads a simulation file and runs ray
+tracing. See the [`simdriver` guide](docs/simdriver.md) for build options,
+runner selection, and result-output behavior.
 
 ### Building with Intel's Embree Ray Tracing Library
 

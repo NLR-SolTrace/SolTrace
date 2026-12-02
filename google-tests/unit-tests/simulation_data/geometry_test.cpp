@@ -238,6 +238,57 @@ TEST(Geometry, MutableAccessAndClearFollowResourceRegistryRules)
               0);
 }
 
+TEST(Geometry, PruneRemovesOnlyResourcesUsedByNoRegisteredElement)
+{
+    using namespace SolTrace::Data;
+    SimulationData sd;
+
+    OpticalPropertySet used_optics;
+    used_optics.set_ideal_reflection(OpticalSide::Both);
+    auto used_optics_ref = sd.add_optical_property_set(used_optics);
+    auto unused_optics_ref = sd.add_optical_property_set(used_optics);
+
+    auto used_geometry = sd.add_geometry(
+        Geometry("used", make_aperture<Circle>(2.0), make_surface<Flat>()));
+    auto unused_geometry = sd.add_geometry(
+        Geometry("unused", make_aperture<Circle>(3.0), make_surface<Flat>()));
+
+    auto stage = sd.create_element<StageElement>(0);
+    auto child = stage->create_child<SingleElement>();
+    child->set_geometry(used_geometry);
+    child->set_optical_property_set(used_optics_ref);
+    ASSERT_NO_THROW(stage.commit());
+
+    auto virtual_element = sd.create_element<VirtualElement>();
+    ASSERT_TRUE(virtual_element->get_optical_property_set());
+
+    EXPECT_EQ(sd.prune_optical_property_sets(), 1u);
+    EXPECT_TRUE(used_optics_ref.valid());
+    EXPECT_FALSE(unused_optics_ref.valid());
+    EXPECT_EQ(sd.get_number_of_optical_property_sets(), 1u);
+
+    EXPECT_EQ(sd.prune_geometries(), 1u);
+    EXPECT_TRUE(used_geometry.valid());
+    EXPECT_FALSE(unused_geometry.valid());
+    EXPECT_EQ(sd.get_number_of_geometries(), 1u);
+    EXPECT_EQ(virtual_element->get_optical_property_set().get(),
+              virtual_optics().get().get());
+
+    OpticalPropertySet pending_optics;
+    pending_optics.set_ideal_reflection(OpticalSide::Both);
+    auto pending_optics_ref = sd.add_optical_property_set(pending_optics);
+    auto pending_geometry = sd.add_geometry(
+        Geometry("pending", make_aperture<Circle>(4.0), make_surface<Flat>()));
+    auto pending = sd.create_element<SingleElement>();
+    pending->set_geometry(pending_geometry);
+    pending->set_optical_property_set(pending_optics_ref);
+
+    EXPECT_EQ(sd.prune_unused_resources(), 2u);
+    EXPECT_FALSE(pending_geometry.valid());
+    EXPECT_FALSE(pending_optics_ref.valid());
+    EXPECT_THROW(pending.commit(), std::invalid_argument);
+}
+
 TEST(Geometry, JsonRoundTripPreservesNameAndShape)
 {
     using namespace SolTrace::Data;

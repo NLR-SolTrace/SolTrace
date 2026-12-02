@@ -9,8 +9,11 @@
 
 namespace SolTrace::Data {
 
+/// Current on-disk simulation JSON schema version.
 const std::string kSchemaVersion = "2026.11.30";
 
+/// Write a simulation using the current schema. Elements reference shared
+/// resources by ID; see docs/json_schema.md for the documented JSON structure.
 void write_json_file(SimulationData& sd, std::string filename);
 
 /// @brief Load simulation data from a JSON file, upgrading older schema

@@ -14,6 +14,7 @@
 #include <limits>
 #include <map>
 #include <memory>
+#include <set>
 #include <sstream>
 #include <stdexcept>
 #include <utility>
@@ -232,6 +233,27 @@ public:
 
 private:
     friend class SimulationData;
+
+    // Removes every entry not referenced by a registered element. Pending
+    // elements are intentionally not included in the caller's in-use set.
+    std::size_t prune(const std::set<resource_id> &in_use)
+    {
+        std::size_t removed = 0;
+        for (auto it = this->lives_.begin(); it != this->lives_.end();)
+        {
+            if (in_use.find(it->first) != in_use.end())
+            {
+                ++it;
+                continue;
+            }
+
+            const resource_id id = it->first;
+            this->items_.remove_item(id);
+            it = this->lives_.erase(it);
+            ++removed;
+        }
+        return removed;
+    }
 
     // Recreates an entry with an ID that was saved elsewhere, for loaders.
     // Later `add` calls issue IDs above it.

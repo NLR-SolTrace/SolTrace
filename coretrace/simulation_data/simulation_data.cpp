@@ -361,6 +361,22 @@ void SimulationData::clear_optical_property_sets()
     this->model_state->optics.clear();
 }
 
+std::size_t SimulationData::prune_optical_property_sets()
+{
+    std::set<optics_id> in_use;
+    for (auto iter = this->my_elements.get_const_iterator();
+         !this->my_elements.is_at_end(iter);
+         ++iter)
+    {
+        const optics_id id = iter->second->get_optical_property_set_id();
+        if (id >= 0)
+        {
+            in_use.insert(id);
+        }
+    }
+    return this->model_state->optics.prune(in_use);
+}
+
 OpticsRef SimulationData::restore_optical_property_set(optics_id id,
                                                        const OpticalPropertySet& opt_set)
 {
@@ -397,6 +413,27 @@ bool SimulationData::remove_geometry(geometry_id id)
 void SimulationData::clear_geometries()
 {
     this->model_state->geometries.clear();
+}
+
+std::size_t SimulationData::prune_geometries()
+{
+    std::set<geometry_id> in_use;
+    for (auto iter = this->my_elements.get_const_iterator();
+         !this->my_elements.is_at_end(iter);
+         ++iter)
+    {
+        const geometry_id id = iter->second->get_geometry_id();
+        if (id >= 0)
+        {
+            in_use.insert(id);
+        }
+    }
+    return this->model_state->geometries.prune(in_use);
+}
+
+std::size_t SimulationData::prune_unused_resources()
+{
+    return this->prune_optical_property_sets() + this->prune_geometries();
 }
 
 GeometryRef SimulationData::restore_geometry(geometry_id id,
