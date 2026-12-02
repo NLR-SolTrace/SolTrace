@@ -87,8 +87,8 @@ Item {
                                : tab.hovered
                                  ? Material.rippleColor
                                  : Qt.alpha(App.theme.glassColor, 0.24)
-                        border.width: 1
-                        border.color: tab.checked
+                        border.width: tab.visualFocus ? 2 : 1
+                        border.color: tab.visualFocus ? tab.Material.accentColor : tab.checked
                                       ? Qt.alpha(Material.foreground, 0.45)
                                       : Qt.alpha(Material.dividerColor, 0.45)
                         topLeftRadius: 5

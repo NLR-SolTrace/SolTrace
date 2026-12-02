@@ -17,6 +17,13 @@ Button {
     property color down_color: Material.rippleColor
     property color idle_color: App.theme.glassColor
 
+    Keys.onReturnPressed: event => {
+        if (!event.isAutoRepeat) control.click()
+    }
+    Keys.onEnterPressed: event => {
+        if (!event.isAutoRepeat) control.click()
+    }
+
     contentItem: RowLayout {
         opacity: enabled ? 1.0 : 0.3
 
@@ -99,9 +106,9 @@ Button {
                        control.idle_color
 
 
-            border.color: Material.dividerColor
-
-            border.width: 1
+            border.color: control.visualFocus ? control.Material.accentColor
+                                             : Material.dividerColor
+            border.width: control.visualFocus ? 2 : 1
         }
     }
 }

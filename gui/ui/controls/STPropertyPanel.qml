@@ -123,12 +123,26 @@ Rectangle {
                 }
             }
 
-            MouseArea {
+            STActionTarget {
+                id: headerAction
                 anchors.left: parent.left
                 anchors.top: parent.top
                 anchors.bottom: parent.bottom
                 anchors.right: header_row.right
+                focusPolicy: root.collapsible ? Qt.StrongFocus : Qt.NoFocus
+                text: root.collapsed ? qsTr("Expand %1").arg(root.title)
+                                     : qsTr("Collapse %1").arg(root.title)
                 onClicked: root.collapsed = !root.collapsed
+
+                Rectangle {
+                    anchors.fill: parent
+                    anchors.margins: 2
+                    radius: 8
+                    color: "transparent"
+                    border.color: Material.accentColor
+                    border.width: 2
+                    visible: headerAction.visualFocus
+                }
             }
         }
 

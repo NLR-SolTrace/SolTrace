@@ -52,11 +52,12 @@ Item {
         anchors.verticalCenter: parent.verticalCenter
         radius: 12
 
-        color: workflow_item_mouse.containsMouse
+        color: workflowAction.hovered
                ? Material.rippleColor
                : App.theme.glassColor
-        border.width: 1
-        border.color: Material.dividerColor
+        border.width: workflowAction.visualFocus ? 2 : 1
+        border.color: workflowAction.visualFocus ? Material.accentColor
+                                                 : Material.dividerColor
 
         opacity: active ? 1 : .75
 
@@ -85,10 +86,10 @@ Item {
             visible: workflow_item.active
         }
 
-        MouseArea {
-            id: workflow_item_mouse
+        STActionTarget {
+            id: workflowAction
             anchors.fill: parent
-            hoverEnabled: true
+            text: workflow_item.label
             onClicked: workflow_item.activated()
         }
 
@@ -125,6 +126,7 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 visible: workflow_item.has_menu
                 text: "\uf0d7"
+                accessibleName: qsTr("%1 menu").arg(workflow_item.label)
                 font.family: "Font Awesome 7 Free"
                 opacity: workflow_item.active ? 1.0 : 0.5
                 onClicked: workflow_item.menuRequested()
