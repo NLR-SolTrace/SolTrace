@@ -47,6 +47,7 @@ Item {
             anchors.fill: parent
 
             blur_source: root.blur_source
+            available_width: root.available_width
             show_header: false
         }
     }

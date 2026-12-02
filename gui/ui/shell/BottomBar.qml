@@ -96,6 +96,7 @@ RowLayout {
 
             onOpenClicked: workflow_bar.is_open = true
             blur_source: bottom_bar.blur_source
+            available_width: bottom_bar.available_width
         }
 
         WorkflowPaneLarge {

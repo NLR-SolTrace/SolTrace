@@ -17,6 +17,7 @@ Item {
     implicitHeight: mode_row.implicitHeight
 
     required property var blur_source
+    required property int available_width
     property bool show_header: true
     property int last_db_count: AppData.file_source.rowCount()
     property bool highlighted: false
@@ -26,9 +27,11 @@ Item {
 
     signal openClicked()
 
-    function selectWorkflow(index) {
-        App.view.simulation_content_view = index === 3
-        App.view.workflow_phase = index + 1
+    function selectWorkflow(phase) {
+        App.view.simulation_content_view = phase === ViewModule.Analyze
+        App.view.workflow_phase = phase
+        if (!App.view.left_panel.visible)
+            App.view.open_left_panel(root.available_width)
     }
 
     component WorkflowItem: Rectangle {
@@ -256,10 +259,7 @@ Item {
             active: App.view.workflow_phase === ViewModule.Load
             has_menu: active
 
-            onActivated: {
-                App.view.simulation_content_view = false
-                App.view.workflow_phase = ViewModule.Load
-            }
+            onActivated: root.selectWorkflow(ViewModule.Load)
             onMenuRequested: file_menu.open()
 
             WorkflowFileMenu {
@@ -291,11 +291,10 @@ Item {
             has_menu: active
 
             onActivated: {
-                if (App.view.workflow_phase === ViewModule.Configure) {
+                if (active && App.view.left_panel.visible) {
                     data_pop.open()
                 } else {
-                    App.view.simulation_content_view = false
-                    App.view.workflow_phase = ViewModule.Configure
+                    root.selectWorkflow(ViewModule.Configure)
                 }
             }
             onMenuRequested: data_pop.open()
@@ -325,10 +324,7 @@ Item {
             active: App.view.workflow_phase === ViewModule.Simulate
             has_menu: active
 
-            onActivated: {
-                App.view.simulation_content_view = false
-                App.view.workflow_phase = ViewModule.Simulate
-            }
+            onActivated: root.selectWorkflow(ViewModule.Simulate)
             onMenuRequested: data_pop.open()
         }
 
@@ -356,11 +352,10 @@ Item {
             has_menu: active
 
             onActivated: {
-                if (App.view.workflow_phase === ViewModule.Analyze) {
+                if (active && App.view.left_panel.visible) {
                     results_pop.open()
                 } else {
-                    App.view.simulation_content_view = true
-                    App.view.workflow_phase = ViewModule.Analyze
+                    root.selectWorkflow(ViewModule.Analyze)
                 }
             }
             onMenuRequested: results_pop.open()
@@ -382,7 +377,7 @@ Item {
             qsTr("4  Analyze Results")
         ]
         currentIndex: Math.max(0, App.view.workflow_phase - 1)
-        onActivated: root.selectWorkflow(currentIndex)
+        onActivated: index => root.selectWorkflow(index + 1)
     }
 
     Item {
