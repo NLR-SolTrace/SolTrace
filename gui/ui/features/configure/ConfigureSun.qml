@@ -95,7 +95,7 @@ Flickable {
                 Label {
                     id: graphTitle
                     anchors.centerIn: parent
-                    text: "Emission Profile"
+                    text: qsTr("Emission Profile")
                     font.bold: true
                 }
 
@@ -202,9 +202,9 @@ Flickable {
                 currentIndex: sunPreview.currentGraph
 
                 SunShapeGraph {
-                    title: "Emission Profile"
-                    xAxisTitle: "Angle (mrad)"
-                    yAxisTitle: "Intensity"
+                    title: qsTr("Emission Profile")
+                    xAxisTitle: qsTr("Angle (mrad)")
+                    yAxisTitle: qsTr("Intensity")
                     headerVisible: false
                 }
 
@@ -221,7 +221,7 @@ Flickable {
             onCurrentIndexChanged: App.view.sun_section = currentIndex
             Layout.fillWidth: true
             Layout.leftMargin: 12
-            model: ["Type & Position", "Emission Profile"]
+            model: [qsTr("Type & Position"), qsTr("Emission Profile")]
         }
 
         StackLayout {
@@ -238,14 +238,14 @@ Flickable {
                         id: directionalSunTypeLabel
                         Layout.rightMargin: 10
                         Layout.preferredWidth: directionalSunPositionLabel.implicitWidth
-                        text: "Type "
+                        text: qsTr("Type ")
                     }
 
                     STComboBox {
                         Layout.fillWidth: true
                         model: [
-                            { value: 0, text: "Directional Sun" },
-                            { value: 1, text: "Point Source" }
+                            { value: 0, text: qsTr("Directional Sun") },
+                            { value: 1, text: qsTr("Point Source") }
                         ]
                         textRole: "text"
                         valueRole: "value"
@@ -261,14 +261,14 @@ Flickable {
                     Label {
                         id: directionalSunPositionLabel
                         Layout.rightMargin: 10
-                        text: "Position"
+                        text: qsTr("Position")
                     }
 
                     STComboBox {
                         Layout.fillWidth: true
                         model: [
-                            { value: 0, text: "Solar Calculator" },
-                            { value: 1, text: "Manual" }
+                            { value: 0, text: qsTr("Solar Calculator") },
+                            { value: 1, text: qsTr("Manual") }
                         ]
                         textRole: "text"
                         valueRole: "value"
@@ -306,7 +306,7 @@ Flickable {
                             id: azimuthField
                             Layout.fillWidth: true
                             Layout.preferredWidth: 100
-                            label: "Azimuth (deg)"
+                            label: qsTr("Azimuth (deg)")
                             value: root.directionAzimuth()
                             from: 0
                             to: 360
@@ -321,7 +321,7 @@ Flickable {
                             id: elevationField
                             Layout.fillWidth: true
                             Layout.preferredWidth: 100
-                            label: "Elevation (deg)"
+                            label: qsTr("Elevation (deg)")
                             value: root.directionElevation()
                             from: -90
                             to: 90
@@ -336,7 +336,7 @@ Flickable {
 
                 STPropertyPanel {
                     Layout.fillWidth: true
-                    title: "Manual Position"
+                    title: qsTr("Manual Position")
                     collapsible: false
                     visible: App.sun.type === SunModule.PointSource
 
@@ -401,17 +401,17 @@ Flickable {
                 RowLayout {
                     Layout.fillWidth: true
                     Label {
-                        text: "Shape Type:"
+                        text: qsTr("Shape Type:")
                     }
 
                     STComboBox {
                         Layout.fillWidth: true
                         model: [
-                            { value: 0, text: "Gaussian" },
-                            { value: 1, text: "Pillbox" },
-                            { value: 2, text: "CSR" },
-                            { value: 3, text: "Custom" },
-                            { value: 4, text: "Limb Darkened" }
+                            { value: 0, text: qsTr("Gaussian") },
+                            { value: 1, text: qsTr("Pillbox") },
+                            { value: 2, text: qsTr("CSR") },
+                            { value: 3, text: qsTr("Custom") },
+                            { value: 4, text: qsTr("Limb Darkened") }
                         ]
                         textRole: "text"
                         valueRole: "value"
@@ -438,7 +438,7 @@ Flickable {
 
                         STSpinBoxField {
                             Layout.fillWidth: true
-                            label: "Standard Deviation (mrad)"
+                            label: qsTr("Standard Deviation (mrad)")
                             value: App.sun.shape.sigma
                             decimals: 3
                             onValueModified: App.sun.shape.sigma = value
@@ -446,7 +446,7 @@ Flickable {
 
                         STSpinBoxField {
                             Layout.fillWidth: true
-                            label: "Half-width (mrad)"
+                            label: qsTr("Half-width (mrad)")
                             value: App.sun.shape.half_width
                             decimals: 3
                             onValueModified: App.sun.shape.half_width = value
@@ -454,7 +454,7 @@ Flickable {
 
                         STSpinBoxField {
                             Layout.fillWidth: true
-                            label: "Circumsolar Ratio"
+                            label: qsTr("Circumsolar Ratio")
                             value: App.sun.shape.csr
                             decimals: 3
                             from: 0
@@ -467,7 +467,7 @@ Flickable {
 
                         Label {
                             Layout.fillWidth: true
-                            text: "No parameters"
+                            text: qsTr("No parameters")
                             horizontalAlignment: Text.AlignHCenter
                             opacity: 0.7
                         }

@@ -13,7 +13,7 @@ ColumnLayout {
         id: camera_button
         icon: AppData.view.sim.camera === SimulationViewState.WASD
               ? "\uf047" : "\ue4bb"
-        toolTip: "Camera Mode"
+        toolTip: qsTr("Camera Mode")
 
         onClicked: camera_popup.open()
 
@@ -61,7 +61,7 @@ ColumnLayout {
     STIconButton {
         id: view_tools_button
         icon: "\uf279"
-        toolTip: "View Tools"
+        toolTip: qsTr("View Tools")
 
         onClicked: view_tools_popup.open()
 
@@ -85,7 +85,7 @@ ColumnLayout {
     STIconButton {
         id: alignment_button
         icon: "\uf568"
-        toolTip: "Alignment"
+        toolTip: qsTr("Alignment")
 
         onClicked: camera_alignment_popup.open()
 
@@ -169,7 +169,7 @@ ColumnLayout {
     STIconButton {
         id: background_button
         icon: "\uf6c4"
-        toolTip: "Scene Background"
+        toolTip: qsTr("Scene Background")
 
         onClicked: background_popup.open()
 
@@ -243,7 +243,7 @@ ColumnLayout {
     STIconButton {
         id: performance_button
         icon: "\uf625"
-        toolTip: "Performance"
+        toolTip: qsTr("Performance")
 
         onClicked: performance_popup.open()
 

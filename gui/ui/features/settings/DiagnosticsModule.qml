@@ -13,13 +13,13 @@ ColumnLayout {
     spacing: 12
 
     Header {
-        text: "Build & Logs"
+        text: qsTr("Build & Logs")
     }
 
     STPropertyPanel {
         Layout.fillWidth: true
 
-        title: "Version"
+        title: qsTr("Version")
         collapsed: false
 
         ColumnLayout {
@@ -34,7 +34,7 @@ ColumnLayout {
 
             STClickableLabel {
                 Layout.fillWidth: true
-                text: "Copy build info to clipboard"
+                text: qsTr("Copy build info to clipboard")
                 color: Material.accentColor
                 borderWidth: 0
 
@@ -47,7 +47,7 @@ ColumnLayout {
         Layout.fillWidth: true
 
         STButton {
-            text: "Open Log Directory"
+            text: qsTr("Open Log Directory")
             left_text_icon: "\uf07c"
 
             onClicked: AppData.log_list.open_log_directory()

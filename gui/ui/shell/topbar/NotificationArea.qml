@@ -145,7 +145,7 @@ STPopup {
 
                 enabled: false
 
-                text: "No notifications"
+                text: qsTr("No notifications")
 
                 visible: parent.count === 0
             }

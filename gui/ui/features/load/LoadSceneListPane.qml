@@ -38,7 +38,7 @@ ColumnLayout {
         STButton {
             Layout.fillWidth: true
             enabled: !AppData.file_source.is_loading
-            text: "Import"
+            text: qsTr("Import")
             left_text_icon: "\uf56f"
             onClicked: file_menu.open()
 
@@ -50,14 +50,14 @@ ColumnLayout {
 
         STButton {
             Layout.fillWidth: true
-            text: "Examples"
+            text: qsTr("Examples")
             left_text_icon: "\ue52f"
             onClicked: file_controller.open_example()
         }
 
         STButton {
             Layout.fillWidth: true
-            text: "Blank"
+            text: qsTr("Blank")
             left_text_icon: "\uf055"
             onClicked: new_name_pop.open()
 
@@ -68,7 +68,7 @@ ColumnLayout {
 
                 STTextField {
                     id: text_input
-                    placeholderText: "New scene name..."
+                    placeholderText: qsTr("New scene name...")
 
                     onAccepted: new_name_pop.accept()
                 }

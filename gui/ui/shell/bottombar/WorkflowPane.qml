@@ -194,7 +194,7 @@ Item {
 
         Label {
             anchors.verticalCenter: parent.verticalCenter
-            text: "Workflow"
+            text: qsTr("Workflow")
             visible: root.show_header
 
             //font.family: "CMU Serif"
@@ -257,7 +257,7 @@ Item {
             id: load_item
 
             step: 1
-            label: active ? "Load Scene" : "Load"
+            label: active ? qsTr("Load Scene") : qsTr("Load")
             active: App.view.workflow_phase === ViewModule.Load
             has_menu: active
 
@@ -288,7 +288,7 @@ Item {
             id: configure_item
 
             step: 2
-            label: active ? "Configure Scene" : "Configure"
+            label: active ? qsTr("Configure Scene") : qsTr("Configure")
             active: App.view.workflow_phase === ViewModule.Configure
             has_menu: active
 
@@ -322,7 +322,7 @@ Item {
             id: trace_item
 
             step: 3
-            label: active ? "Trace Scene" : "Trace"
+            label: active ? qsTr("Trace Scene") : qsTr("Trace")
             active: App.view.workflow_phase === ViewModule.Simulate
             has_menu: active
 
@@ -349,7 +349,7 @@ Item {
             id: analyze_item
 
             step: 4
-            label: active ? "Analyze Results" : "Analyze"
+            label: active ? qsTr("Analyze Results") : qsTr("Analyze")
             active: App.view.workflow_phase === ViewModule.Analyze
             has_menu: active
 

@@ -3,10 +3,8 @@
 #include "app/app_settings.h"
 #include "app_build_info.h"
 
-#include <QApplication>
 #include <QClipboard>
 #include <QGuiApplication>
-#include <QLocale>
 
 namespace SolTrace::GUI::App {
 
@@ -37,32 +35,7 @@ void AppData::reset_all_settings() {
     AppSettings::clear_session();
     AppSettings::load_session(*this);
     emit notification(
-        Support::ANotification::info("Settings reset to defaults."));
-}
-
-void AppData::apply_ui_locale(DocumentationModule::Locale locale) {
-    if (m_ui_translator_installed) {
-        qApp->removeTranslator(&m_ui_translator);
-        m_ui_translator_installed = false;
-    }
-
-    switch (locale) {
-    case DocumentationModule::Locale::EN:
-        QLocale::setDefault(QLocale(QLocale::English));
-        break;
-    case DocumentationModule::Locale::ES:
-        QLocale::setDefault(QLocale(QLocale::Spanish));
-        if (m_ui_translator.load(QStringLiteral(":/i18n/soltrace_es.qm"))) {
-            m_ui_translator_installed =
-                qApp->installTranslator(&m_ui_translator);
-        } else {
-            qWarning() << "Unable to load UI translation"
-                       << QStringLiteral(":/i18n/soltrace_es.qm");
-        }
-        break;
-    }
-
-    if (m_engine) { m_engine->retranslate(); }
+        Support::ANotification::info(tr("Settings reset to defaults.")));
 }
 
 AppData* AppData::create(QQmlEngine* qmlEngine, QJSEngine*) {
@@ -75,7 +48,7 @@ AppData::AppData(QObject*       parent,
     : m_log_list(current_log_list()),
       m_color_maps(new SolTrace::GUI::Data::ColorMapModel(this)),
       m_file_source(new DatabaseModule(this)),
-      m_docs(new DocumentationModule(this)),
+      m_docs(new DocumentationModule(this, AppSettings::startup_locale())),
       m_sun(new SunModule(this)),
       m_materials(new MaterialsModule(this)),
       m_layout(new LayoutModule(this)),
@@ -84,8 +57,7 @@ AppData::AppData(QObject*       parent,
       m_intersections(new IntersectionsModule(this)),
       m_flux(new FluxModule(engine, this)),
       m_exporter(new ExportModule(this)),
-      m_script(new Scripting::Script(this)),
-      m_engine(engine) {
+      m_script(new Scripting::Script(this)) {
 
     set_current_version_info(
         QString("%1 %2").arg(BuildInfo::version).arg(BuildInfo::git_commit));
@@ -113,10 +85,6 @@ AppData::AppData(QObject*       parent,
     connect(m_exporter, &ExportModule::notify, this, &AppData::notification);
 
     connect(m_script, &Scripting::Script::notify, this, &AppData::notification);
-
-    connect(m_docs, &DocumentationModule::locale_changed, this, [this] {
-        apply_ui_locale(m_docs->locale());
-    });
 
     connect(this,
             &AppData::current_database_value_changed,
@@ -183,7 +151,9 @@ AppData::AppData(QObject*       parent,
             });
 
     AppSettings::load_session(*this);
-    apply_ui_locale(m_docs->locale());
+    connect(this, &AppData::language_preference_changed, this, [this] {
+        AppSettings::save_language_preference(*this);
+    });
 
     m_file_source->create_startup_scene();
 }
@@ -191,7 +161,7 @@ AppData::AppData(QObject*       parent,
 void AppData::copy_build_info_to_clipboard() {
     QGuiApplication::clipboard()->setText(current_build_info());
     emit notification(
-        Support::ANotification::info("Copied build info to clipboard."));
+        Support::ANotification::info(tr("Copied build info to clipboard.")));
 }
 
 void AppData::copy_text_to_clipboard(QString text) {

@@ -18,28 +18,28 @@ STPopup {
 
         Label {
             Layout.fillWidth: true
-            text: "Ray Contributions"
+            text: qsTr("Ray Contributions")
             font.bold: true
         }
 
         STSwitch {
             Layout.fillWidth: true
-            text: "Include Direct Sun Rays"
+            text: qsTr("Include Direct Sun Rays")
             checked: root.filterModel.include_direct_sun_rays
             onToggled: root.filterModel.include_direct_sun_rays = checked
 
             ToolTip.visible: hovered
-            ToolTip.text: "Include hits with no previous physical ray interaction."
+            ToolTip.text: qsTr("Include hits with no previous physical ray interaction.")
         }
 
         STSwitch {
             Layout.fillWidth: true
-            text: "Only Rays Terminating Here"
+            text: qsTr("Only Rays Terminating Here")
             checked: root.filterModel.terminal_interactions_only
             onToggled: root.filterModel.terminal_interactions_only = checked
 
             ToolTip.visible: hovered
-            ToolTip.text: "Include only rays absorbed by the mapped element."
+            ToolTip.text: qsTr("Include only rays absorbed by the mapped element.")
         }
     }
 }

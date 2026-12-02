@@ -194,20 +194,20 @@ void FluxModule::start_generate() {
 
     if (!m_results) {
         emit notify(ANotification::warning(
-            "Run a trace before generating a flux map."));
+            tr("Run a trace before generating a flux map.")));
         return;
     }
 
     if (!current_entity().is_valid()) {
         emit notify(ANotification::warning(
-            "Select an element to generate a flux map."));
+            tr("Select an element to generate a flux map.")));
         return;
     }
 
     if (m_batch.is_pending()) {
-        emit notify(
-            ANotification::warning("Please wait for a batch to complete before "
-                                   "generating a flux map."));
+        emit notify(ANotification::warning(
+            tr("Please wait for a batch to complete before "
+               "generating a flux map.")));
         return;
     }
 
@@ -217,14 +217,14 @@ void FluxModule::start_generate() {
 
 void FluxModule::start_generate_volume_flux(unsigned resolution) {
     if (ray_volume_flux_in_progress()) {
-        emit notify(
-            ANotification::info("Volume flux generation is already running."));
+        emit notify(ANotification::info(
+            tr("Volume flux generation is already running.")));
         return;
     }
 
     if (!m_results) {
         emit notify(ANotification::warning(
-            "Run a trace before generating volume flux."));
+            tr("Run a trace before generating volume flux.")));
         return;
     }
 
@@ -245,12 +245,12 @@ void FluxModule::start_generate_volume_flux(unsigned resolution) {
 void FluxModule::start_generate_isosurface(float value) {
     if (!m_results) {
         emit notify(ANotification::warning(
-            "Run a simulation before creating an isosurface."));
+            tr("Run a simulation before creating an isosurface.")));
         return;
     }
     if (!m_results->ray_volume.size_in_bricks()) {
         emit notify(ANotification::warning(
-            "Generate volume flux before creating an isosurface."));
+            tr("Generate volume flux before creating an isosurface.")));
         return;
     }
 
@@ -274,7 +274,7 @@ void FluxModule::save_image(QString requested_image, QUrl path) {
     qCDebug(fluxLog) << Q_FUNC_INFO << requested_image << path;
     if (!m_image_provider) {
         emit notify(ANotification::error(
-            "Internal error trying to save image: missing image provider"));
+            tr("Internal error trying to save image: missing image provider")));
         return;
     }
 
@@ -284,15 +284,17 @@ void FluxModule::save_image(QString requested_image, QUrl path) {
         m_image_provider->requestImage(requested_image, &img_size, QSize());
 
     if (image.isNull()) {
-        emit notify(ANotification::error("Internal error trying to save image: "
-                                         "unable to fetch requested image"));
+        emit notify(
+            ANotification::error(tr("Internal error trying to save image: "
+                                    "unable to fetch requested image")));
         return;
     }
 
 
     if (!image.save(path.toLocalFile())) {
-        emit notify(ANotification::error("Internal error trying to save image: "
-                                         "unable to save image to given path"));
+        emit notify(
+            ANotification::error(tr("Internal error trying to save image: "
+                                    "unable to save image to given path")));
         return;
     }
 }
@@ -302,14 +304,14 @@ void FluxModule::start_generate_batch() {
 
     if (!m_results) {
         emit notify(ANotification::warning(
-            "Run a trace before generating a flux map."));
+            tr("Run a trace before generating a flux map.")));
         return;
     }
 
     if (m_pending_flux_maps->rowCount() != 0) {
-        emit notify(ANotification::error(
+        emit notify(ANotification::error(tr(
             "Please wait until all fluxmaps have completed generation before "
-            "starting a batch."));
+            "starting a batch.")));
         return;
     }
 
@@ -351,7 +353,7 @@ void FluxModule::flux_vol_ready(QUuid const&                 id,
                                 Support::SparseGrid3D<float> grid) {
     if (m_results) m_results->ray_volume = grid;
     set_ray_volume_flux_in_progress(false);
-    emit notify(ANotification::info("Volume flux generation complete."));
+    emit notify(ANotification::info(tr("Volume flux generation complete.")));
     qCDebug(fluxLog) << Q_FUNC_INFO << id;
 }
 void FluxModule::flux_vol_failed(QUuid const& id, QString reason) {
@@ -359,20 +361,20 @@ void FluxModule::flux_vol_failed(QUuid const& id, QString reason) {
     set_ray_volume_flux_in_progress(false);
     qCritical() << "Unable to generate volume flux" << reason;
     emit notify(ANotification::error(
-        QString("Could not generate volume flux: %1").arg(reason)));
+        tr("Could not generate volume flux: %1").arg(reason)));
 }
 
 void FluxModule::iso_surf_ready(QUuid const&              id,
                                 SolTrace::GUI::Data::Mesh mesh) {
     qCDebug(fluxLog) << Q_FUNC_INFO << id;
     m_ray_iso_volume->set_current_mesh(mesh);
-    emit notify(ANotification::info("Isosurface generation complete."));
+    emit notify(ANotification::info(tr("Isosurface generation complete.")));
 }
 void FluxModule::iso_surf_failed(QUuid const& id, QString reason) {
     qCDebug(fluxLog) << Q_FUNC_INFO << id;
     qCritical() << "Unable to generate isosurface" << reason;
     emit notify(ANotification::error(
-        QString("Could not generate the isosurface: %1").arg(reason)));
+        tr("Could not generate the isosurface: %1").arg(reason)));
 }
 
 } // namespace SolTrace::GUI::App

@@ -41,12 +41,12 @@ STScrollView {
         const terminal_only = filters.terminal_interactions_only
 
         if (include_direct && !terminal_only) {
-            return "All Contributions"
+            return qsTr("All Contributions")
         }
         if (!include_direct && terminal_only) {
-            return "Indirect · Terminating"
+            return qsTr("Indirect · Terminating")
         }
-        return include_direct ? "Terminating Only" : "Indirect Only"
+        return include_direct ? qsTr("Terminating Only") : qsTr("Indirect Only")
     }
 
     function closestFluxGridResolution(size) {
@@ -77,7 +77,7 @@ STScrollView {
         Label {
             Layout.fillWidth: true
             visible: !root.flux_module.has_results
-            text: "Select a simulation result to compute or inspect flux maps."
+            text: qsTr("Select a simulation result to compute or inspect flux maps.")
             wrapMode: Label.WrapAtWordBoundaryOrAnywhere
             horizontalAlignment: Text.AlignHCenter
             opacity: 0.7
@@ -86,14 +86,14 @@ STScrollView {
 
         STFormPanel {
             collapsible: true
-            title: "Current Flux Map"
+            title: qsTr("Current Flux Map")
             documentationKey: "analyze.flux.display"
 
             visible: root.flux_module.has_results
                      && computed_map_combo.count > 0
 
             STFormRow {
-                label: "Computed Map"
+                label: qsTr("Computed Map")
                 visible: computed_map_combo.count > 0
 
                 STComboBox {
@@ -131,7 +131,7 @@ STScrollView {
 
                 STIconButton {
                     icon: "\uf019"
-                    toolTip: "Save the displayed flux-map image"
+                    toolTip: qsTr("Save the displayed flux-map image")
 
                     anchors.bottom: parent.bottom
                     anchors.right: parent.right
@@ -244,11 +244,11 @@ STScrollView {
                 id: map_selector
                 Layout.fillWidth: true
                 iconModel: ["\uf00a", "\uf141"]
-                model: ["Bins", "Points"]
+                model: [qsTr("Bins"), qsTr("Points")]
             }
 
             STSwitch {
-                text: "Hide Scene Geometry"
+                text: qsTr("Hide Scene Geometry")
                 checked: !AppData.flux.show_other_geometry
                 onToggled: AppData.flux.show_other_geometry = !checked
             }
@@ -257,13 +257,13 @@ STScrollView {
 
         STFormPanel {
             collapsible: true
-            title: "Map Statistics"
+            title: qsTr("Map Statistics")
             documentationKey: "analyze.flux.stats"
             visible: root.flux_module.has_results
                      && AppData.flux.current_image.length > 0
 
             STFormRow {
-                label: "Contributing Hits"
+                label: qsTr("Contributing Hits")
 
                 Label {
                     Layout.fillWidth: true
@@ -274,7 +274,7 @@ STScrollView {
             }
 
             STFormRow {
-                label: "Plotted Power"
+                label: qsTr("Plotted Power")
 
                 Label {
                     Layout.fillWidth: true
@@ -284,7 +284,7 @@ STScrollView {
             }
 
             STFormRow {
-                label: "Peak Flux"
+                label: qsTr("Peak Flux")
 
                 Label {
                     Layout.fillWidth: true
@@ -294,7 +294,7 @@ STScrollView {
             }
 
             STFormRow {
-                label: "Minimum Flux"
+                label: qsTr("Minimum Flux")
 
                 Label {
                     Layout.fillWidth: true
@@ -304,7 +304,7 @@ STScrollView {
             }
 
             STFormRow {
-                label: "Average Flux"
+                label: qsTr("Average Flux")
 
                 Label {
                     Layout.fillWidth: true
@@ -314,7 +314,7 @@ STScrollView {
             }
 
             STFormRow {
-                label: "Flux Standard Deviation"
+                label: qsTr("Flux Standard Deviation")
 
                 Label {
                     Layout.fillWidth: true
@@ -324,7 +324,7 @@ STScrollView {
             }
 
             STFormRow {
-                label: "Uniformity"
+                label: qsTr("Uniformity")
 
                 Label {
                     Layout.fillWidth: true
@@ -334,7 +334,7 @@ STScrollView {
             }
 
             STFormRow {
-                label: "Peak Flux Uncertainty"
+                label: qsTr("Peak Flux Uncertainty")
 
                 Label {
                     Layout.fillWidth: true
@@ -344,7 +344,7 @@ STScrollView {
             }
 
             STFormRow {
-                label: "Average Flux Uncertainty"
+                label: qsTr("Average Flux Uncertainty")
 
                 Label {
                     Layout.fillWidth: true
@@ -354,7 +354,7 @@ STScrollView {
             }
 
             STFormRow {
-                label: "Global Centroid"
+                label: qsTr("Global Centroid")
 
                 Label {
                     property vector3d cent: root.flux_module.current_flux_stats.centroid
@@ -365,7 +365,7 @@ STScrollView {
             }
 
             STFormRow {
-                label: "Local Centroid"
+                label: qsTr("Local Centroid")
 
                 Label {
                     property vector3d cent: root.flux_module.current_flux_stats.local_centroid
@@ -378,7 +378,7 @@ STScrollView {
 
         STFormPanel {
             collapsible: true
-            title: "Compute Flux Map"
+            title: qsTr("Compute Flux Map")
             visible: root.flux_module.has_results
 
             STDocumentationSection {
@@ -386,7 +386,7 @@ STScrollView {
             }
 
             STFormRow {
-                label: "Element"
+                label: qsTr("Element")
 
                 RowLayout {
                     Layout.fillWidth: true
@@ -396,7 +396,7 @@ STScrollView {
                         Layout.fillWidth: true
 
                         text: AppData.flux.current_entity_name.length ?
-                                  AppData.flux.current_entity_name : "Select Element"
+                                  AppData.flux.current_entity_name : qsTr("Select Element")
                         left_text_icon: "\uf03a"
 
                         onClicked: entity_pop.open()
@@ -413,7 +413,7 @@ STScrollView {
 
                     STIconButton {
                         icon: "\uf245"
-                        toolTip: "Pick element from view"
+                        toolTip: qsTr("Pick element from view")
 
                         onClicked: {
                             App.view.simulation_content_view = true
@@ -423,7 +423,7 @@ STScrollView {
 
                     STIconButton {
                         icon: "\uf140"
-                        toolTip: "Orient Camera to Element"
+                        toolTip: qsTr("Orient Camera to Element")
                         enabled: AppData.flux.current_entity.is_valid()
 
                         onClicked: {
@@ -440,7 +440,7 @@ STScrollView {
             }
 
             STFormRow {
-                label: "Ray Contributions"
+                label: qsTr("Ray Contributions")
 
                 STButton {
                     Layout.fillWidth: true
@@ -455,7 +455,7 @@ STScrollView {
             }
 
             STFormRow {
-                label: "Color Map"
+                label: qsTr("Color Map")
 
                 STColorMapCombo {
                     Layout.fillWidth: true
@@ -473,7 +473,7 @@ STScrollView {
             }
 
             STFormRow {
-                label: "Solar DNI (W/m²)"
+                label: qsTr("Solar DNI (W/m²)")
 
                 STDoubleSpinBox {
                     Layout.fillWidth: true
@@ -492,13 +492,13 @@ STScrollView {
             }
 
             STSwitch {
-                text: "Show Triangle Grid"
+                text: qsTr("Show Triangle Grid")
                 checked: AppData.flux.pending_flux_maps.show_mesh_grid
                 onToggled: AppData.flux.pending_flux_maps.show_mesh_grid = checked
             }
 
             STFormRow {
-                label: "Flux Grid Resolution"
+                label: qsTr("Flux Grid Resolution")
 
                 STComboBox {
                     Layout.fillWidth: true
@@ -535,16 +535,16 @@ STScrollView {
             }
 
             STFormRow {
-                label: "Smoothing"
+                label: qsTr("Smoothing")
 
                 STComboBox {
                     Layout.fillWidth: true
 
                     model: [
-                        { value: 0, text: "None" },
-                        { value: 2, text: "Light (2-bin radius)" },
-                        { value: 4, text: "Medium (4-bin radius)" },
-                        { value: 8, text: "Strong (8-bin radius)" },
+                        { value: 0, text: qsTr("None") },
+                        { value: 2, text: qsTr("Light (2-bin radius)") },
+                        { value: 4, text: qsTr("Medium (4-bin radius)") },
+                        { value: 8, text: qsTr("Strong (8-bin radius)") },
                     ]
                     textRole: "text"
                     valueRole: "value"
@@ -559,7 +559,7 @@ STScrollView {
             }
 
             STFormRow {
-                label: "Surface Detail"
+                label: qsTr("Surface Detail")
 
                 STSpinBox {
                     Layout.fillWidth: true
@@ -607,7 +607,7 @@ STScrollView {
                     Label {
                         anchors.fill: parent
 
-                        text: "Map for " + parent.entity + ": " + parent.progress + "%"
+                        text: qsTr("Map for %1: %2%").arg(parent.entity).arg(parent.progress)
 
                         verticalAlignment: Qt.AlignVCenter
                         horizontalAlignment: Qt.AlignHCenter
@@ -620,7 +620,7 @@ STScrollView {
                 Layout.fillWidth: true
                 enabled: AppData.flux.current_entity.is_valid()
 
-                text: "Compute Map"
+                text: qsTr("Compute Map")
                 left_text_icon: "\uf0da"
 
                 onClicked: {
@@ -631,14 +631,14 @@ STScrollView {
             STButton {
                 Layout.fillWidth: true
 
-                text: "Compute Maps for All Elements"
+                text: qsTr("Compute Maps for All Elements")
                 left_text_icon: "\uf252"
 
                 onClicked: batch_warn.open()
 
                 STDialog {
                     id: batch_warn
-                    title: "Batch Compute All Maps"
+                    title: qsTr("Batch Compute All Maps")
 
                     height: 256
                     width: 320
@@ -647,13 +647,13 @@ STScrollView {
                         anchors.fill: parent
                         Label {
                             Layout.fillWidth: true
-                            text: "This will generate flux maps for ALL elements which have an interacting ray."
+                            text: qsTr("This will generate flux maps for ALL elements which have an interacting ray.")
                             wrapMode: Label.WrapAtWordBoundaryOrAnywhere
                         }
 
                         Label {
                             Layout.fillWidth: true
-                            text: "Depending on the size of the scene, this operation could take a significant amount of time and compute resources."
+                            text: qsTr("Depending on the size of the scene, this operation could take a significant amount of time and compute resources.")
                             wrapMode: Label.WrapAtWordBoundaryOrAnywhere
                         }
                     }
@@ -711,7 +711,7 @@ STScrollView {
                         STDangerousButton {
                             id: cancel_batch_button
 
-                            text: "Cancel"
+                            text: qsTr("Cancel")
 
                             onClicked: AppData.flux.cancel_batch()
                         }
@@ -726,11 +726,11 @@ STScrollView {
             visible: false
 
             collapsible: true
-            title: "Normalized Ray Volume"
+            title: qsTr("Normalized Ray Volume")
             documentationKey: "analyze.flux.volume"
 
             STFormRow {
-                label: "Grid Resolution"
+                label: qsTr("Grid Resolution")
 
                 STSpinBox {
                     id: resolution_spin
@@ -746,7 +746,7 @@ STScrollView {
                 enabled: !AppData.flux.ray_volume_flux_in_progress
                 Layout.fillWidth: true
 
-                text: "Start Raster"
+                text: qsTr("Start Raster")
                 left_text_icon: "\uf0da"
 
                 onClicked: {
@@ -755,11 +755,11 @@ STScrollView {
             }
 
             STPropertySeparator {
-                title: "Isosurface"
+                title: qsTr("Isosurface")
             }
 
             STFormRow {
-                label: "Isovalue"
+                label: qsTr("Isovalue")
 
                 STDoubleSpinBox {
                     id: iso_spin
@@ -777,7 +777,7 @@ STScrollView {
                 enabled: !AppData.flux.ray_volume_flux_in_progress
                 Layout.fillWidth: true
 
-                text: "Generate Surface"
+                text: qsTr("Generate Surface")
                 left_text_icon: "\uf0da"
 
                 onClicked: {
@@ -786,7 +786,7 @@ STScrollView {
             }
 
             STSwitch {
-                text: "Visible"
+                text: qsTr("Visible")
                 checked: AppData.flux.show_flux_volume
                 onToggled: AppData.flux.show_flux_volume = checked
             }

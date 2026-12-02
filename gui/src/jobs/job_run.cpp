@@ -52,7 +52,7 @@ RunningJob::RunningJob(SimDataPtr          data,
         auto future = promise.future();
         if (future.resultCount() == 0) {
             emit this->error(
-                QStringLiteral("The simulation did not return a result."));
+                RunningJob::tr("The simulation did not return a result."));
             return;
         }
 

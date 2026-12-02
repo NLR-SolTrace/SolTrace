@@ -5,7 +5,6 @@
 #include <QObject>
 #include <QQmlEngine>
 #include <QSharedPointer>
-#include <QTranslator>
 
 #include "app/logging.h"
 #include "scene_models/color_map_model.h"
@@ -70,9 +69,14 @@ class AppData : public QObject {
     QML_ELEMENT
     QML_SINGLETON
 
-    void apply_ui_locale(DocumentationModule::Locale locale);
-
 public:
+    enum class LanguagePreference {
+        English = 0, Spanish = 1, System = 2, German = 3
+    };
+    Q_ENUM(LanguagePreference)
+
+    Q_WRITABLE_PROPERTY(LanguagePreference, language_preference,
+                        LanguagePreference::System)
     Q_READONLY_PROPERTY(QString, current_version_info);
     Q_READONLY_PROPERTY(QString, current_build_info);
     Q_READONLY_PROPERTY(bool, is_prerelease);
@@ -118,11 +122,6 @@ public:
     QOBJECT_READONLY_PROPERTY(ExportModule, exporter)
 
     QOBJECT_READONLY_PROPERTY(Scripting::Script, script)
-
-private:
-    QPointer<QQmlEngine> m_engine;
-    QTranslator          m_ui_translator;
-    bool                 m_ui_translator_installed = false;
 
 signals:
     void notification(Support::ANotification);

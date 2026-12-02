@@ -64,7 +64,7 @@ ColumnLayout {
     }
 
     WorkflowStepper {
-        previous: "Trace Scene"
+        previous: qsTr("Trace Scene")
         currentIndex: ViewModule.Analyze
     }
 }

@@ -2,32 +2,85 @@
 
 #include "app/app_data.h"
 
+#include <QCoreApplication>
+#include <QLocale>
 #include <QSettings>
+#include <QTranslator>
 
 #include <algorithm>
 
 namespace SolTrace::GUI::App {
 
-static DocumentationModule::Locale locale_from_setting(QVariant const& value) {
-    auto const locale = value.toInt();
-    if (locale == static_cast<int>(DocumentationModule::Locale::ES)) {
-        return DocumentationModule::Locale::ES;
-    }
+static AppData::LanguagePreference load_language_preference() {
+    using Preference = AppData::LanguagePreference;
+    bool ok = false;
+    const auto stored = QSettings().value("Language/locale").toInt(&ok);
+    if (ok && stored == static_cast<int>(Preference::English))
+        return Preference::English;
+    if (ok && stored == static_cast<int>(Preference::Spanish))
+        return Preference::Spanish;
+    if (ok && stored == static_cast<int>(Preference::German))
+        return Preference::German;
+    return Preference::System;
+}
 
-    return DocumentationModule::Locale::EN;
+static DocumentationModule::Locale resolve_ui_locale(
+    AppData::LanguagePreference preference) {
+    using Locale = DocumentationModule::Locale;
+    using Preference = AppData::LanguagePreference;
+    switch (preference) {
+    case Preference::English: return Locale::EN;
+    case Preference::Spanish: return Locale::ES;
+    case Preference::German: return Locale::DE;
+    case Preference::System:
+        for (const auto& name : QLocale::system().uiLanguages()) {
+            switch (QLocale(name).language()) {
+            case QLocale::English: return Locale::EN;
+            case QLocale::Spanish: return Locale::ES;
+            case QLocale::German: return Locale::DE;
+            default: break;
+            }
+        }
+        return Locale::EN;
+    }
+    return Locale::EN;
+}
+
+DocumentationModule::Locale AppSettings::startup_locale() {
+    static const auto locale = resolve_ui_locale(load_language_preference());
+    return locale;
+}
+
+void AppSettings::install_startup_translation(QTranslator& translator) {
+    using Locale = DocumentationModule::Locale;
+    const auto locale = startup_locale();
+
+    if (load_language_preference() != AppData::LanguagePreference::System) {
+        QLocale::setDefault(QLocale(DocumentationModule::locale_code(locale)));
+    }
+    if (locale != Locale::EN) {
+        const auto catalog = QStringLiteral(":/i18n/soltrace_%1.qm")
+                                 .arg(DocumentationModule::locale_code(locale));
+        if (translator.load(catalog)) {
+            QCoreApplication::installTranslator(&translator);
+        } else {
+            qWarning() << "Unable to load UI translation" << catalog;
+        }
+    }
+}
+
+void AppSettings::save_language_preference(AppData const& app) {
+    QSettings().setValue("Language/locale",
+                         static_cast<int>(app.language_preference()));
 }
 
 void AppSettings::load_session(AppData& app) {
     QSettings s;
 
-    auto* docs = app.docs();
     auto* view = app.view();
     auto* sun  = app.sun();
 
-    s.beginGroup("Language");
-    docs->set_locale(locale_from_setting(
-        s.value("locale", static_cast<int>(DocumentationModule::Locale::EN))));
-    s.endGroup();
+    app.set_language_preference(load_language_preference());
 
     s.beginGroup("View");
     view->left_panel()->set_visible(s.value("show_left_panel", true).toBool());
@@ -130,13 +183,8 @@ void AppSettings::load_session(AppData& app) {
 void AppSettings::save_session(AppData const& app) {
     QSettings s;
 
-    auto const* docs = app.docs();
     auto const* view = app.view();
     auto const* sun  = app.sun();
-
-    s.beginGroup("Language");
-    s.setValue("locale", static_cast<int>(docs->locale()));
-    s.endGroup();
 
     s.beginGroup("View");
     s.setValue("show_left_panel", view->left_panel()->visible());

@@ -118,7 +118,7 @@ Rectangle {
                         width: parent.width
 
                         STSpinBoxField {
-                            label: "Line Width"
+                            label: qsTr("Line Width")
                             Layout.fillWidth: true
                             value: App.theme.sunShapeGraphLineWidth
                             onValueChanged: App.theme.sunShapeGraphLineWidth = value
@@ -126,7 +126,7 @@ Rectangle {
                             to: 10
                         }
                         ColorPickerField {
-                            label: "Color"
+                            label: qsTr("Color")
                             Layout.fillWidth: true
                             color: App.theme.sunShapeGraphLineColor
                             onColorChanged: App.theme.sunShapeGraphLineColor = color

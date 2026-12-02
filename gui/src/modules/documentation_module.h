@@ -64,16 +64,17 @@ class DocumentationModule : public QObject {
     Q_OBJECT
 
 public:
+    enum class Locale { EN = 0, ES = 1, DE = 2 };
+    Q_ENUM(Locale)
+    static QString locale_code(Locale locale);
+
     /**
      * @param directory Root documentation directory for the active locale.
      *  e.g. ":/docs/en" or an absolute filesystem path.
      */
-    DocumentationModule(QObject* parent = nullptr);
+    DocumentationModule(QObject* parent = nullptr, Locale locale = Locale::EN);
 
     Q_WRITABLE_PROPERTY(QString, directory_path, "")
-
-    enum class Locale { EN = 0, ES = 1 };
-    Q_ENUM(Locale)
 
     Q_WRITABLE_PROPERTY(int, version, 0)
     Q_WRITABLE_PROPERTY(Locale, locale, Locale::EN)
@@ -87,13 +88,11 @@ signals:
     void loaded();
 
 private:
-    void doc_walker(const QString& dir_path,
+    void doc_walker(Locale locale,
+                    const QString& dir_path,
                     const QString& key_prefix = "",
                     int            depth      = 0);
-
-    QString locale_string();
-    QString locale_name_string();
-    QString locale_directory();
+    Support::MarkdownDocument* find_document(const QString& key) const;
     QHash<Locale, QHash<QString, Support::MarkdownDocument*>> m_docs;
 };
 

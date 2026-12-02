@@ -11,7 +11,7 @@ Flickable {
 
     function displayPath(urlValue) {
         var text = String(urlValue)
-        if (!text.length) return "Choose directory"
+        if (!text.length) return qsTr("Choose directory")
         if (text.startsWith("file:///")) {
             text = decodeURIComponent(text.substring(8))
             if (text.length > 1 && text[1] !== ":") {
@@ -38,10 +38,10 @@ Flickable {
 
         STFormPanel {
             collapsible: true
-            title: "Export Destination"
+            title: qsTr("Export Destination")
 
             STFormRow {
-                label: "Directory"
+                label: qsTr("Directory")
 
                 STButton {
                     Layout.fillWidth: true
@@ -59,13 +59,13 @@ Flickable {
             }
 
             STFormRow {
-                label: "Result"
+                label: qsTr("Result")
 
                 Label {
                     Layout.fillWidth: true
                     text: AppData.exporter.current_result_name.length
                           ? AppData.exporter.current_result_name
-                          : "None"
+                          : qsTr("None")
                     elide: Text.ElideRight
                 }
             }
@@ -73,10 +73,10 @@ Flickable {
 
         STFormPanel {
             collapsible: true
-            title: "Content"
+            title: qsTr("Content")
 
             STFormRow {
-                label: "Generated maps"
+                label: qsTr("Generated maps")
 
                 Label {
                     Layout.fillWidth: true
@@ -86,31 +86,31 @@ Flickable {
 
             STSwitch {
                 checked: AppData.exporter.export_flux_map_images
-                text: "Include flux map images"
+                text: qsTr("Include flux map images")
                 onToggled: AppData.exporter.export_flux_map_images = checked
             }
 
             STSwitch {
                 checked: AppData.exporter.export_flux_map_meshes
-                text: "Include flux map meshes"
+                text: qsTr("Include flux map meshes")
                 onToggled: AppData.exporter.export_flux_map_meshes = checked
             }
 
             STSwitch {
                 checked: AppData.exporter.export_rays
-                text: "Include rays"
+                text: qsTr("Include rays")
                 onToggled: AppData.exporter.export_rays = checked
             }
 
             STSwitch {
                 enabled: AppData.exporter.export_rays
                 checked: AppData.exporter.random_sample_rays
-                text: "Randomly sample rays"
+                text: qsTr("Randomly sample rays")
                 onToggled: AppData.exporter.random_sample_rays = checked
             }
 
             STFormRow {
-                label: "Sample size (rays)"
+                label: qsTr("Sample size (rays)")
                 visible: AppData.exporter.export_rays
                          && AppData.exporter.random_sample_rays
 
@@ -127,14 +127,14 @@ Flickable {
 
             STSwitch {
                 checked: AppData.exporter.export_scene_copy
-                text: "Include copy of scene"
+                text: qsTr("Include copy of scene")
                 onToggled: AppData.exporter.export_scene_copy = checked
             }
         }
 
         STButton {
             Layout.fillWidth: true
-            text: "Export"
+            text: qsTr("Export")
             left_text_icon: "\uf019"
             enabled: AppData.exporter.can_export
             onClicked: AppData.exporter.export_current()

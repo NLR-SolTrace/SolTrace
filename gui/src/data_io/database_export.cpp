@@ -54,15 +54,15 @@ Database::export_to_simdata() {
 
     auto param_ptr = simulation_parameters_resource.get();
     if (!param_ptr) {
-        return QStringLiteral("Internal error: simulation is missing "
-                              "simulation parameters resource.");
+        return tr("Internal error: simulation is missing "
+                  "simulation parameters resource.");
     }
 
     ret.get_simulation_parameters() = *param_ptr;
 
     auto ray_source_ptr = ray_source_resource.get();
     if (!ray_source_ptr) {
-        return QStringLiteral("Ray source is not defined for this simulation.");
+        return tr("Ray source is not defined for this simulation.");
     }
 
     ret.add_ray_source(ray_source_ptr->source);
@@ -70,7 +70,7 @@ Database::export_to_simdata() {
     {
         auto view = m_registry.view<const ElementComponent>();
         if (view->size() == 0) {
-            return QStringLiteral("There are no elements in this simulation.");
+            return tr("There are no elements in this simulation.");
         }
     }
 

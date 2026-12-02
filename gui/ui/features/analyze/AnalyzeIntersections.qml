@@ -31,19 +31,19 @@ STScrollView {
 
     function formatInteractionTypes(types) {
         if (!types || types.length === 0) {
-            return "None"
+            return qsTr("None")
         }
         if (types.length === ray_filter_popup.ray_type_model.length) {
-            return "All"
+            return qsTr("All")
         }
 
         const names = []
         for (let i = 0; i < types.length; ++i) {
-            const value = String(types[i])
-            names.push(value.charAt(0).toUpperCase() + value.slice(1))
+            const type = ray_filter_popup.ray_type_model.find(entry => entry.ray_type === types[i])
+            names.push(type ? type.label : types[i])
         }
         return names.length <= 2 ? names.join(", ")
-                                 : names.length + " selected"
+                                 : qsTr("%n selected", "", names.length)
     }
 
     contentWidth: availableWidth
@@ -59,7 +59,7 @@ STScrollView {
         Label {
             Layout.fillWidth: true
             visible: !root.intersections_module.has_results
-            text: "Select a simulation result to inspect its rays."
+            text: qsTr("Select a simulation result to inspect its rays.")
             wrapMode: Label.WrapAtWordBoundaryOrAnywhere
             horizontalAlignment: Text.AlignHCenter
             opacity: 0.7
@@ -68,7 +68,7 @@ STScrollView {
 
         STFormPanel {
             collapsible: true
-            title: "Display"
+            title: qsTr("Display")
             documentationKey: "analyze.intersections.display"
             visible: root.intersections_module.has_results
 
@@ -76,11 +76,11 @@ STScrollView {
             STSwitch {
                 Layout.fillWidth: true
 
-                text: "Show Rays"
+                text: qsTr("Show Rays")
                 checked: AppData.view.show_intersections
 
                 ToolTip.visible: hovered
-                ToolTip.text: "Show or hide traced rays and interaction points in the viewport."
+                ToolTip.text: qsTr("Show or hide traced rays and interaction points in the viewport.")
 
                 onToggled: AppData.view.show_intersections = checked
             }
@@ -88,27 +88,27 @@ STScrollView {
             STSwitch {
                 Layout.fillWidth: true
 
-                text: "Show Geometry"
+                text: qsTr("Show Geometry")
                 checked: root.intersections_module.show_geometry
 
                 ToolTip.visible: hovered
-                ToolTip.text: "Show the traced scene geometry behind the rays."
+                ToolTip.text: qsTr("Show the traced scene geometry behind the rays.")
 
                 onToggled: root.intersections_module.show_geometry = checked
             }
 
             STFormRow {
-                label: "Show as"
+                label: qsTr("Show as")
 
                 STComboBox {
                     id: render_mode
                     Layout.fillWidth: true
                     currentIndex: root.ray_geom.isect_mode === RayGeometry.Point
                                   ? 1 : 0
-                    model: ["Lines", "Points"]
+                    model: [qsTr("Lines"), qsTr("Points")]
 
                     ToolTip.visible: hovered
-                    ToolTip.text: "Draw complete ray paths or individual interaction points."
+                    ToolTip.text: qsTr("Draw complete ray paths or individual interaction points.")
 
                     onCurrentIndexChanged: {
                         root.ray_geom.isect_mode = currentIndex === 0
@@ -121,7 +121,7 @@ STScrollView {
             }
 
             STFormRow {
-                label: "Point Size"
+                label: qsTr("Point Size")
                 visible: render_mode.point_mode
 
                 STSpinBox {
@@ -138,7 +138,7 @@ STScrollView {
             }
 
             STFormRow {
-                label: "Color mode"
+                label: qsTr("Color mode")
 
                 STComboBox {
                     Layout.fillWidth: true
@@ -146,10 +146,10 @@ STScrollView {
                     currentValue: root.ray_geom.texture_mode
 
                     model: [
-                        {value: RayGeometry.SolidColor, text: "Solid Color"},
-                        {value: RayGeometry.Length, text: "Length"},
-                        {value: RayGeometry.Segment, text: "Segment"},
-                        {value: RayGeometry.Element, text: "Element"},
+                        {value: RayGeometry.SolidColor, text: qsTr("Solid Color")},
+                        {value: RayGeometry.Length, text: qsTr("Length")},
+                        {value: RayGeometry.Segment, text: qsTr("Segment")},
+                        {value: RayGeometry.Element, text: qsTr("Element")},
                     ]
 
                     textRole: "text"
@@ -157,12 +157,12 @@ STScrollView {
 
                     ToolTip.visible: hovered
                     ToolTip.text: currentValue === RayGeometry.Length
-                                      ? "Color each path by distance along the ray."
+                                      ? qsTr("Color each path by distance along the ray.")
                                       : currentValue === RayGeometry.Segment
-                                        ? "Alternate colors between consecutive ray segments."
+                                        ? qsTr("Alternate colors between consecutive ray segments.")
                                         : currentValue === RayGeometry.Element
-                                          ? "Color interactions according to the element they hit."
-                                          : "Use one color for every ray."
+                                          ? qsTr("Color interactions according to the element they hit.")
+                                          : qsTr("Use one color for every ray.")
 
                     onActivated: root.ray_geom.texture_mode = currentValue
                 }
@@ -172,13 +172,13 @@ STScrollView {
                 id: rayColorPicker
                 Layout.fillWidth: true
                 color: AppData.view.ray_color
-                label: "Ray Color"
+                label: qsTr("Ray Color")
                 visible: root.ray_geom.texture_mode === RayGeometry.SolidColor
                 onUpdated: AppData.view.ray_color = rayColorPicker.color
             }
 
             STFormRow {
-                label: "Color Map"
+                label: qsTr("Color Map")
                 visible: root.ray_geom.texture_mode !== RayGeometry.SolidColor
 
                 STColorMapCombo {
@@ -189,7 +189,7 @@ STScrollView {
             }
 
             STFormRow {
-                label: "Visible Rays"
+                label: qsTr("Visible Rays")
 
                 ColumnLayout {
                     Layout.fillWidth: true
@@ -204,7 +204,7 @@ STScrollView {
                         onValueModified: root.setVisibleRayCount(value)
 
                         ToolTip.visible: hovered
-                        ToolTip.text: "Limit how many recorded rays are drawn."
+                        ToolTip.text: qsTr("Limit how many recorded rays are drawn.")
                     }
 
                     RowLayout {
@@ -215,19 +215,19 @@ STScrollView {
 
                         STIconButton {
                             label: "10%"
-                            toolTip: "Show 10% of recorded rays"
+                            toolTip: qsTr("Show 10% of recorded rays")
                             onClicked: root.setVisibleRayPercent(10)
                         }
 
                         STIconButton {
                             label: "50%"
-                            toolTip: "Show 50% of recorded rays"
+                            toolTip: qsTr("Show 50% of recorded rays")
                             onClicked: root.setVisibleRayPercent(50)
                         }
 
                         STIconButton {
                             label: "100%"
-                            toolTip: "Show all recorded rays"
+                            toolTip: qsTr("Show all recorded rays")
                             onClicked: root.setVisibleRayPercent(100)
                         }
                     }
@@ -235,7 +235,7 @@ STScrollView {
             }
 
             STFormRow {
-                label: "Maximum Ray Distance"
+                label: qsTr("Maximum Ray Distance")
 
                 STDoubleSpinBox {
                     Layout.fillWidth: true
@@ -247,12 +247,12 @@ STScrollView {
                     onValueModified: root.ray_geom.max_ray_distance = value
 
                     ToolTip.visible: hovered
-                    ToolTip.text: "Clip ray paths beyond this distance from the scene origin."
+                    ToolTip.text: qsTr("Clip ray paths beyond this distance from the scene origin.")
                 }
             }
 
             STFormRow {
-                label: "Ray Opacity"
+                label: qsTr("Ray Opacity")
 
                 STDoubleSpinBox {
                     Layout.fillWidth: true
@@ -266,7 +266,7 @@ STScrollView {
                     }
 
                     ToolTip.visible: hovered
-                    ToolTip.text: "Set ray visibility from 0 to 100 percent."
+                    ToolTip.text: qsTr("Set ray visibility from 0 to 100 percent.")
                 }
             }
 
@@ -274,12 +274,12 @@ STScrollView {
 
         STFormPanel {
             collapsible: true
-            title: "Filters"
+            title: qsTr("Filters")
             documentationKey: "analyze.intersections.filters"
             visible: root.intersections_module.has_results
 
             STFormRow {
-                label: "Element"
+                label: qsTr("Element")
 
                 RowLayout {
                     Layout.fillWidth: true
@@ -288,7 +288,7 @@ STScrollView {
                         Layout.fillWidth: true
                         text: root.ray_geom.entity_filter.is_valid()
                               ? root.ray_geom.entity_filter_name
-                              : "All Elements"
+                              : qsTr("All Elements")
                         left_text_icon: "\uf03a"
 
                         onClicked: entity_filter_pop.open()
@@ -306,7 +306,7 @@ STScrollView {
 
                     STIconButton {
                         icon: "\uf245"
-                        toolTip: "Pick filter element from the viewport"
+                        toolTip: qsTr("Pick filter element from the viewport")
 
                         onClicked: {
                             App.view.simulation_content_view = true
@@ -318,7 +318,7 @@ STScrollView {
 
                     STIconButton {
                         icon: "\uf057"
-                        toolTip: "Clear element and side filtering"
+                        toolTip: qsTr("Clear element and side filtering")
                         enabled: root.ray_geom.entity_filter.is_valid()
 
                         onClicked: root.ray_geom.clear_entity_filter()
@@ -327,7 +327,7 @@ STScrollView {
             }
 
             STFormRow {
-                label: "Hit Side"
+                label: qsTr("Hit Side")
 
                 STComboBox {
                     Layout.fillWidth: true
@@ -337,22 +337,22 @@ STScrollView {
                     valueRole: "value"
 
                     model: [
-                        { text: "Either", value: RayGeometry.Either },
-                        { text: "Front", value: RayGeometry.Front },
-                        { text: "Back", value: RayGeometry.Back }
+                        { text: qsTr("Either"), value: RayGeometry.Either },
+                        { text: qsTr("Front"), value: RayGeometry.Front },
+                        { text: qsTr("Back"), value: RayGeometry.Back }
                     ]
 
                     ToolTip.visible: hovered
                     ToolTip.text: enabled
-                                      ? "Filter by the side on which rays arrive at the selected element."
-                                      : "Select an element to enable side filtering."
+                                      ? qsTr("Filter by the side on which rays arrive at the selected element.")
+                                      : qsTr("Select an element to enable side filtering.")
 
                     onActivated: root.ray_geom.surface_side_filter = currentValue
                 }
             }
 
             STFormRow {
-                label: "Interaction Types"
+                label: qsTr("Interaction Types")
 
                 STButton {
                     Layout.fillWidth: true
@@ -375,15 +375,15 @@ STScrollView {
 
         STFormPanel {
             collapsible: true
-            title: "Selected Ray"
+            title: qsTr("Selected Ray")
             documentationKey: "analyze.intersections.selection"
             visible: root.intersections_module.has_results
 
             STButton {
                 Layout.fillWidth: true
                 text: root.is_selected_ray_valid
-                      ? "Pick Another Ray From View"
-                      : "Pick Ray From View"
+                      ? qsTr("Pick Another Ray From View")
+                      : qsTr("Pick Ray From View")
                 left_text_icon: "\uf05b"
                 onClicked: {
                     App.view.simulation_content_view = true
@@ -394,7 +394,7 @@ STScrollView {
             Label {
                 Layout.fillWidth: true
                 visible: !root.is_selected_ray_valid
-                text: "Pick a ray in the viewport to inspect its interaction history."
+                text: qsTr("Pick a ray in the viewport to inspect its interaction history.")
                 wrapMode: Label.WrapAtWordBoundaryOrAnywhere
                 horizontalAlignment: Text.AlignHCenter
                 opacity: 0.7
@@ -402,7 +402,7 @@ STScrollView {
             }
 
             STFormRow {
-                label: "Ray ID"
+                label: qsTr("Ray ID")
                 visible: root.is_selected_ray_valid
 
                 RowLayout {
@@ -415,7 +415,7 @@ STScrollView {
 
                     STIconButton {
                         icon: "\uf057"
-                        toolTip: "Clear selected ray"
+                        toolTip: qsTr("Clear selected ray")
                         onClicked: root.ray_geom.selected_ray_id = -1
                     }
                 }
@@ -424,7 +424,7 @@ STScrollView {
             Label {
                 Layout.fillWidth: true
                 visible: root.is_selected_ray_valid
-                text: "Interactions"
+                text: qsTr("Interactions")
                 font.bold: true
             }
 

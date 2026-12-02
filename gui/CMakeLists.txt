@@ -246,12 +246,18 @@ qt_add_qml_module(SolTrace
 )
 
 set(SOLTRACE_TRANSLATION_FILES
+    translations/soltrace_de.ts
     translations/soltrace_es.ts
 )
 
 add_custom_target(SolTraceTranslationSources
     SOURCES
         ${SOLTRACE_QML_FILES}
+        ${SOLTRACE_CPP_FILES}
+        src/main.cpp
+)
+set_property(TARGET SolTraceTranslationSources PROPERTY INCLUDE_DIRECTORIES
+    "${CMAKE_CURRENT_SOURCE_DIR}/src"
 )
 
 qt_add_translations(SolTrace
@@ -261,7 +267,7 @@ qt_add_translations(SolTrace
         ${SOLTRACE_TRANSLATION_FILES}
     RESOURCE_PREFIX "/i18n"
     LUPDATE_TARGET SolTrace_update_translations
-    LUPDATE_OPTIONS -extensions qml
+    LUPDATE_OPTIONS -extensions qml,cpp,h
     LRELEASE_TARGET SolTrace_release_translations
 )
 

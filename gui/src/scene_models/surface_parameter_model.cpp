@@ -19,7 +19,7 @@ QVector<SurfaceParameter> make_parameters_for(SD::SurfaceType type) {
     case SD::CONE:
         ret = {
             {
-                .name    = "Half angle (deg)",
+                .name    = SurfaceParameterModel::tr("Half angle (deg)"),
                 .content = M_PI / 4.0,
                 .min     = 0.0,
                 .max     = M_PI / 2.0,
@@ -30,7 +30,7 @@ QVector<SurfaceParameter> make_parameters_for(SD::SurfaceType type) {
     case SD::CYLINDER:
         ret = {
             {
-                .name    = "Vertex curvature",
+                .name    = SurfaceParameterModel::tr("Vertex curvature"),
                 .content = 1.0,
                 .min     = 0.0,
             },
@@ -39,13 +39,16 @@ QVector<SurfaceParameter> make_parameters_for(SD::SurfaceType type) {
     case SD::FLAT: break;
     case SD::PARABOLA:
         ret = {
-            { .name = "Vertex curvature X", .content = 1.0 },
-            { .name = "Vertex curvature Y", .content = 1.0 },
+            { .name    = SurfaceParameterModel::tr("Vertex curvature X"),
+              .content = 1.0 },
+            { .name    = SurfaceParameterModel::tr("Vertex curvature Y"),
+              .content = 1.0 },
         };
         break;
     case SD::SPHERE:
         ret = {
-            { .name = "Vertex curvature", .content = 1.0 },
+            { .name    = SurfaceParameterModel::tr("Vertex curvature"),
+              .content = 1.0 },
         };
         break;
     case SD::HYPER:
@@ -92,7 +95,19 @@ SurfaceParameterModel::SurfaceParameterModel(QObject* parent)
                                  SD::SurfaceType::HYPER,
                                  SD::SurfaceType::GENERAL_SPENCER_MURTY,
                                  SD::SurfaceType::TORUS,
-                                 SD::SurfaceType::SURFACE_UNKNOWN>(this)) {
+                                 SD::SurfaceType::SURFACE_UNKNOWN>(
+              this,
+              [](SD::SurfaceType type) {
+                  switch (type) {
+                  case SD::CYLINDER:
+                      return SurfaceParameterModel::tr("Cylinder");
+                  case SD::FLAT: return SurfaceParameterModel::tr("Flat");
+                  case SD::PARABOLA:
+                      return SurfaceParameterModel::tr("Parabola");
+                  case SD::SPHERE: return SurfaceParameterModel::tr("Sphere");
+                  default: return QString();
+                  }
+              })) {
 
     connect(this,
             &SurfaceParameterModel::dataChanged,

@@ -6,13 +6,12 @@
 #include <QFileInfoList>
 #include <QStringList>
 
-#define DOCS_LOAD_INFO false
 #define DOCS_DEBUG_INFO false
 
 namespace SolTrace::GUI::App {
 
-DocumentationModule::DocumentationModule(QObject* parent)
-    : QObject(parent), m_directory_path(":/docs") {
+DocumentationModule::DocumentationModule(QObject* parent, Locale locale)
+    : QObject(parent), m_directory_path(":/docs"), m_locale(locale) {
     connect(this,
             &DocumentationModule::locale_changed,
             this,
@@ -22,40 +21,20 @@ DocumentationModule::DocumentationModule(QObject* parent)
 }
 
 void DocumentationModule::load() {
-    if (DOCS_LOAD_INFO) {
-        qDebug() << "eng map size: " << m_docs[Locale::EN].size();
-        qDebug() << "esp map size: " << m_docs[Locale::ES].size();
+    if (m_docs.contains(m_locale)) return;
+
+    if (!m_docs.contains(Locale::EN)) {
+        doc_walker(Locale::EN, m_directory_path + "/" + locale_code(Locale::EN));
     }
-
-    if (m_locale == Locale::EN && m_docs.contains(Locale::EN) &&
-        !m_docs[Locale::EN].empty())
-        return;
-    if (m_locale == Locale::ES && m_docs.contains(Locale::ES) &&
-        !m_docs[Locale::ES].empty())
-        return;
-
-    if (DOCS_LOAD_INFO) qDebug() << "Loading docs...";
-
-    doc_walker(locale_directory());
-
-    if (DOCS_LOAD_INFO) {
-        for (auto locale = m_docs.begin(); locale != m_docs.end(); locale++) {
-            QString name = (locale.key() == Locale::EN) ? "English" : "Spanish";
-            qDebug() << "==========[" + name + " DOCS]==========";
-            for (auto doc = locale.value().begin(); doc != locale.value().end();
-                 doc++) {
-                qDebug() << doc.key() << " " << doc.value()->metadata("title")
-                         << " ";
-            }
-        }
-
-        qDebug() << "Finished loading docs...";
+    if (m_locale != Locale::EN) {
+        doc_walker(m_locale, m_directory_path + "/" + locale_code(m_locale));
     }
 
     set_version(version() + 1);
 }
 
-void DocumentationModule::doc_walker(const QString& dir_path,
+void DocumentationModule::doc_walker(Locale locale,
+                                     const QString& dir_path,
                                      const QString& key_prefix,
                                      int            depth) {
     QDir dir(dir_path);
@@ -86,7 +65,7 @@ void DocumentationModule::doc_walker(const QString& dir_path,
             new_key = key_prefix.isEmpty() ? name : key_prefix + "." + name;
         }
 
-        m_docs[m_locale].insert(new_key,
+        m_docs[locale].insert(new_key,
                                 Support::parse_processed_doc_file(file));
     }
 
@@ -98,12 +77,12 @@ void DocumentationModule::doc_walker(const QString& dir_path,
         QString new_prefix =
             key_prefix.isEmpty() ? name : key_prefix + "." + name;
 
-        doc_walker(subdir_info.absoluteFilePath(), new_prefix, depth + 1);
+        doc_walker(locale, subdir_info.absoluteFilePath(), new_prefix, depth + 1);
     }
 }
 
 QString DocumentationModule::get(QString key, QString metadata_key) {
-    auto* result = m_docs[m_locale].value(key, nullptr);
+    auto* result = find_document(key);
 
     if (result == nullptr) return "Error: invalid doc key " + key;
 
@@ -113,31 +92,31 @@ QString DocumentationModule::get(QString key, QString metadata_key) {
 }
 
 QString DocumentationModule::blocks(QString key) {
-    auto* result = m_docs[m_locale].value(key, nullptr);
+    auto* result = find_document(key);
 
     if (result == nullptr) return "[]";
 
     return result->blocks_json();
 }
 
-QString DocumentationModule::locale_string() {
-    switch (m_locale) {
-    case Locale::EN: return "en";
-    case Locale::ES: return "es";
-    default: return "";
+Support::MarkdownDocument* DocumentationModule::find_document(
+    const QString& key) const {
+    const auto localized = m_docs.constFind(m_locale);
+    if (localized != m_docs.cend()) {
+        if (auto* doc = localized->value(key, nullptr)) return doc;
     }
+
+    const auto english = m_docs.constFind(Locale::EN);
+    return english == m_docs.cend() ? nullptr : english->value(key, nullptr);
 }
 
-QString DocumentationModule::locale_name_string() {
-    switch (m_locale) {
-    case Locale::EN: return "English";
-    case Locale::ES: return "Spanish";
-    default: return "";
+QString DocumentationModule::locale_code(Locale locale) {
+    switch (locale) {
+    case Locale::EN: return QStringLiteral("en");
+    case Locale::ES: return QStringLiteral("es");
+    case Locale::DE: return QStringLiteral("de");
     }
-}
-
-QString DocumentationModule::locale_directory() {
-    return m_directory_path + "/" + locale_string();
+    return QStringLiteral("en");
 }
 
 } // namespace SolTrace::GUI::App

@@ -12,13 +12,13 @@ ColumnLayout {
     STPropertyPanel {
         Layout.fillWidth: true
 
-        title: "Geometry"
+        title: qsTr("Geometry")
         collapsible: false
 
         ColorPickerField {
             id: geometryColorPicker
             color: App.view.sim.geometry_color
-            label: "Global Geometry Color"
+            label: qsTr("Global Geometry Color")
             onUpdated: {
                 App.view.sim.geometry_color = geometryColorPicker.color
             }

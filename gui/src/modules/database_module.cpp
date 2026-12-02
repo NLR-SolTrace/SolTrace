@@ -28,7 +28,8 @@ namespace SolTrace::GUI::App {
 namespace {
 
 QString import_name_filter() {
-    return QStringLiteral("SolTrace Files (*.stinput *.json);;All Files (*)");
+    return DatabaseModule::tr("SolTrace Files (*.stinput *.json)") +
+           QStringLiteral(";;") + DatabaseModule::tr("All Files (*)");
 }
 
 constexpr qsizetype MAX_RECENT_FILE_COUNT = 5;
@@ -94,23 +95,24 @@ load_file(Support::TaskControl&          control,
     // Take control of that free pointer...
     std::unique_ptr<SolTrace::GUI::Data::Database> destination(new_db);
 
-    QString stage = "starting";
+    QString stage = DatabaseModule::tr("starting");
 
     try {
         qDebug() << Q_FUNC_INFO << fname;
 
-        stage = "reading file";
+        stage = DatabaseModule::tr("reading file");
 
         auto file = QFileInfo(fname);
 
         if (!(file.isFile() && file.isReadable())) {
             return Support::return_failure(
-                QString("Could not open the file for reading: %1").arg(fname));
+                DatabaseModule::tr("Could not open the file for reading: %1")
+                    .arg(fname));
         }
 
         auto new_data = std::make_shared<SD::SimulationData>();
 
-        stage = "parsing file";
+        stage = DatabaseModule::tr("parsing file");
 
         bool legacy_import = false;
 
@@ -119,7 +121,8 @@ load_file(Support::TaskControl&          control,
             legacy_import = true;
             if (!new_data->import_from_file(fname.toStdString())) {
                 return Support::return_failure(
-                    QString("Could not import the file: %1").arg(fname));
+                    DatabaseModule::tr("Could not import the file: %1")
+                        .arg(fname));
             }
         } else if (file.suffix().compare(QStringLiteral("json"),
                                          Qt::CaseInsensitive) == 0) {
@@ -127,22 +130,23 @@ load_file(Support::TaskControl&          control,
                 new_data->import_json_file(fname.toStdString());
             } catch (std::exception const& e) {
                 return Support::return_failure(
-                    QString("Could not import the file: %1 %2")
+                    DatabaseModule::tr("Could not import the file: %1 %2")
                         .arg(fname)
                         .arg(e.what()));
             }
         } else {
-            return Support::return_failure("Unknown file type.");
+            return Support::return_failure(
+                DatabaseModule::tr("Unknown file type."));
         }
 
 
         ASYNC_TASK_SYNC_POINT(control);
 
-        stage = "importing content";
+        stage = DatabaseModule::tr("importing content");
 
         destination->import(*new_data, legacy_import, &control);
 
-        stage = "finalizing";
+        stage = DatabaseModule::tr("finalizing");
 
         // We cannot store non-copy types into Qt types, sigh.
 
@@ -154,11 +158,12 @@ load_file(Support::TaskControl&          control,
         };
     } catch (std::exception const& e) {
         return Support::return_failure(
-            QString("Could not load %1 while %2: %3")
+            DatabaseModule::tr("Could not load %1 while %2: %3")
                 .arg(fname, stage, QString::fromUtf8(e.what())));
     } catch (...) {
         return Support::return_failure(
-            QString("Could not load %1 while %2.").arg(fname, stage));
+            DatabaseModule::tr("Could not load %1 while %2.")
+                .arg(fname, stage));
     }
 }
 
@@ -207,7 +212,7 @@ void DatabaseModule::file_ready(QUrl, LoadedFile result) {
         set_load_progress(100);
         set_load_status(tr("Scene loaded"));
         notify(Support::ANotification::info(
-            QString("Loaded scene: %1").arg(database->name())));
+            DatabaseModule::tr("Loaded scene: %1").arg(database->name())));
     }
 
     set_is_loading(false);
@@ -221,8 +226,8 @@ void DatabaseModule::file_failed(QUrl, LoadFileFailed reason) {
 
 void DatabaseModule::load_url(QUrl url, QString name_override) {
     if (is_loading()) {
-        emit notify(Support::ANotification::warning(
-            "A file is already loading. Please wait for it to finish."));
+        emit notify(Support::ANotification::warning(DatabaseModule::tr(
+            "A file is already loading. Please wait for it to finish.")));
         return;
         // emit cancel_current_load(QPrivateSignal {});
     }
@@ -332,8 +337,8 @@ bool DatabaseModule::open_file_dialog() {
     return false;
 #else
     if (is_loading()) {
-        emit notify(Support::ANotification::warning(
-            "A file is already loading. Please wait for it to finish."));
+        emit notify(Support::ANotification::warning(DatabaseModule::tr(
+            "A file is already loading. Please wait for it to finish.")));
         return true;
     }
 
@@ -347,7 +352,7 @@ bool DatabaseModule::open_file_dialog() {
 
             if (!file.open()) {
                 emit notify(Support::ANotification::error(
-                    QStringLiteral(
+                    DatabaseModule::tr(
                         "Could not create a temporary import file: %1")
                         .arg(file.errorString())));
                 return;
@@ -356,7 +361,7 @@ bool DatabaseModule::open_file_dialog() {
             auto const bytes_written = file.write(content);
             if (bytes_written != content.size()) {
                 emit notify(Support::ANotification::error(
-                    QStringLiteral("Could not stage the selected file: %1")
+                    DatabaseModule::tr("Could not stage the selected file: %1")
                         .arg(file.errorString())));
                 return;
             }
@@ -459,8 +464,9 @@ static bool save_common(SolTrace::GUI::Data::Database& source,
 
     if (!result) {
         emit notification.notify(Support::ANotification::error(
-            QStringLiteral("Unable to save database. An error occurred while "
-                           "packing content: %1")
+            DatabaseModule::tr(
+                "Unable to save database. An error occurred while "
+                "packing content: %1")
                 .arg(result.get_failure())));
         return false;
     }
@@ -471,7 +477,7 @@ static bool save_common(SolTrace::GUI::Data::Database& source,
         pack->data->export_json_file(path.toStdString());
     } catch (std::exception const& ex) {
         emit notification.notify(Support::ANotification::error(
-            QStringLiteral(
+            DatabaseModule::tr(
                 "An exception occurred while trying to save content: %1")
                 .arg(ex.what())));
 
@@ -482,7 +488,7 @@ static bool save_common(SolTrace::GUI::Data::Database& source,
 
     if (emit_success) {
         emit notification.notify(Support::ANotification::info(
-            QStringLiteral("File successfully saved.")));
+            DatabaseModule::tr("File successfully saved.")));
     }
     if (!pack->material_warning.isEmpty()) {
         emit notification.notify(
@@ -496,7 +502,7 @@ void DatabaseModule::save_db_at_index(int index, QUrl path) {
     auto db = this->get_at(index);
 
     if (!db or !db->database) {
-        notify(Support::ANotification::error(QStringLiteral(
+        notify(Support::ANotification::error(DatabaseModule::tr(
             "An internal error was encountered trying to save the scene.")));
         return;
     }
@@ -506,7 +512,7 @@ void DatabaseModule::save_db_at_index(int index, QUrl path) {
 
 void DatabaseModule::save_current(QUrl path) {
     if (!m_current_database) {
-        notify(Support::ANotification::error(QStringLiteral(
+        notify(Support::ANotification::error(DatabaseModule::tr(
             "An internal error was encountered trying to save the scene.")));
         return;
     }
@@ -516,7 +522,7 @@ void DatabaseModule::save_current(QUrl path) {
 
 bool DatabaseModule::export_current_json(QString path) {
     if (!m_current_database) {
-        notify(Support::ANotification::error(QStringLiteral(
+        notify(Support::ANotification::error(DatabaseModule::tr(
             "An internal error was encountered trying to save the scene.")));
         return false;
     }
@@ -564,7 +570,7 @@ QUrl DatabaseModule::suggested_save_url(QUrl const& folder) const {
 
 void DatabaseModule::save_current_dialog() {
     if (!m_current_database) {
-        notify(Support::ANotification::error(QStringLiteral(
+        notify(Support::ANotification::error(DatabaseModule::tr(
             "An internal error was encountered trying to save the scene.")));
         return;
     }
@@ -605,7 +611,7 @@ void DatabaseModule::save_current_dialog() {
 
     if (!file.open()) {
         emit notify(Support::ANotification::error(
-            QStringLiteral("Could not create a temporary export file: %1")
+            DatabaseModule::tr("Could not create a temporary export file: %1")
                 .arg(file.errorString())));
         return;
     }
@@ -621,7 +627,7 @@ void DatabaseModule::save_current_dialog() {
     QFile exported_file(temp_path);
     if (!exported_file.open(QIODevice::ReadOnly)) {
         emit notify(Support::ANotification::error(
-            QStringLiteral("Could not read the exported scene: %1")
+            DatabaseModule::tr("Could not read the exported scene: %1")
                 .arg(exported_file.errorString())));
         return;
     }
@@ -630,7 +636,7 @@ void DatabaseModule::save_current_dialog() {
     QFileDialog::saveFileContent(content, suggested_save_filename());
 
     emit notify(Support::ANotification::info(
-        QStringLiteral("File successfully saved.")));
+        DatabaseModule::tr("File successfully saved.")));
 #endif
 }
 
@@ -666,16 +672,16 @@ void DatabaseModule::append_new(QString new_name) {
 bool DatabaseModule::append_clone(
     SolTrace::GUI::Data::SimulationResultPtr result) {
     if (!result || !result->database) {
-        emit notify(Support::ANotification::warning(
-            "Select a simulation result before creating an editable copy."));
+        emit notify(Support::ANotification::warning(DatabaseModule::tr(
+            "Select a simulation result before creating an editable copy.")));
         return false;
     }
 
     auto clone_name = result->database->name() + " Copy";
     auto clone      = result->database->clone(clone_name, this);
     if (!clone) {
-        emit notify(Support::ANotification::error(
-            "Could not create an editable copy of this result."));
+        emit notify(Support::ANotification::error(DatabaseModule::tr(
+            "Could not create an editable copy of this result.")));
         return false;
     }
 
@@ -683,7 +689,7 @@ bool DatabaseModule::append_clone(
         .database = clone,
     });
     emit notify(Support::ANotification::info(
-        QString("Created editable scene: %1").arg(clone_name)));
+        DatabaseModule::tr("Created editable scene: %1").arg(clone_name)));
 
     return true;
 }

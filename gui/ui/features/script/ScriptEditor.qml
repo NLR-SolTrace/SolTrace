@@ -185,7 +185,7 @@ STPopup {
                     currentFolder: StandardPaths.standardLocations(
                                      StandardPaths.DocumentsLocation
                                      )[0]
-                    nameFilters: ["JavaScript files (*.js)"]
+                    nameFilters: [qsTr("JavaScript files (*.js)")]
                     defaultSuffix: "js"
                     onAccepted: {
                         var ret = root.module.save_to(selectedFile,

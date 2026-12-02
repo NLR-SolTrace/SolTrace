@@ -7,7 +7,7 @@ import SolTrace
 STDialog {
     id: root
 
-    title: "Get Started"
+    title: qsTr("Get Started")
 
     modal: false
 
@@ -33,7 +33,7 @@ STDialog {
 
         STSwitch {
             Layout.fillWidth: true
-            text: "Show Get Started at startup"
+            text: qsTr("Show Get Started at startup")
             checked: AppData.show_get_started_on_start
             onToggled: AppData.show_get_started_on_start = checked
         }

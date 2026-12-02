@@ -30,7 +30,7 @@ ColumnLayout {
 
         Layout.fillWidth: true
 
-        model: ["Ray Source", "Materials", "Geometries", "Staging"]
+        model: [qsTr("Ray Source"), qsTr("Materials"), qsTr("Geometries"), qsTr("Staging")]
         
     }
     
@@ -58,8 +58,8 @@ ColumnLayout {
     
     WorkflowStepper {
         Layout.fillWidth: true
-        previous: "Load Scene"
-        next: "Trace Scene"
+        previous: qsTr("Load Scene")
+        next: qsTr("Trace Scene")
         currentIndex: ViewModule.Configure
     }
 }

@@ -3,6 +3,7 @@
 #include "scripting/script_db_interface.h"
 #include "scripting/script_references.h"
 
+#include <QCoreApplication>
 #include <QDebug>
 #include <QJSEngine>
 #include <QJSValue>
@@ -49,11 +50,15 @@ ScriptExecutionResult script_error(QString const&          phase,
     auto const line       = value.property("lineNumber").toInt();
     auto const detail     = value.toString();
     auto const heading =
-        QStringLiteral("Script %1 exception: %2")
+        QCoreApplication::translate("ScriptExecutor", "Script %1 exception: %2")
             .arg(phase,
-                 error_name.isEmpty() ? QStringLiteral("Error") : error_name);
+                 error_name.isEmpty()
+                     ? QCoreApplication::translate("ScriptExecutor", "Error")
+                     : error_name);
     auto const location =
-        QStringLiteral("Line number %1: %2").arg(line).arg(detail);
+        QCoreApplication::translate("ScriptExecutor", "Line number %1: %2")
+            .arg(line)
+            .arg(detail);
 
     qCritical().noquote() << "[Script]" << heading;
     qCritical().noquote() << "[Script]" << location;
@@ -114,7 +119,8 @@ ScriptExecutionResult
 ScriptExecutor::execute(ScriptExecutionRequest const& request,
                         ScriptLogHandler const&       log_handler) {
     if (!request.database) {
-        auto const message = QStringLiteral("No database available.");
+        auto const message = QCoreApplication::translate(
+            "ScriptExecutor", "No database available.");
         qCritical().noquote() << "[Script]" << message;
         report(log_handler, ScriptLogLevel::Error, message);
         return { .success = false, .error = message };
@@ -154,8 +160,8 @@ ScriptExecutor::execute(ScriptExecutionRequest const& request,
         auto* simulation_api = request.simulation_api_factory(engine.get());
 
         if (!simulation_api) {
-            auto const message =
-                QStringLiteral("Simulation script API creation failed.");
+            auto const message = QCoreApplication::translate(
+                "ScriptExecutor", "Simulation script API creation failed.");
             report(log_handler, ScriptLogLevel::Error, message);
             return { .success = false, .error = message };
         }
@@ -171,8 +177,8 @@ ScriptExecutor::execute(ScriptExecutionRequest const& request,
             request.scene_api_factory(database_api.get(), engine.get());
 
         if (!scene_api) {
-            auto const message =
-                QStringLiteral("Scene script API creation failed.");
+            auto const message = QCoreApplication::translate(
+                "ScriptExecutor", "Scene script API creation failed.");
             report(log_handler, ScriptLogLevel::Error, message);
             return { .success = false, .error = message };
         }
@@ -198,12 +204,14 @@ ScriptExecutor::execute(ScriptExecutionRequest const& request,
         engine->evaluate(request.source, request.source_name, 1, &stack_trace);
     if (callable.isError() || !stack_trace.isEmpty()) {
         return script_error(
-            QStringLiteral("evaluation"), callable, log_handler);
+            QCoreApplication::translate("ScriptExecutor", "evaluation"),
+            callable,
+            log_handler);
     }
 
     if (!callable.isCallable()) {
-        auto const message =
-            QStringLiteral("Script did not produce a callable function.");
+        auto const message = QCoreApplication::translate(
+            "ScriptExecutor", "Script did not produce a callable function.");
         qCritical().noquote() << "[Script]" << message;
         report(log_handler, ScriptLogLevel::Error, message);
         return { .success = false, .error = message };
@@ -217,7 +225,10 @@ ScriptExecutor::execute(ScriptExecutionRequest const& request,
 
     auto result = callable.call(arguments);
     if (result.isError()) {
-        return script_error(QStringLiteral("runtime"), result, log_handler);
+        return script_error(
+            QCoreApplication::translate("ScriptExecutor", "runtime"),
+            result,
+            log_handler);
     }
 
     return { .success = true };

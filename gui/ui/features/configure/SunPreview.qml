@@ -144,7 +144,7 @@ Item {
         max: 360
         segmentCount: 4
         labelFormat: "%.0f°"
-        title: "Azimuth"
+        title: qsTr("Azimuth")
         titleVisible: true
     }
 
@@ -154,7 +154,7 @@ Item {
         max: root.maxIntensity * 1.08
         segmentCount: 2
         labelFormat: "%.2f"
-        title: "Relative intensity"
+        title: qsTr("Relative intensity")
         titleVisible: true
     }
 
@@ -164,7 +164,7 @@ Item {
         max: root.maxAngle
         segmentCount: 2
         labelFormat: "%.2f"
-        title: "Angular error (mrad)"
+        title: qsTr("Angular error (mrad)")
         titleVisible: true
     }
 
@@ -215,7 +215,7 @@ Item {
                       : Surface3DSeries.DrawSurface
             baseGradient: intensityGradient
             colorStyle: GraphsTheme.ColorStyle.RangeGradient
-            itemLabelFormat: "Angular error: @zLabel mrad\nIntensity: @yLabel"
+            itemLabelFormat: qsTr("Angular error: @zLabel mrad\nIntensity: @yLabel")
 
             wireframeColor: Material.dividerColor
 

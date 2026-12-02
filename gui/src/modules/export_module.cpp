@@ -247,19 +247,19 @@ void ExportModule::update_can_export() {
 void ExportModule::export_current() {
     if (!m_results) {
         emit notify(ANotification::warning(
-            QStringLiteral("Run a simulation before exporting results.")));
+            tr("Run a simulation before exporting results.")));
         return;
     }
 
     auto const directory_path = path_from_url(export_directory());
     if (!ensure_directory(directory_path)) {
-        emit notify(ANotification::error(QStringLiteral(
-            "Could not create the export folder. Check the folder path and "
-            "permissions.")));
+        emit notify(ANotification::error(
+            tr("Could not create the export folder. Check the folder path and "
+               "permissions.")));
         return;
     }
 
-    emit notify(ANotification::info(QStringLiteral("Exporting results...")));
+    emit notify(ANotification::info(tr("Exporting results...")));
 
     QDir const directory(directory_path);
     auto const stem          = current_result_file_stem();
@@ -267,7 +267,7 @@ void ExportModule::export_current() {
 
     if (export_scene_copy()) {
         if (!m_results->database) {
-            emit notify(ANotification::error(QStringLiteral(
+            emit notify(ANotification::error(tr(
                 "Could not export the scene copy because the simulation result "
                 "does not include a scene snapshot.")));
             return;
@@ -278,9 +278,9 @@ void ExportModule::export_current() {
         auto result = database->export_to_simdata();
 
         if (!result) {
-            emit notify(ANotification::error(
-                QStringLiteral("Could not export the scene copy: %1")
-                    .arg(result.get_failure())));
+            emit notify(
+                ANotification::error(tr("Could not export the scene copy: %1")
+                                         .arg(result.get_failure())));
             return;
         }
 
@@ -292,8 +292,7 @@ void ExportModule::export_current() {
                 scene_path.toStdString());
         } catch (std::exception const& ex) {
             emit notify(ANotification::error(
-                QStringLiteral("Could not write the scene copy: %1")
-                    .arg(ex.what())));
+                tr("Could not write the scene copy: %1").arg(ex.what())));
             return;
         }
 
@@ -370,7 +369,7 @@ void ExportModule::export_current() {
         auto file =
             QFile(directory.filePath(stem + QStringLiteral("_rays.csv")));
         if (!file.open(QIODevice::WriteOnly | QIODevice::Text)) {
-            emit notify(ANotification::error(QStringLiteral(
+            emit notify(ANotification::error(tr(
                 "Could not write the ray data file. Check folder permissions "
                 "and available disk space.")));
             return;
@@ -409,15 +408,14 @@ void ExportModule::export_current() {
     }
 
     if (files_written == 0) {
-        emit notify(ANotification::warning(QStringLiteral(
-            "No files were exported. Enable at least one export option and "
-            "try again.")));
+        emit notify(ANotification::warning(
+            tr("No files were exported. Enable at least one export option and "
+               "try again.")));
         return;
     }
 
-    emit notify(
-        ANotification::info(QStringLiteral("Export complete: wrote %1 file(s).")
-                                .arg(files_written)));
+    emit notify(ANotification::info(
+        tr("Export complete: wrote %1 file(s).").arg(files_written)));
 }
 
 } // namespace SolTrace::GUI::App

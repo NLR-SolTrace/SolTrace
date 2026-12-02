@@ -132,7 +132,7 @@ RowLayout {
 
             STIconButton {
                 icon: AppData.view.sim.camera === SimulationViewState.WASD ? "\uf047" : "\ue4bb"
-                toolTip: "Camera Mode"
+                toolTip: qsTr("Camera Mode")
 
                 onClicked: camera_popup.open()
 
@@ -154,7 +154,7 @@ RowLayout {
                             currentIndex: AppData.view.sim.camera
                             onCurrentIndexChanged: AppData.view.sim.camera = currentIndex
                             Layout.fillWidth: true
-                            model: ["FPS", "Orbit"]
+                            model: ["FPS", qsTr("Orbit")]
                             iconModel: ["\uf03d", "\uf135"]
                         }
 
@@ -162,7 +162,7 @@ RowLayout {
                             value: AppData.view.sim.fps_walk_speed
                             from: 10
                             to: 100
-                            text: "FPS Camera Speed"
+                            text: qsTr("FPS Camera Speed")
                             visible: AppData.view.sim.camera === 0
 
                             onValueChanged: {
@@ -178,7 +178,7 @@ RowLayout {
                             currentIndex: AppData.view.sim.perspective
                             onCurrentIndexChanged: AppData.view.sim.perspective = currentIndex
                             Layout.fillWidth: true
-                            model: ["Perspective", "Orthographic"]
+                            model: [qsTr("Perspective"), qsTr("Orthographic")]
                             iconModel: ["\uf1b2", "\uf0c8"]
                         }
                     }
@@ -187,7 +187,7 @@ RowLayout {
 
             STIconButton {
                 icon: "\uf279"
-                toolTip: "View Tools"
+                toolTip: qsTr("View Tools")
 
                 onClicked: view_tools_popup.open()
 
@@ -203,7 +203,7 @@ RowLayout {
 
                         STButton {
                             Layout.fillWidth: true
-                            text: "Fit All in View"
+                            text: qsTr("Fit All in View")
                             left_text_icon: "\uf279"
                             onClicked: {
                                 simulation_scene.fit_all_in_view()
@@ -216,7 +216,7 @@ RowLayout {
 
             STIconButton {
                 icon: "\uf568"
-                toolTip: "Alignment"
+                toolTip: qsTr("Alignment")
 
                 onClicked: camera_alignment_popup.open()
 
@@ -235,14 +235,14 @@ RowLayout {
                         uniformCellHeights: true
 
                         STButton {
-                            text: "Reset"
+                            text: qsTr("Reset")
                             Layout.columnSpan: 2
                             Layout.fillWidth: true
                             onClicked: simulation_scene.reset_camera_view()
                         }
 
                         STButton {
-                            text: "45° View"
+                            text: qsTr("45° View")
                             Layout.columnSpan: 2
                             Layout.fillWidth: true
                             onClicked: simulation_scene.align_to_pretty_view()
@@ -283,7 +283,7 @@ RowLayout {
 
             STIconButton {
                 icon: "\uf625"
-                toolTip: "Performance"
+                toolTip: qsTr("Performance")
 
                 onClicked: performance_popup.open()
 
@@ -298,11 +298,11 @@ RowLayout {
                         columns: 2
 
                         STPropertySeparator {
-                            title: "Performance"
+                            title: qsTr("Performance")
                         }
 
                         STPropertyLabel {
-                            text: "Surface Width"
+                            text: qsTr("Surface Width")
                         }
 
                         STDoubleSpinBox {
@@ -316,7 +316,7 @@ RowLayout {
                         }
 
                         STPropertyLabel {
-                            text: "Subdivision Scale"
+                            text: qsTr("Subdivision Scale")
                         }
 
                         STSpinBox {
@@ -330,7 +330,7 @@ RowLayout {
                         STSwitch {
                             Layout.fillWidth: true
                             Layout.columnSpan: 2
-                            text: "Show Grid"
+                            text: qsTr("Show Grid")
                             checked: App.view.sim.show_grid
                             onToggled: App.view.sim.show_grid = checked
                         }

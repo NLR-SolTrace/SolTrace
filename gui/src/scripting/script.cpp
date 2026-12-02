@@ -831,10 +831,10 @@ bool Script::parse() {
         auto            document =
             QJsonDocument::fromJson(header.text.toUtf8(), &parse_error);
         if (parse_error.error != QJsonParseError::NoError) {
-            errors << QStringLiteral("Invalid JSON header: %1")
-                          .arg(parse_error.errorString());
+            errors
+                << tr("Invalid JSON header: %1").arg(parse_error.errorString());
         } else if (!document.isObject()) {
-            errors << QStringLiteral("JSON header must contain an object");
+            errors << tr("JSON header must contain an object");
         } else {
             auto const manifest = document.object();
 
@@ -849,7 +849,7 @@ bool Script::parse() {
             auto const title_value = manifest.value(QStringLiteral("title"));
             if (!title_value.isString() ||
                 title_value.toString().trimmed().isEmpty()) {
-                errors << QStringLiteral("JSON header requires a title");
+                errors << tr("JSON header requires a title");
             } else {
                 title     = title_value.toString().trimmed();
                 saw_title = true;
@@ -892,10 +892,10 @@ bool Script::parse() {
                                               ? QStringLiteral("<unknown>")
                                               : property.identifier;
                     if (!property.error.isEmpty()) {
-                        errors << QStringLiteral("Parameter %1: %2")
+                        errors << tr("Parameter %1: %2")
                                       .arg(label, property.error);
                     } else if (identifiers.contains(property.identifier)) {
-                        errors << QStringLiteral("Duplicate parameter id: %1")
+                        errors << tr("Duplicate parameter id: %1")
                                       .arg(property.identifier);
                     } else {
                         identifiers.insert(property.identifier);
@@ -971,7 +971,7 @@ void Script::run() {
     qDebug() << Q_FUNC_INFO;
 
     if (!m_database) {
-        auto message = QStringLiteral("No database available.");
+        auto message = tr("No database available.");
         qCritical().noquote() << "[Script]" << message;
         emit logged((int)ScriptLogLevel::Error, message);
         qDebug() << Q_FUNC_INFO << "No db.";

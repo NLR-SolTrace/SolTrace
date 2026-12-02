@@ -1,5 +1,6 @@
 #include "volume_to_mesh.h"
 
+#include <QCoreApplication>
 #include <QDebug>
 
 #include <algorithm>
@@ -219,7 +220,8 @@ volume_to_mesh(Support::TaskControl&        output,
     if (active_span.x < 2 || active_span.y < 2 || active_span.z < 2 ||
         grid_scale.x == 0.0f || grid_scale.y == 0.0f || grid_scale.z == 0.0f) {
         qDebug() << Q_FUNC_INFO << "invalid volume dimensions";
-        return QStringLiteral("Invalid volume dimensions");
+        return QCoreApplication::translate("VolumeFlux",
+                                           "Invalid volume dimensions");
     }
 
     auto to_world_position = [&](glm::vec3 const& grid_position) {

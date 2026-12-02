@@ -16,20 +16,20 @@ Q_LOGGING_CATEGORY(simulationLog, "soltrace.gui.simulation")
 SimulationRunnerModel::SimulationRunnerModel(QObject* parent)
     : StructModelAdapter { parent } {
     store_push_append(SimulationRunnerRecord {
-        .name   = "Legacy Runner",
+        .name   = tr("Legacy Runner"),
         .runner = SimulationModule::CPU,
     });
 
 #ifdef SOLTRACE_HAS_EMBREE_RUNNER
     store_push_append(SimulationRunnerRecord {
-        .name   = "Embree Runner",
+        .name   = tr("Embree Runner"),
         .runner = SimulationModule::Embree,
     });
 #endif
 
 #ifdef SOLTRACE_HAS_OPTIX_RUNNER
     store_push_append(SimulationRunnerRecord {
-        .name   = "NVIDIA GPU Runner",
+        .name   = tr("NVIDIA GPU Runner"),
         .runner = SimulationModule::GPU,
     });
 #endif
@@ -101,7 +101,7 @@ void SimulationModule::job_done() {
 
     if (!results) {
         emit notify(ANotification::error(
-            "The simulation completed, but no results were produced."));
+            tr("The simulation completed, but no results were produced.")));
         return;
     }
 
@@ -116,8 +116,8 @@ void SimulationModule::publish_completed_result(
             "available in Analyze. Increase Ray Launch Limit to collect "
             "more rays.")));
     } else {
-        emit notify(ANotification::info(QString(
-            "A simulation has completed. Check analysis for new data.")));
+        emit notify(ANotification::info(
+            tr("A simulation has completed. Check analysis for new data.")));
     }
 
     m_completed_sims.push_back(results);
@@ -146,10 +146,10 @@ void SimulationModule::job_failed(QString const& message) {
     set_is_running(false);
     m_running = nullptr;
     set_progress(0);
-    set_current_stage("Idle");
+    set_current_stage(tr("Idle"));
 
     if (message.startsWith(QStringLiteral("Cancelled"))) {
-        emit notify(ANotification::info("Simulation cancelled."));
+        emit notify(ANotification::info(tr("Simulation cancelled.")));
     } else {
         emit notify(ANotification::error(message));
     }
@@ -218,14 +218,14 @@ void SimulationModule::run() {
     qCDebug(simulationLog) << Q_FUNC_INFO;
     if (!m_current_database) {
         emit notify(ANotification::warning(
-            "Create or Load Scene before running a simulation."));
+            tr("Create or Load Scene before running a simulation.")));
         return;
     }
 
     if (m_running) {
         emit notify(ANotification::error(
-            "A simulation is already running. Wait for it to finish before "
-            "starting another one."));
+            tr("A simulation is already running. Wait for it to finish before "
+               "starting another one.")));
         return;
     }
 
@@ -236,7 +236,7 @@ void SimulationModule::run() {
         auto err = exported_result.get_failure();
 
         emit notify(ANotification::error(
-            QString("Could not start the simulation: %1").arg(err)));
+            tr("Could not start the simulation: %1").arg(err)));
         return;
     }
 
@@ -356,7 +356,7 @@ void SimulationModule::delete_result(int index) {
     if (!deleting_current) return;
 
     SolTrace::GUI::Data::SimulationResultPtr replacement;
-    QString replacement_name = "No Simulation Result";
+    QString replacement_name = tr("No Simulation Result");
     if (m_results->rowCount() > 0) {
         auto replacement_index = std::min(index, m_results->rowCount() - 1);
         replacement            = m_results->result_at(replacement_index);
@@ -382,7 +382,7 @@ void SimulationModule::rename_result(int index, QString const& name) {
 void SimulationModule::export_result(int index) {
     if (!m_results->result_at(index)) return;
 
-    emit notify(ANotification::info("Result export is not available yet."));
+    emit notify(ANotification::info(tr("Result export is not available yet.")));
 }
 
 void SimulationModule::duplicate_current_result_for_edit() {

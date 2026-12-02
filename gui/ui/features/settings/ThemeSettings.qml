@@ -14,21 +14,21 @@ STScrollView {
     clip: true
 
     readonly property var tintOptions: [
-        { label: "Default", value: App.theme.glassTintDefault },
-        { label: "Red", value: App.theme.glassTintRed },
-        { label: "Pink", value: App.theme.glassTintPink },
-        { label: "Purple", value: App.theme.glassTintPurple },
-        { label: "Indigo", value: App.theme.glassTintIndigo },
-        { label: "Blue", value: App.theme.glassTintBlue },
-        { label: "Cyan", value: App.theme.glassTintCyan },
-        { label: "Teal", value: App.theme.glassTintTeal },
-        { label: "Green", value: App.theme.glassTintGreen },
-        { label: "Lime", value: App.theme.glassTintLime },
-        { label: "Yellow", value: App.theme.glassTintYellow },
-        { label: "Amber", value: App.theme.glassTintAmber },
-        { label: "Orange", value: App.theme.glassTintOrange },
-        { label: "Brown", value: App.theme.glassTintBrown },
-        { label: "Grey", value: App.theme.glassTintGrey },
+        { label: qsTr("Default"), value: App.theme.glassTintDefault },
+        { label: qsTr("Red"), value: App.theme.glassTintRed },
+        { label: qsTr("Pink"), value: App.theme.glassTintPink },
+        { label: qsTr("Purple"), value: App.theme.glassTintPurple },
+        { label: qsTr("Indigo"), value: App.theme.glassTintIndigo },
+        { label: qsTr("Blue"), value: App.theme.glassTintBlue },
+        { label: qsTr("Cyan"), value: App.theme.glassTintCyan },
+        { label: qsTr("Teal"), value: App.theme.glassTintTeal },
+        { label: qsTr("Green"), value: App.theme.glassTintGreen },
+        { label: qsTr("Lime"), value: App.theme.glassTintLime },
+        { label: qsTr("Yellow"), value: App.theme.glassTintYellow },
+        { label: qsTr("Amber"), value: App.theme.glassTintAmber },
+        { label: qsTr("Orange"), value: App.theme.glassTintOrange },
+        { label: qsTr("Brown"), value: App.theme.glassTintBrown },
+        { label: qsTr("Grey"), value: App.theme.glassTintGrey },
     ]
 
     function reset() {
@@ -42,12 +42,12 @@ STScrollView {
         spacing: 12
 
         Header {
-            text: "Theme"
+            text: qsTr("Theme")
         }
 
         STPropertyPanel {
             Layout.fillWidth: true
-            title: "Glass Tint"
+            title: qsTr("Glass Tint")
             collapsed: false
 
             Flow {
@@ -104,13 +104,13 @@ STScrollView {
 
         STPropertyPanel {
             Layout.fillWidth: true
-            title: "Glass Translucency"
+            title: qsTr("Glass Translucency")
             collapsed: false
 
             STComboBar {
                 Layout.fillWidth: true
                 Layout.columnSpan: 2
-                model: ["Clear", "Balanced", "Solid"]
+                model: [qsTr("Clear"), qsTr("Balanced"), qsTr("Solid")]
                 currentIndex: App.theme.glassClarity
                 onCurrentIndexChanged: App.theme.glassClarity = currentIndex
             }
@@ -118,13 +118,13 @@ STScrollView {
 
         STPropertyPanel {
             Layout.fillWidth: true
-            title: "Font Size"
+            title: qsTr("Font Size")
             collapsed: false
 
             STComboBar {
                 Layout.fillWidth: true
                 Layout.columnSpan: 2
-                model: ["Small", "Default", "Large"]
+                model: [qsTr("Small"), qsTr("Default"), qsTr("Large")]
                 currentIndex: App.theme.fontSize
                 onCurrentIndexChanged: App.theme.fontSize = currentIndex
             }

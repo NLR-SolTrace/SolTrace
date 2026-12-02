@@ -7,6 +7,7 @@
 #include "support/triangle_bvh.h"
 #include "vector_utility.hpp"
 
+#include <QCoreApplication>
 #include <QDateTime>
 #include <QFile>
 #include <QImage>
@@ -759,7 +760,8 @@ execute_map_generation_for(Support::TaskControl&                    control,
     // Image size makes no sense, bail
     if (!glm::all(glm::lessThan(glm::uvec2(1), opts.image_resolution))) {
         qCDebug(fluxMapLog) << Q_FUNC_INFO << "image resolution is too small";
-        return QStringLiteral("Image resolution is not sufficient");
+        return QCoreApplication::translate(
+            "FluxMap", "Image resolution is not sufficient");
     }
 
     // We need to know what rays have hit this entity
@@ -767,7 +769,8 @@ execute_map_generation_for(Support::TaskControl&                    control,
 
     if (iter == results->entity_to_ray_ids.end()) {
         qCDebug(fluxMapLog) << Q_FUNC_INFO << "no rays for this element";
-        return QStringLiteral("No rays have interacted with selected element");
+        return QCoreApplication::translate(
+            "FluxMap", "No rays have interacted with selected element");
     }
 
     // TODO: rescope. might also be good to have a little util for all this

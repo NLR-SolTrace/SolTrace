@@ -64,7 +64,7 @@ STScrollView {
         width: root.availableWidth
 
         STFormPanel {
-            title: "Trace Configuration"
+            title: qsTr("Trace Configuration")
 
             STDocumentationSection {
                 key: "simulate.trace"
@@ -184,7 +184,7 @@ STScrollView {
             }
 
             STFormRow {
-                label: "# of CPU Cores"
+                label: qsTr("CPU Cores")
                 visible: AppData.simulation.runner < 2
 
                 STSpinBox {
@@ -197,7 +197,7 @@ STScrollView {
             }
 
             STFormRow {
-                label: "Seed Value"
+                label: qsTr("Seed Value")
 
                 STSpinBox {
                     Layout.fillWidth: true
@@ -213,25 +213,25 @@ STScrollView {
             }
 
             STFormRow {
-                label: "Options"
+                label: qsTr("Options")
 
                 ColumnLayout {
                     Layout.fillWidth: true
 
                     STSwitch {
-                        text: "Sun Shape"
+                        text: qsTr("Sun Shape")
                         checked: AppData.simulation.sun_shape
                         onToggled: AppData.simulation.sun_shape = checked
                     }
 
                     STSwitch {
-                        text: "Optical Errors"
+                        text: qsTr("Optical Errors")
                         checked: AppData.simulation.optical_errors
                         onToggled: AppData.simulation.optical_errors = checked
                     }
 
                     STSwitch {
-                        text: "Tracer Debug (if applicable)"
+                        text: qsTr("Tracer Debug (if applicable)")
                         //checked: AppData.simulation.optical_errors
                         //onToggled: AppData.simulation.optical_errors = checked
                     }
@@ -241,11 +241,11 @@ STScrollView {
 
         STFormPanel {
             collapsible: true
-            title: "Execution"
+            title: qsTr("Execution")
             documentationKey: "simulate.trace.results"
 
             STFormRow {
-                label: "Progress"
+                label: qsTr("Progress")
                 visible: root.showProgressStatus
 
                 ProgressBar {
@@ -259,19 +259,19 @@ STScrollView {
             }
 
             STFormRow {
-                label: "Stage"
+                label: qsTr("Stage")
                 visible: root.showProgressStatus
 
                 Label {
                     Layout.fillWidth: true
                     text: AppData.simulation.is_running ?
-                              AppData.simulation.current_stage : "Idle"
+                              AppData.simulation.current_stage : qsTr("Idle")
                 }
             }
 
             STButton {
                 Layout.fillWidth: true
-                text: "Start Trace"
+                text: qsTr("Start Trace")
                 left_text_icon: "\uf0da"
                 visible: !AppData.simulation.is_running
                 onClicked: {
@@ -281,7 +281,7 @@ STScrollView {
 
             STDangerousButton {
                 Layout.fillWidth: true
-                text: "Cancel Trace"
+                text: qsTr("Cancel Trace")
                 left_text_icon: "\uf04d"
                 visible: AppData.simulation.is_running
                 onClicked: {

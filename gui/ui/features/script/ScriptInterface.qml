@@ -57,7 +57,7 @@ console.log("Script complete.")
                     root.sourceModified = false
                 } else {
                     console.warn("Unable to load script", requestUrl, request.status)
-                    root.module.notify_error("Could not load the script.")
+                    root.module.notify_error(qsTr("Could not load the script."))
                 }
             }
         }
@@ -144,14 +144,14 @@ console.log("Script complete.")
                 Label {
                     Layout.fillWidth: true
 
-                    text: "Script API"
+                    text: qsTr("Script API")
                     font.bold: true
                     elide: Label.ElideRight
                 }
 
                 STIconButton {
                     icon: "\uf00d"
-                    toolTip: "Close"
+                    toolTip: qsTr("Close")
                     onClicked: api_popup.close()
                 }
             }
@@ -186,7 +186,7 @@ console.log("Script complete.")
         STPropertyPanel {
             Layout.fillWidth: true
 
-            title: "Source"
+            title: qsTr("Source")
             collapsible: true
             columns: 1
 
@@ -217,21 +217,21 @@ console.log("Script complete.")
                 STButton {
                     Layout.fillWidth: true
 
-                    text: "New"
+                    text: qsTr("New")
                     onClicked: root.newScript()
                 }
 
                 STButton {
                     Layout.fillWidth: true
 
-                    text: "Load"
+                    text: qsTr("Load")
 
                     onClicked: file_menu.open()
 
                     STMenu {
                         id: file_menu
                         MenuItem {
-                            text: "Open"
+                            text: qsTr("Open")
                             onClicked: openFileDialog.open()
                         }
 
@@ -269,7 +269,7 @@ console.log("Script complete.")
                 STButton {
                     Layout.fillWidth: true
 
-                    text: "Edit"
+                    text: qsTr("Edit")
 
                     onClicked: script_editor.open()
 
@@ -348,7 +348,7 @@ console.log("Script complete.")
         STPropertyPanel {
             Layout.fillWidth: true
 
-            title: "Parameters"
+            title: qsTr("Parameters")
             collapsible: true
             columns: 1
 
@@ -393,7 +393,7 @@ console.log("Script complete.")
 
         STPropertyPanel {
             Layout.fillWidth: true
-            title: "Execute"
+            title: qsTr("Execute")
             columns: 1
 
             STFormRow {
@@ -450,7 +450,7 @@ console.log("Script complete.")
         STPropertyPanel {
             Layout.fillWidth: true
 
-            title: "Output"
+            title: qsTr("Output")
             collapsible: true
             columns: 1
 
