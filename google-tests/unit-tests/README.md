@@ -9,6 +9,7 @@ directory contains test helpers shared by multiple targets.
 ```text
 google-tests/unit-tests/
 ├── common/
+├── examples/               (executable public-API examples)
 ├── simulation_data/
 │   └── cst-templates/
 ├── simulation_results/
@@ -30,6 +31,7 @@ with CTest:
 | `CSTUnitTests` | Concentrating solar technology templates | Always |
 | `SimulationResultsUnitTests` | Simulation result data | Always |
 | `NativeRunnerUnitTests` | Native runner, calculators, and tracing behavior | Always |
+| `ModelApiExamples` | Runnable examples of model construction, JSON, resources, and tracing | Always |
 | `EmbreeRunnerUnitTests` | Embree runner tests | `SOLTRACE_BUILD_EMBREE_SUPPORT=ON` |
 | `OptixRunnerUnitTests` | OptiX runner tests | `SOLTRACE_BUILD_OPTIX_SUPPORT=ON` |
 | `GUIUnitTests` | GUI data, conversion, hierarchy, popup, and scripting tests | `SOLTRACE_BUILD_GUI=ON` |

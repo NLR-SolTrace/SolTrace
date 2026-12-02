@@ -18,6 +18,8 @@ separately, as described in the [GUI README](gui/README.md).
 
 The current C++ model API is in [`coretrace/simulation_data/`](coretrace/simulation_data/) and is separate from the legacy `coretrace` ray-tracing interface. Include [`simulation_data_api.hpp`](coretrace/simulation_data/simulation_data_api.hpp) to access model-scoped element creation, shared optical properties and geometry, and JSON input/output. Its names are in `SolTrace::Data`. Alternatively, [`simulation_data_export.hpp`](coretrace/simulation_data/simulation_data_export.hpp) includes the same API and brings selected names into the global namespace; use it when name conflicts are not a concern. Elements receive IDs when created; call `commit()` on their pending handle to validate and register them. See the [C++ API guide](docs/cpp_api.md) for a creation example and usage details.
 
+For runnable examples covering model construction, composition, CST templates, resource pruning, JSON IDs, and error handling, see [`data_api_examples.cpp`](google-tests/unit-tests/examples/data_api_examples.cpp).
+
 Shared resources remain in the model until explicitly removed or pruned. To remove resources unused by registered elements:
 
 ```cpp
