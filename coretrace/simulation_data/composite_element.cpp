@@ -201,7 +201,7 @@ namespace SolTrace::Data
         {
             std::stringstream ss;
             ss << "CompositeElement (Name: " << this->get_name()
-               << ", UUID: " << this->get_id()
+               << ", ID: " << this->get_id()
                << ") has no subelements.";
             throw std::invalid_argument(ss.str());
         }

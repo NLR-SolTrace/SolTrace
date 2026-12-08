@@ -830,6 +830,87 @@ TEST(DatabaseRoundTrip, LegacyImportNormalizesNumericElementNames) {
     EXPECT_TRUE(saw_numeric_legacy_name);
 }
 
+namespace {
+
+// Imports a top-level group "assembly" that holds the element "facet".
+std::unordered_map<std::string, entt::entity>
+import_assembly(SolTrace::GUI::Data::Database& database) {
+    SD::SimulationData original;
+    original.add_ray_source(SD::make_ray_source<SD::Sun>());
+
+    auto geometry = original.add_geometry(
+        SD::Geometry("facet",
+                     SD::make_aperture<SD::Rectangle>(1.0, 1.0),
+                     SD::make_surface<SD::Flat>()));
+    SD::OpticalPropertySet optics;
+    optics.set_ideal_reflection(SD::OpticalSide::Both);
+    auto optics_ref = original.add_optical_property_set(optics);
+
+    auto assembly = original.create_element<SD::CompositeElement>();
+    assembly->set_name("assembly");
+    auto facet = assembly->create_child<SD::SingleElement>();
+    facet->set_name("facet");
+    facet->set_geometry(geometry);
+    facet->set_optical_property_set(optics_ref);
+    assembly.commit();
+
+    database.import(original);
+
+    std::unordered_map<std::string, entt::entity> entities;
+    for (auto [entity, element, identity] :
+         database.as_registry()
+             .view<const SolTrace::GUI::Data::ElementComponent,
+                   const SolTrace::GUI::Data::IdentityComponent>()
+             .each()) {
+        (void)element;
+        entities.emplace(identity.name.toStdString(), entity);
+    }
+    return entities;
+}
+
+// Fails the export and checks that no element ID was written back.
+QString expect_export_fails(SolTrace::GUI::Data::Database& database) {
+    auto unsaved = database.add_element("unsaved");
+
+    auto result = database.export_to_simdata();
+    EXPECT_FALSE(result);
+    EXPECT_FALSE(database.as_registry()
+                     .get<SolTrace::GUI::Data::ElementComponent>(unsaved)
+                     .id.has_value());
+    return result ? QString() : result.get_failure();
+}
+
+} // namespace
+
+TEST(DatabaseExport, NestedGroupOutsideStageIsAnError) {
+    SolTrace::GUI::Data::Database database("nested-group");
+    auto entities = import_assembly(database);
+    ASSERT_TRUE(entities.contains("assembly"));
+    ASSERT_TRUE(entities.contains("facet"));
+
+    database.add_element("inner", entities.at("facet"));
+
+    const auto error = expect_export_fails(database);
+    EXPECT_TRUE(error.contains("Nested groups")) << error.toStdString();
+    EXPECT_TRUE(error.contains("facet")) << error.toStdString();
+    EXPECT_TRUE(error.contains("assembly")) << error.toStdString();
+}
+
+TEST(DatabaseExport, ChildThatIsNotAnElementIsAnError) {
+    SolTrace::GUI::Data::Database database("broken-child");
+    auto entities = import_assembly(database);
+    ASSERT_TRUE(entities.contains("assembly"));
+
+    auto& registry = database.as_registry();
+    registry
+        .get<SolTrace::GUI::Data::ChildrenComponent>(entities.at("assembly"))
+        .children.push_back(database.create());
+
+    const auto error = expect_export_fails(database);
+    EXPECT_TRUE(error.contains("is not an element")) << error.toStdString();
+    EXPECT_TRUE(error.contains("assembly")) << error.toStdString();
+}
+
 TEST(DatabaseRoundTrip, PowerTowerSurroundNativeTraceMatchesOriginalSimData) {
     SD::SimulationData original;
     ASSERT_TRUE(

@@ -152,6 +152,31 @@ TEST(Element, VirtualPlane)
     return;
 }
 
+TEST(Element, UnsupportedSettersThrow)
+{
+    SimulationData sd;
+    auto geometry = sd.find_or_add_geometry(
+        Geometry("Unsupported setter test",
+                 make_aperture<Rectangle>(1.0, 1.0),
+                 make_surface<Flat>()));
+    OpticalPropertySet optics;
+    optics.set_ideal_reflection(OpticalSide::Both);
+    auto optics_ref = sd.add_optical_property_set(optics);
+
+    auto cmp = new_element<CompositeElement>(sd);
+    Element &composite = *cmp;
+    EXPECT_THROW(composite.set_geometry(geometry), std::logic_error);
+    EXPECT_THROW(composite.set_optical_property_set(optics_ref),
+                 std::logic_error);
+
+    auto vp = new_element<VirtualPlane>(sd, 5.0, 2.5);
+    Element &plane = *vp;
+    EXPECT_THROW(plane.set_geometry(geometry), std::logic_error);
+    auto rptr = std::dynamic_pointer_cast<const Rectangle>(vp->get_aperture());
+    ASSERT_NE(rptr, nullptr);
+    EXPECT_EQ(rptr->x_length(), 5.0);
+}
+
 TEST(Element, CompositeElementAccessors)
 {
     SimulationData sd;

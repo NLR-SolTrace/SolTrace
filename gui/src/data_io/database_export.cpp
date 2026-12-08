@@ -313,30 +313,60 @@ Database::export_to_simdata() {
         auto view = m_registry.view<const ChildrenComponent>();
         for (auto const& [e, children] : view.each()) {
 
-            auto composite = dynamic_cast<SD::CompositeElement*>(
-                entity_element_map.at(e).get());
-            Q_ASSERT(composite);
+            if (children.children.empty()) continue;
 
-            for (auto child : children.children) {
+            const auto parent_iter = entity_element_map.find(e);
+            auto*      composite =
+                parent_iter == entity_element_map.end()
+                         ? nullptr
+                         : dynamic_cast<SD::CompositeElement*>(
+                          parent_iter->second.get());
+            if (!composite) {
+                return QStringLiteral(
+                           "Internal error: element %1 (%2) has children but "
+                           "is not a composite element.")
+                    .arg(entt::to_integral(e))
+                    .arg(name_of(e));
+            }
+
+            for (Entity const child : children.children) {
+                const auto child_id = entt::to_integral(child.value);
 
                 auto iter = entity_element_map.find(child);
-
                 if (iter == entity_element_map.end()) {
-                    qCritical() << "Missing child element";
-                    continue;
+                    return QStringLiteral(
+                               "Internal error: child %1 of element %2 (%3) "
+                               "is not an element.")
+                        .arg(child_id)
+                        .arg(entt::to_integral(e))
+                        .arg(name_of(e));
                 }
 
                 if (iter->second->is_composite()) {
-                    qCritical() << "Composite child under non-stage composite "
-                                   "is not supported";
-                    continue;
+                    return QStringLiteral(
+                               "Element %1 (%2) has children and is a child "
+                               "of element %3 (%4). Nested groups are only "
+                               "supported inside stages.")
+                        .arg(child_id)
+                        .arg(name_of(child))
+                        .arg(entt::to_integral(e))
+                        .arg(name_of(e));
                 }
 
-                auto status =
-                    composite->add_child(std::move(pending.at(child)));
-
+                auto pending_iter = pending.find(child);
+                const auto status =
+                    pending_iter == pending.end()
+                        ? SD::ELEMENT_NULL
+                        : composite->add_child(std::move(pending_iter->second));
                 if (!SD::Element::is_success(status)) {
-                    qCritical() << "Add failed";
+                    return QStringLiteral(
+                               "Internal error: unable to add element %1 (%2) "
+                               "to element %3 (%4) (status %5).")
+                        .arg(child_id)
+                        .arg(name_of(child))
+                        .arg(entt::to_integral(e))
+                        .arg(name_of(e))
+                        .arg(status);
                 }
             }
         }
@@ -386,7 +416,11 @@ Database::export_to_simdata() {
                         << iter.second->get_name() << e.what();
 
             return QStringLiteral(
-                "Internal error: an element could not be exported.");
+                       "Internal error: element %1 (%2) could not be "
+                       "exported: %3")
+                .arg(entt::to_integral(iter.first))
+                .arg(name_of(iter.first))
+                .arg(QString::fromStdString(e.what()));
         }
     }
 
@@ -399,9 +433,12 @@ Database::export_to_simdata() {
                 qCritical() << "Unable to export stage"
                             << entt::to_integral(e) << error.what();
                 return QStringLiteral(
-                    "Internal error: a stage could not be exported.");
+                           "Internal error: stage %1 (%2) could not be "
+                           "exported: %3")
+                    .arg(entt::to_integral(e))
+                    .arg(stage.name)
+                    .arg(QString::fromStdString(error.what()));
             }
-            (void)stage;
         }
     }
 

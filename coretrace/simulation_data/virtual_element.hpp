@@ -11,6 +11,8 @@
 #ifndef SOLTRACE_VIRTUAL_ELEMENT_H
 #define SOLTRACE_VIRTUAL_ELEMENT_H
 
+#include <stdexcept>
+
 #include "single_element.hpp"
 
 namespace SolTrace::Data {
@@ -41,7 +43,11 @@ public:
     virtual ~VirtualPlane();
 
 private:
-    void set_geometry(const GeometryRef&) override {}
+    // The plane's geometry is fixed by the constructor.
+    void set_geometry(const GeometryRef&) override
+    {
+        throw std::logic_error("VirtualPlane geometry cannot be changed");
+    }
 };
 
 } // namespace SolTrace::Data

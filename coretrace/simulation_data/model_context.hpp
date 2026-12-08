@@ -146,16 +146,16 @@ public:
     {
     }
 
+    // Throws std::invalid_argument if the handle is empty, for example after
+    // it was moved from or attached to a parent.
     T *operator->()
     {
-        assert(this->element_ != nullptr && "empty PendingElement");
-        return this->element_.get();
+        return &this->checked_element();
     }
 
     T &operator*()
     {
-        assert(this->element_ != nullptr && "empty PendingElement");
-        return *this->element_;
+        return this->checked_element();
     }
 
     std::shared_ptr<T> get() const { return this->element_; }
@@ -225,6 +225,16 @@ private:
 
     // Leaves the handle empty
     std::shared_ptr<T> release() { return std::move(this->element_); }
+
+    T &checked_element() const
+    {
+        if (this->element_ == nullptr)
+        {
+            throw std::invalid_argument(
+                "PendingElement: the handle is empty");
+        }
+        return *this->element_;
+    }
 
     std::shared_ptr<T> element_;
     ModelContext context_;

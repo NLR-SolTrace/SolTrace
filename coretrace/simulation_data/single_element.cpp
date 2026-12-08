@@ -65,7 +65,7 @@ void SingleElement::set_geometry(const GeometryRef& geometry)
     {
         std::stringstream ss;
         ss << "Element (Name: " << this->get_name()
-           << ", UUID: " << this->get_id()
+           << ", ID: " << this->get_id()
            << "): geometry " << geometry.id()
            << " belongs to another model, or to this model before it was "
               "cleared.";
@@ -80,7 +80,7 @@ void SingleElement::set_optical_property_set(const OpticsRef& optics)
     {
         std::stringstream ss;
         ss << "Element (Name: " << this->get_name()
-           << ", UUID: " << this->get_id()
+           << ", ID: " << this->get_id()
            << "): optical property set " << optics.id()
            << " belongs to another model, or to this model before it was "
               "cleared.";
@@ -100,7 +100,7 @@ void SingleElement::enforce_user_fields_set() const
     {
         std::stringstream ss;
         ss << "Element (Name: " << this->get_name()
-           << ", UUID: " << this->get_id()
+           << ", ID: " << this->get_id()
            << ") has no valid geometry assigned.";
         throw std::invalid_argument(ss.str());
     }
@@ -113,7 +113,7 @@ void SingleElement::enforce_user_fields_set() const
     {
         std::stringstream ss;
         ss << "Element (Name: " << this->get_name()
-            << ", UUID: " << this->get_id()
+            << ", ID: " << this->get_id()
             << ") has no valid optical property set assigned.";
         throw std::invalid_argument(ss.str());
     }

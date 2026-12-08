@@ -88,7 +88,15 @@ namespace SolTrace::Data
         {
             return nullptr;
         }
-        void set_geometry(const GeometryRef&) override {}
+        /**
+         * @brief Not supported: composite elements have no geometry
+         * @throws std::logic_error always
+         */
+        void set_geometry(const GeometryRef&) override
+        {
+            throw std::logic_error(
+                "CompositeElement does not support geometry");
+        }
 
         /**
          * @brief Get optical propertiy set id (always undefined for composite elements)
@@ -109,11 +117,13 @@ namespace SolTrace::Data
         }
 
         /**
-         * @brief Set optical propertiy set id (does not apply for composite elements)
+         * @brief Not supported: composite elements have no optical properties
+         * @throws std::logic_error always
          */
-        virtual void set_optical_property_set(const OpticsRef&) override 
+        virtual void set_optical_property_set(const OpticsRef&) override
         {
-            assert(false && "CompositeElement does not support optical property sets");
+            throw std::logic_error(
+                "CompositeElement does not support optical property sets");
         }
 
         // CompositeElement accessors

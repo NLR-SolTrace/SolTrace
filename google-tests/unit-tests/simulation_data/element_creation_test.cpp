@@ -205,6 +205,23 @@ TEST(ElementCreation, AddChildFailuresLeaveTheHandleUsable)
     EXPECT_EQ(comp->get_number_of_elements(), 0);
 }
 
+TEST(ElementCreation, EmptyHandleThrowsOnAccess)
+{
+    SimulationData sd;
+    auto optics = add_optics(sd);
+
+    auto moved = sd.create_element<SingleElement>();
+    auto sink = std::move(moved);
+    EXPECT_THROW(moved->get_id(), std::invalid_argument);
+    EXPECT_THROW(*moved, std::invalid_argument);
+
+    auto comp = sd.create_element<CompositeElement>();
+    auto child = sd.create_element<SingleElement>();
+    configure(sd, *child, optics);
+    ASSERT_TRUE(Element::is_success(comp->add_child(std::move(child))));
+    EXPECT_THROW(child->get_id(), std::invalid_argument);
+}
+
 TEST(ElementCreation, FailedCommitRegistersNothingAndCanBeRetried)
 {
     SimulationData sd;
