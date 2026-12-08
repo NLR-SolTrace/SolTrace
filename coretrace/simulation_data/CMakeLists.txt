@@ -126,8 +126,8 @@ target_link_libraries(simdata
 )
 
 if (NOT APPLE AND ENABLE_COVERAGE)
-    # SET(CMAKE_CXX_FLAGS "-O0 -coverage -fkeep-inline-functions")
-    SET(CMAKE_CXX_FLAGS "-O0 -coverage")
+    target_compile_options(simdata PRIVATE -O0 --coverage)
+    target_link_options(simdata INTERFACE --coverage)
 endif()
 
 install(TARGETS simdata

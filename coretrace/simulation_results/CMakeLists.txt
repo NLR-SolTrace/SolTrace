@@ -43,8 +43,8 @@ target_link_libraries(
 )
 
 if (NOT APPLE AND ENABLE_COVERAGE)
-	# SET(CMAKE_CXX_FLAGS "-O0 -coverage -fkeep-inline-functions")
-    SET(CMAKE_CXX_FLAGS "-O0 -coverage")
+    target_compile_options(simresult PRIVATE -O0 --coverage)
+    target_link_options(simresult INTERFACE --coverage)
 endif()
 
 install(TARGETS simresult

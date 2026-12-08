@@ -67,7 +67,11 @@ target_link_libraries(OptixCSP_core
             CUDA::cudart)
 
 if (NOT APPLE AND ENABLE_COVERAGE)
-    SET(CMAKE_CXX_FLAGS "-O0 -coverage")
+    target_compile_options(OptixCSP_core PRIVATE
+        $<$<COMPILE_LANGUAGE:CXX>:-O0>
+        $<$<COMPILE_LANGUAGE:CXX>:--coverage>
+    )
+    target_link_options(OptixCSP_core INTERFACE --coverage)
 endif()
 
 # have to specify the Optix_INCLUDE directory for the CUDA compiler 
