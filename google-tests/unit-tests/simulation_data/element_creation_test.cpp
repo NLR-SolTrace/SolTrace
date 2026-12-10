@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <filesystem>
 #include <fstream>
+#include <functional>
 #include <limits>
 #include <memory>
 #include <stdexcept>
@@ -605,6 +606,82 @@ TEST(ElementIdsJson, BadSavedIdsAreErrors)
     EXPECT_THROW(loaded.import_json_file(path.string()), std::invalid_argument);
 
     std::filesystem::remove(path);
+}
+
+TEST(ElementIdsJson, LegacyUpgradeReplacesBadSavedIds)
+{
+    SavedModel model;
+    const auto path = temp_json("soltrace_ids_legacy_bad.json");
+    model.sd.export_json_file(path.string());
+    auto root = read_json(path);
+
+    // Rewrite as a 2026.11.11 file: inline geometry, no geometry table
+    const auto geometries = root.at("geometries");
+    std::function<void(nlohmann::ordered_json &)> to_legacy =
+        [&](nlohmann::ordered_json &jelement) {
+            if (jelement.contains("geom_id"))
+            {
+                const auto &geometry = geometries.at(
+                    std::to_string(jelement.at("geom_id").get<int>()));
+                jelement["aperture"] = geometry.at("aperture");
+                jelement["surface"] = geometry.at("surface");
+                jelement.erase("geom_id");
+            }
+            if (jelement.contains("elements"))
+            {
+                for (auto &[key, child] : jelement["elements"].items())
+                {
+                    to_legacy(child);
+                }
+            }
+        };
+    for (auto &[key, jelement] : root["elements"].items())
+    {
+        to_legacy(jelement);
+    }
+    root.erase("geometries");
+    root["schema_version"] = "2026.11.11";
+
+    // In pre-order: stage, composite, child1, child2, direct. The composite
+    // and child1 get invalid IDs; direct repeats child2's earlier ID.
+    std::function<void(nlohmann::ordered_json &)> set_bad_ids =
+        [&](nlohmann::ordered_json &jelements) {
+            for (auto &[key, jelement] : jelements.items())
+            {
+                const auto id = jelement.at("my_id").get<element_id>();
+                if (id == model.comp_id) { jelement["my_id"] = "seven"; }
+                if (id == model.child1_id) { jelement["my_id"] = 0; }
+                if (id == model.direct_id) { jelement["my_id"] = model.child2_id; }
+                if (jelement.contains("elements"))
+                {
+                    set_bad_ids(jelement["elements"]);
+                }
+            }
+        };
+    set_bad_ids(root["elements"]);
+    write_json(path, root);
+
+    SimulationData loaded;
+    std::string upgrade_log;
+    ASSERT_NO_THROW(SolTrace::Data::load_json_file(
+        loaded, path.string(), &upgrade_log));
+    std::filesystem::remove(path);
+
+    EXPECT_NE(upgrade_log.find("cleared 2 invalid and 1 duplicate element ID"),
+              std::string::npos);
+
+    // Valid first uses keep their IDs. The three repaired elements are all
+    // still loaded, with new IDs above the kept ones.
+    const auto ids = registered_ids(loaded);
+    ASSERT_EQ(ids.size(), 5u);
+    ASSERT_NE(loaded.get_element(model.stage_id), nullptr);
+    EXPECT_TRUE(loaded.get_element(model.stage_id)->is_stage());
+    ASSERT_NE(loaded.get_element(model.child2_id), nullptr);
+    EXPECT_TRUE(loaded.get_element(model.child2_id)->is_single());
+    const element_id max_kept = std::max(model.stage_id, model.child2_id);
+    EXPECT_EQ(std::count_if(ids.begin(), ids.end(),
+                            [&](element_id id) { return id > max_kept; }),
+              3);
 }
 
 TEST(OpticsIdsJson, OpticsIdsSurviveWriteReadIncludingGaps)

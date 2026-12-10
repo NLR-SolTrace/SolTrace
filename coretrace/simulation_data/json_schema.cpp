@@ -269,6 +269,41 @@ bool upgrade_20260715_20261111(nlohmann::ordered_json& jroot,
     return true;
 }
 
+// Older loaders ignored `my_id`, so legacy files can contain IDs that the
+// current loader rejects. In the same pre-order the loader uses, keep the first
+// use of each valid ID and set invalid IDs and later duplicates to null, so the
+// loader gives those elements new IDs.
+static void repair_legacy_element_ids(nlohmann::ordered_json& jelements,
+                                      std::set<element_id>&   kept_ids,
+                                      size_t&                 invalid_ids,
+                                      size_t&                 duplicate_ids)
+{
+    for (auto& [key, jelement] : jelements.items())
+    {
+        if (!jelement.is_object()) { continue; }
+        try
+        {
+            const auto id = json_get_saved_element_id(jelement);
+            if (id.has_value() && !kept_ids.insert(*id).second)
+            {
+                jelement["my_id"] = nullptr;
+                ++duplicate_ids;
+            }
+        }
+        catch (const std::invalid_argument&)
+        {
+            jelement["my_id"] = nullptr;
+            ++invalid_ids;
+        }
+        if (jelement.contains("elements") &&
+            jelement["elements"].is_structured())
+        {
+            repair_legacy_element_ids(
+                jelement["elements"], kept_ids, invalid_ids, duplicate_ids);
+        }
+    }
+}
+
 bool upgrade_20261111_20261130(nlohmann::ordered_json& jroot,
                                std::string&            change_log)
 {
@@ -346,6 +381,11 @@ bool upgrade_20261111_20261130(nlohmann::ordered_json& jroot,
         }
     }
 
+    std::set<element_id> kept_ids;
+    size_t               invalid_ids   = 0;
+    size_t               duplicate_ids = 0;
+    repair_legacy_element_ids(elements, kept_ids, invalid_ids, duplicate_ids);
+
     json                               geometries = json::object();
     std::map<std::string, geometry_id> geometry_ids;
     std::function<void(json&)>         process_element = [&](json& element)
@@ -406,6 +446,11 @@ bool upgrade_20261111_20261130(nlohmann::ordered_json& jroot,
     {
         log << "; removed " << removed_top_level_copies
             << " exact redundant top-level composite copy/copies";
+    }
+    if (invalid_ids > 0 || duplicate_ids > 0)
+    {
+        log << "; cleared " << invalid_ids << " invalid and " << duplicate_ids
+            << " duplicate element ID(s), which receive new IDs";
     }
     log << ".\n";
     change_log += log.str();

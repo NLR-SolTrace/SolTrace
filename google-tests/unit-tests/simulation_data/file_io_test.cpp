@@ -989,7 +989,7 @@ TEST(io_json, upgrade_parabola_focal_length_to_curvature)
     }
 }
 
-TEST(io_json, upgrades_array_hierarchies_and_removes_only_exact_duplicate_composites)
+TEST(io_json, upgrades_array_hierarchies_and_repairs_inexact_duplicate_composites)
 {
     namespace fs = std::filesystem;
     using json = nlohmann::ordered_json;
@@ -1088,15 +1088,24 @@ TEST(io_json, upgrades_array_hierarchies_and_removes_only_exact_duplicate_compos
     ASSERT_NE(loaded_child, nullptr);
     EXPECT_EQ(loaded_child->get_geometry_id(), geometry.id());
 
+    // A copy that is not exact is a distinct element. It is kept, and its
+    // repeated IDs (the composite and its child) are replaced.
     json mismatched = root;
     mismatched["elements"][1]["my_name"] = "Not an exact duplicate";
     {
         std::ofstream output(path, std::ios::trunc);
         output << mismatched.dump();
     }
-    SimulationData rejected;
-    EXPECT_THROW(rejected.import_json_file(path.string()),
-                 std::invalid_argument);
+    SimulationData repaired;
+    std::string repair_log;
+    ASSERT_NO_THROW(
+        SolTrace::Data::load_json_file(repaired, path.string(), &repair_log));
+    EXPECT_EQ(repaired.get_number_of_elements(), 2u);
+    EXPECT_NE(repaired.get_element(composite->get_id()), nullptr);
+    EXPECT_NE(repaired.get_element(child->get_id()), nullptr);
+    EXPECT_NE(repair_log.find("cleared 0 invalid and 2 duplicate"),
+              std::string::npos);
+    EXPECT_EQ(repair_log.find("exact redundant"), std::string::npos);
 
     std::error_code ec;
     fs::remove(path, ec);
