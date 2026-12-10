@@ -87,12 +87,6 @@ DatabaseCloneResult clone_database_with_entity_map(Database const& from,
     copy_plain_component<TransformComponent>(
         from_registry, mapper, to_registry);
 
-    copy_plain_component<StageWrapperComponent>(
-        from_registry, mapper, to_registry);
-
-    copy_nested_component<StageChildComponent>(
-        from_registry, mapper, to_registry);
-
     copy_plain_component<GlobalTransformComponent>(
         from_registry, mapper, to_registry);
 

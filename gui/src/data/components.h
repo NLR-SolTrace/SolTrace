@@ -76,24 +76,6 @@ struct TransformComponent {
     QJsonObject               to_json() const;
 };
 
-struct StageWrapperComponent {
-    SD::element_id    id;
-    QString           name;
-    int_fast64_t      stage;
-    bool              enabled;
-    TransformComponent transform;
-};
-
-struct StageChildComponent {
-    Entity              stage;
-    TransformComponent  transform;
-
-    template <class M>
-    void remap_entities(M& mapper) {
-        stage = mapper(stage);
-    }
-};
-
 /// Describe the global attitude of this entity.
 struct GlobalTransformComponent {
     glm::dvec3 position;

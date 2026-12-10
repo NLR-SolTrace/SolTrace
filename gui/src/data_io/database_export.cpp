@@ -84,7 +84,6 @@ Database::export_to_simdata() {
     // Elements are created before their parents are known, so each one is held
     // in a handle until it is attached to a parent or committed.
     std::unordered_map<entt::entity, SD::PendingElement<SD::Element>> pending;
-    std::unordered_map<entt::entity, SD::StageElement*> stage_element_map;
 
     // Reserve all persistent IDs before issuing IDs for new elements or
     // temporary proxy elements.
@@ -140,19 +139,6 @@ Database::export_to_simdata() {
 
     std::unordered_set<SD::element_id> saved_ids;
     {
-        auto view = m_registry.view<const StageWrapperComponent>();
-        for (auto const& [e, stage] : view.each()) {
-            (void)e;
-            if (!saved_ids.insert(stage.id).second) {
-                return QStringLiteral(
-                           "Multiple GUI elements have the same SolTrace "
-                           "element ID: %1.")
-                    .arg(stage.id);
-            }
-        }
-    }
-
-    {
         auto view = m_registry.view<const ElementComponent>();
         for (auto const& [e, component] : view.each()) {
             (void)e;
@@ -162,34 +148,6 @@ Database::export_to_simdata() {
                            "Multiple GUI elements have the same SolTrace "
                            "element ID: %1.")
                     .arg(*component.id);
-            }
-        }
-    }
-
-    {
-        auto view = m_registry.view<const StageWrapperComponent>();
-        for (auto const& [e, stage] : view.each()) {
-            try {
-                auto handle =
-                    ret.create_element_with_id<SD::StageElement>(stage.id,
-                                                                 stage.stage);
-                handle->set_name(stage.name.toStdString());
-                install_transform(handle.get(), stage.transform);
-
-                auto* stage_element = handle.get().get();
-                const auto [pending_iter, pending_inserted] =
-                    pending.emplace(e, std::move(handle));
-                Q_ASSERT(pending_inserted);
-                (void)pending_iter;
-
-                const auto [stage_iter, stage_inserted] =
-                    stage_element_map.emplace(e, stage_element);
-                Q_ASSERT(stage_inserted);
-                (void)stage_iter;
-            } catch (std::exception const& error) {
-                return QStringLiteral("Unable to create GUI stage %1: %2")
-                    .arg(entt::to_integral(e))
-                    .arg(QString::fromStdString(error.what()));
             }
         }
     }
@@ -214,23 +172,7 @@ Database::export_to_simdata() {
     {
         auto view = m_registry.view<const TransformComponent>();
         for (auto const& [e, tf] : view.each()) {
-            auto const* stage_child =
-                m_registry.try_get<StageChildComponent>(e);
-            if (!stage_child) {
-                install_transform(entity_element_map.at(e), tf);
-                continue;
-            }
-
-            auto const& stage =
-                m_registry.get<StageWrapperComponent>(stage_child->stage);
-            const auto inverse_stage_rotation =
-                glm::inverse(stage.transform.rotation);
-            TransformComponent local_transform {
-                .position = inverse_stage_rotation *
-                            (tf.position - stage.transform.position),
-                .rotation = inverse_stage_rotation * tf.rotation,
-            };
-            install_transform(entity_element_map.at(e), local_transform);
+            install_transform(entity_element_map.at(e), tf);
         }
     }
 
@@ -345,8 +287,8 @@ Database::export_to_simdata() {
                 if (iter->second->is_composite()) {
                     return QStringLiteral(
                                "Element %1 (%2) has children and is a child "
-                               "of element %3 (%4). Nested groups are only "
-                               "supported inside stages.")
+                               "of element %3 (%4). Nested groups are not "
+                               "supported.")
                         .arg(child_id)
                         .arg(name_of(child))
                         .arg(entt::to_integral(e))
@@ -372,38 +314,9 @@ Database::export_to_simdata() {
         }
     }
 
-    {
-        auto view = m_registry.view<const StageChildComponent>();
-        for (auto const& [e, stage_child] : view.each()) {
-            auto const stage_iter = stage_element_map.find(stage_child.stage);
-            if (stage_iter == stage_element_map.end()) {
-                return QStringLiteral(
-                    "Internal error: a stage member has no stage wrapper.");
-            }
-
-            auto status =
-                stage_iter->second->add_child(std::move(pending.at(e)));
-            if (!SD::Element::is_success(status)) {
-                return QStringLiteral(
-                           "Internal error: unable to add element %1 to stage "
-                           "%2.")
-                    .arg(entt::to_integral(e))
-                           .arg(entt::to_integral(stage_child.stage.value));
-            }
-        }
-    }
-
-    {
-        auto view = m_registry.view<const StageWrapperComponent>();
-        for (auto const& [e, stage] : view.each()) {
-            if (!stage.enabled) stage_element_map.at(e)->disable();
-        }
-    }
-
     // Install all elements into the sim engine
     for (auto const& iter : entity_element_map) {
-        if (m_registry.any_of<ChildOfComponent, StageChildComponent>(
-                iter.first)) {
+        if (m_registry.any_of<ChildOfComponent>(iter.first)) {
             // Only add top-level elements; composites will add subelements.
             continue;
         }
@@ -424,24 +337,6 @@ Database::export_to_simdata() {
         }
     }
 
-    {
-        auto view = m_registry.view<const StageWrapperComponent>();
-        for (auto const& [e, stage] : view.each()) {
-            try {
-                pending.at(e).commit();
-            } catch (std::exception const& error) {
-                qCritical() << "Unable to export stage"
-                            << entt::to_integral(e) << error.what();
-                return QStringLiteral(
-                           "Internal error: stage %1 (%2) could not be "
-                           "exported: %3")
-                    .arg(entt::to_integral(e))
-                    .arg(stage.name)
-                    .arg(QString::fromStdString(error.what()));
-            }
-        }
-    }
-
     std::unordered_map<SD::element_id, entt::entity> entity_rev_map;
 
     for (auto iter = entity_element_map.begin();
@@ -450,13 +345,6 @@ Database::export_to_simdata() {
         const auto id = iter->second->get_id();
         entity_rev_map.emplace(id, iter->first);
         m_registry.get<ElementComponent>(iter->first).id = id;
-    }
-
-    {
-        auto view = m_registry.view<const StageWrapperComponent>();
-        for (auto const& [e, stage] : view.each()) {
-            entity_rev_map.emplace(stage.id, e);
-        }
     }
 
     for (const auto& [proxy_id, owner] : proxy_entity_map) {

@@ -177,6 +177,11 @@ static void import_optics(
     }
 }
 
+struct StageComponent {
+    TransformComponent stage_transform;
+    TransformComponent element_transform;
+};
+
 void Database::import(SD::SimulationData& data, bool legacy_import) {
 
     // Assuming we are not re-using registries, which we are not for the moment
@@ -215,36 +220,25 @@ void Database::import(SD::SimulationData& data, bool legacy_import) {
         auto const& element = *(iter->second);
 
         if (element.is_stage()) {
-            // Retain the wrapper without exposing a separate GUI element.
             auto c = std::dynamic_pointer_cast<SD::StageElement>(iter->second);
 
             TransformComponent stage_tf = extract_tf(element);
-            auto              stage_entity = m_registry.create();
-            m_registry.emplace<StageWrapperComponent>(
-                stage_entity,
-                StageWrapperComponent {
-                    .id        = element.get_id(),
-                    .name      = QString::fromStdString(element.get_name()),
-                    .stage     = c->get_stage(),
-                    .enabled   = element.is_enabled(),
-                    .transform = stage_tf,
-                });
 
             for (auto iter = c->get_const_iterator(); !c->is_at_end(iter);
                  ++iter) {
 
                 auto child_ent = get_or_create_entity(iter->second.get());
 
-                m_registry.emplace<StageChildComponent>(
+                m_registry.emplace_or_replace<StageComponent>(
                     child_ent,
-                    StageChildComponent {
-                        .stage     = Entity(stage_entity),
-                        .transform = extract_tf_stage(*iter->second),
+                    StageComponent {
+                        .stage_transform   = stage_tf,
+                        .element_transform = extract_tf_stage(*iter->second),
                     });
             }
 
-            // Flatten stage members for the GUI; metadata restores the wrapper
-            // on export.
+            // Stages are flattened in the GUI; retain their transforms only
+            // long enough to convert direct members to global coordinates.
             continue;
         }
 
@@ -320,16 +314,16 @@ void Database::import(SD::SimulationData& data, bool legacy_import) {
     {
         // burn in globals from a stage
 
-        auto view = m_registry.view<StageChildComponent const>();
+        auto view = m_registry.view<StageComponent const>();
 
-        for (auto const& [e, stage_child] : view.each()) {
-            auto const& stage =
-                m_registry.get<StageWrapperComponent>(stage_child.stage);
+        for (auto const& [e, stage_component] : view.each()) {
             auto new_pos =
-                stage.transform.position +
-                stage.transform.rotation * stage_child.transform.position;
+                stage_component.stage_transform.position +
+                stage_component.stage_transform.rotation *
+                    stage_component.element_transform.position;
             auto new_rot =
-                stage.transform.rotation * stage_child.transform.rotation;
+                stage_component.stage_transform.rotation *
+                stage_component.element_transform.rotation;
 
             m_registry.emplace_or_replace<TransformComponent>(
                 e,
@@ -338,6 +332,8 @@ void Database::import(SD::SimulationData& data, bool legacy_import) {
                     .rotation = new_rot,
                 });
         }
+
+        m_registry.clear<StageComponent>();
     }
 
     ray_source_resource.set(RaySourceResource {

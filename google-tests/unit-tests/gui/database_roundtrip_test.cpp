@@ -559,7 +559,7 @@ TEST(DatabaseRoundTrip, PowerTowerSurroundExportsEquivalentGlobalSimData) {
     }
 }
 
-TEST(DatabaseRoundTrip, ElementIdsSurviveImportExportAndDatabaseClone)
+TEST(DatabaseRoundTrip, ElementIdsSurviveImportExportAndStagesAreFlattened)
 {
     SD::SimulationData original;
     auto               sun = SD::make_ray_source<SD::Sun>();
@@ -667,19 +667,10 @@ TEST(DatabaseRoundTrip, ElementIdsSurviveImportExportAndDatabaseClone)
     EXPECT_EQ(exported->data->get_element(41)->get_id(), 41);
     EXPECT_EQ(exported->data->get_element(42)->get_id(), 42);
     EXPECT_EQ(exported->data->get_element(80)->get_id(), 80);
-    EXPECT_EQ(exported->data->get_element(10)->get_id(), 10);
-
-    auto exported_stage = std::dynamic_pointer_cast<SD::StageElement>(
-        exported->data->get_element(10));
-    ASSERT_NE(exported_stage, nullptr);
-    auto exported_stage_assembly = exported_stage->get_element(41);
-    ASSERT_NE(exported_stage_assembly, nullptr);
-    EXPECT_EQ(exported_stage->get_number_of_elements(), 2);
-    EXPECT_NEAR(exported_stage->get_origin_ref().x,
+    EXPECT_EQ(exported->data->get_element(10), nullptr);
+    EXPECT_FALSE(exported->data->get_element(41)->is_stage());
+    EXPECT_NEAR(exported->data->get_element(41)->get_origin_ref().x,
                 5.0,
-                kTransformTolerance);
-    EXPECT_NEAR(exported_stage_assembly->get_origin_ref().x,
-                0.0,
                 kTransformTolerance);
 
     const auto json_path =
@@ -703,7 +694,7 @@ TEST(DatabaseRoundTrip, ElementIdsSurviveImportExportAndDatabaseClone)
     EXPECT_NE(reloaded.get_element(41), nullptr);
     EXPECT_NE(reloaded.get_element(42), nullptr);
     EXPECT_NE(reloaded.get_element(80), nullptr);
-    EXPECT_NE(reloaded.get_element(10), nullptr);
+    EXPECT_EQ(reloaded.get_element(10), nullptr);
 
     const auto new_id =
         registry.get<SolTrace::GUI::Data::ElementComponent>(new_element).id;
@@ -737,14 +728,6 @@ TEST(DatabaseRoundTrip, ElementIdsSurviveImportExportAndDatabaseClone)
     ASSERT_TRUE(proxy_owner.id.has_value());
     EXPECT_EQ(*proxy_owner.id, 41);
 
-    auto stage_map_entry = exported->element_map.find(10);
-    ASSERT_NE(stage_map_entry, exported->element_map.end());
-    const auto& exported_stage_metadata =
-        exported->source_database->as_registry()
-            .get<SolTrace::GUI::Data::StageWrapperComponent>(
-                stage_map_entry->second);
-    EXPECT_EQ(exported_stage_metadata.id, 10);
-
     std::unique_ptr<SolTrace::GUI::Data::Database> database_clone(
         database.clone(QStringLiteral("element-id-snapshot")));
     ASSERT_NE(database_clone, nullptr);
@@ -767,24 +750,6 @@ TEST(DatabaseRoundTrip, ElementIdsSurviveImportExportAndDatabaseClone)
     }
     EXPECT_TRUE(found_cloned_new_element);
 
-    entt::entity cloned_stage = entt::null;
-    for (auto entity : cloned_registry.view<
-             SolTrace::GUI::Data::StageWrapperComponent>()) {
-        cloned_stage = entity;
-        break;
-    }
-    ASSERT_NE(cloned_stage, entt::entity { entt::null });
-    bool found_cloned_stage_child = false;
-    for (auto [entity, stage_child] :
-         cloned_registry
-             .view<const SolTrace::GUI::Data::StageChildComponent>()
-             .each()) {
-        (void)entity;
-        EXPECT_EQ(stage_child.stage.value, cloned_stage);
-        found_cloned_stage_child = true;
-    }
-    EXPECT_TRUE(found_cloned_stage_child);
-
     auto reexported_result = database.export_to_simdata();
     ASSERT_TRUE(export_succeeded(reexported_result));
     EXPECT_EQ(
@@ -795,6 +760,63 @@ TEST(DatabaseRoundTrip, ElementIdsSurviveImportExportAndDatabaseClone)
     registry.get<SolTrace::GUI::Data::ElementComponent>(duplicate_element).id =
         41;
     EXPECT_FALSE(export_succeeded(database.export_to_simdata()));
+}
+
+TEST(DatabaseRoundTrip, AddingElementToImportedStagedSceneStillTraces) {
+    SD::SimulationData source;
+    ASSERT_TRUE(
+        source.import_from_file(power_tower_surround_path().string()));
+
+    SolTrace::GUI::Data::Database database("staged-scene-with-new-element");
+    database.import(source);
+
+    auto& registry = database.as_registry();
+    entt::entity material_group = entt::null;
+    for (auto entity :
+         registry.view<const SolTrace::GUI::Data::MaterialGroupComponent>()) {
+        material_group = entity;
+        break;
+    }
+
+    entt::entity geometry_group = entt::null;
+    for (auto entity :
+         registry.view<const SolTrace::GUI::Data::GeometryGroupComponent>()) {
+        geometry_group = entity;
+        break;
+    }
+    ASSERT_NE(material_group, entt::entity { entt::null });
+    ASSERT_NE(geometry_group, entt::entity { entt::null });
+
+    auto new_element = database.add_element("new element");
+    database.assign_material(new_element, material_group);
+    database.assign_geometry(new_element, geometry_group);
+    registry.get<SolTrace::GUI::Data::TransformComponent>(new_element).position =
+        glm::dvec3(1.0e6, 0.0, 0.0);
+
+    auto exported_result = database.export_to_simdata();
+    ASSERT_TRUE(export_succeeded(exported_result));
+    auto exported = exported_result.get_success();
+    ASSERT_NE(exported, nullptr);
+    ASSERT_NE(exported->data, nullptr);
+
+    bool found_stage = false;
+    for (auto iter = exported->data->get_iterator();
+         !exported->data->is_at_end(iter);
+         ++iter) {
+        found_stage = found_stage || iter->second->is_stage();
+    }
+    EXPECT_FALSE(found_stage);
+
+    configure_tiny_deterministic_run(*exported->data);
+    SolTrace::NativeRunner::NativeRunner runner;
+    runner.set_number_of_threads(1);
+    ASSERT_EQ(runner.initialize(), SolTrace::Runner::RunnerStatus::SUCCESS);
+    ASSERT_EQ(runner.setup_simulation(exported->data.get()),
+              SolTrace::Runner::RunnerStatus::SUCCESS);
+    const auto trace_status = runner.run_simulation();
+    EXPECT_TRUE(trace_status == SolTrace::Runner::RunnerStatus::SUCCESS ||
+                trace_status == SolTrace::Runner::RunnerStatus::MAXRAYS)
+        << SolTrace::Runner::status_string(trace_status);
 }
 
 TEST(DatabaseRoundTrip, LegacyImportNormalizesNumericElementNames) {
@@ -882,7 +904,7 @@ QString expect_export_fails(SolTrace::GUI::Data::Database& database) {
 
 } // namespace
 
-TEST(DatabaseExport, NestedGroupOutsideStageIsAnError) {
+TEST(DatabaseExport, NestedGroupsAreAnError) {
     SolTrace::GUI::Data::Database database("nested-group");
     auto entities = import_assembly(database);
     ASSERT_TRUE(entities.contains("assembly"));

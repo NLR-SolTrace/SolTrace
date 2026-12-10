@@ -58,7 +58,7 @@ int main()
                  make_surface<Flat>())));
     mirror->set_optical_property_set(optics);
 
-    const element_id mirror_id = mirror.id();
+    const element_id mirror_id = mirror->get_id();
     stage.commit();
 
     model.export_json_file("simulation.json");
