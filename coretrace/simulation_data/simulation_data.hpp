@@ -23,6 +23,9 @@
 
 #include "container.hpp"
 #include "element.hpp"
+#include "geometry.hpp"
+#include "model_context.hpp"
+#include "model_state.hpp"
 #include "ray_source.hpp"
 #include "simulation_parameters.hpp"
 
@@ -35,6 +38,35 @@ class SimulationData
 public:
     SimulationData();
     virtual ~SimulationData();
+
+    // Copying is not allowed. A move keeps every context, element token, and
+    // reference that was made for the original valid for the new object. The
+    // moved-from object is empty, belongs to a new model, and can still be
+    // used or destroyed.
+    SimulationData(const SimulationData&) = delete;
+    SimulationData& operator=(const SimulationData&) = delete;
+    SimulationData(SimulationData&& other);
+    SimulationData& operator=(SimulationData&& other);
+
+    /// @brief Get a context for creating elements that belong to this model
+    ModelContext context();
+
+    /// @brief Create an element that belongs to this model. Equivalent to
+    ///        `context().create<T>(args...)`.
+    template <class T, class... Args>
+    [[nodiscard]] PendingElement<T> create_element(Args&&... args)
+    {
+        return this->context().template create<T>(std::forward<Args>(args)...);
+    }
+
+    /// @brief Create an element with an ID that was saved elsewhere.
+    template <class T, class... Args>
+    [[nodiscard]] PendingElement<T> create_element_with_id(element_id id,
+                                                           Args&&... args)
+    {
+        return this->context().template create_with_id<T>(
+            id, std::forward<Args>(args)...);
+    }
 
     /// @brief Add the given RaySource to the simulation data
     /// @param src RaySource to add
@@ -65,15 +97,6 @@ public:
         return this->my_sources.get_const_iterator()->second;
     }
 
-    /// @brief Replace the RaySource with id `id` with the RaySource `src`
-    /// @param id unique identifier of the RaySource to replace
-    /// @param src RaySource to use in replacement
-    /// @return true if the RaySource was replaced, false otherwise
-    bool replace_ray_source(ray_source_id id, ray_source_ptr src)
-    {
-        return this->my_sources.replace_item(id, src);
-    }
-
     uint_fast64_t get_number_of_ray_sources() const
     {
         return this->my_sources.get_number_of_items();
@@ -95,19 +118,14 @@ public:
         return this->my_sources.is_at_end(it);
     }
 
-    /// @brief Add the given Element to the SimulationData. When adding a
-    ///        CompositeElement, all subelements must already be present.
-    ///        Any subelements added to the CompositeElement after calling
-    ///        `add_element` will not be used in any ray tracing.
-    /// @param el Element to add
-    /// @return unique identifier for the given object
-    element_id add_element(element_ptr el);
-    inline element_id add_stage(element_ptr el)
-    {
-        return add_element(el);
-    }
+    /// @brief Elements are added with `create_element(...)` followed by
+    ///        `commit()` on the returned handle. A CompositeElement is
+    ///        committed with all of its subelements, so they must be created
+    ///        with `create_child` or attached with `add_child` before then.
 
     /// @brief Remove the Element corresponding to the unique identifier `id`
+    ///        (and, for a CompositeElement, its subelements). The IDs are not
+    ///        reused, and a removed element is not registered again.
     /// @param id unique identifier of element to remove
     /// @return number of elements removed
     uint_fast64_t remove_element(element_id id);
@@ -116,12 +134,6 @@ public:
     /// @param id unique identifier of element to get
     /// @return requested Element (pointer) if found, nullptr otherwise
     element_ptr get_element(element_id id) const;
-
-    /// @brief Replace the Element with id `id` with the Element `el`
-    /// @param id unique identifier of element to replace
-    /// @param el Element to use in replacement
-    /// @return true if Element was replaced, false otherwise
-    bool replace_element(element_id id, element_ptr el);
 
     /// @brief Gives the number of elements owned by the SimulationData.
     ///        CompositeElements do not count toward this number.
@@ -164,18 +176,63 @@ public:
         // return citer == this->my_elements.end();
     }
 
-    OpticalPropertySetReference add_optical_property_set(const OpticalPropertySet& opt_set);
-    OpticalPropertySetReference find_or_add_optical_property_set(const OpticalPropertySet& opt_set);
+    // Optical property sets are shared resources: many elements can use one
+    // entry, and a change to it affects all of them. IDs start at 0 and are
+    // not reused within the model.
 
+    /// @brief Store a copy of `opt_set` as a new entry, even if an equal one
+    ///        exists
+    OpticsRef add_optical_property_set(const OpticalPropertySet& opt_set);
+
+    /// @brief Return the first entry equal to `opt_set` (including its name),
+    ///        or add one. Elements that share an entry see each other's
+    ///        changes to it; use `add_optical_property_set` to keep entries
+    ///        separate.
+    OpticsRef find_or_add_optical_property_set(const OpticalPropertySet& opt_set);
+
+    /// @brief The entry with ID `id`, or the built-in virtual optics for
+    ///        OPTICS_ID_VIRTUAL. The reference is not valid if there is none.
+    OpticsRef get_optical_property_set(optics_id id) const;
+
+    /// @brief The optics of `el`, or nullptr if it has none or they do not
+    ///        belong to this model
     const OpticalPropertySet* get_optical_property_set(const Element& el) const;
+
+    /// @brief A change affects every element that uses the entry. nullptr if
+    ///        there is no entry with ID `id`. Built-ins cannot be changed.
+    OpticalPropertySet* get_mutable_optical_property_set(optics_id id);
+
+    /// @brief Like the ID overload, for the optics of `el`. nullptr if they
+    ///        are built-in or do not belong to this model.
     OpticalPropertySet* get_mutable_optical_property_set(const Element& el);
+
+    /// @brief Remove the entry with ID `id`. Allowed while elements use it:
+    ///        their references expire, and those elements fail validation the
+    ///        next time they are committed or a runner is set up.
+    /// @return true if an entry was removed
+    bool remove_optical_property_set(optics_id id);
+
+    /// @brief Remove every entry, with the same effect on references as
+    ///        `remove_optical_property_set`. IDs are still not reused.
+    void clear_optical_property_sets();
+
+    uint_fast64_t get_number_of_optical_property_sets() const
+    {
+        return this->model_state->optics.size();
+    }
+
+    /// @brief Remove optical property sets not used by registered elements.
+    ///        Pending elements are not included; references they hold to
+    ///        pruned entries expire. Built-in optics are unaffected.
+    /// @return Number of entries removed.
+    std::size_t prune_optical_property_sets();
 
     /// @brief Get an iterator that can be used to access all 
     ///  optical property sets owned by this SimulationData object.
     /// @return iterator
     OpticalPropertySetContainer::iterator get_optics_iterator()
     {
-        return this->my_optical_property_sets.get_iterator();
+        return this->model_state->optics.get_iterator();
     }
 
     /// @brief Tests whether the given iterator is at the end
@@ -183,7 +240,44 @@ public:
     /// @return true if at end, false otherwise
     bool is_optics_at_end(OpticalPropertySetContainer::iterator it)
     {
-        return this->my_optical_property_sets.is_at_end(it);
+        return this->model_state->optics.is_at_end(it);
+    }
+
+    // Geometries are shared resources: many elements can use one entry, and
+    // a change to it affects all of them. IDs start at 0 and are not reused
+    // within the model.
+    GeometryRef add_geometry(const Geometry &geometry);
+    GeometryRef find_or_add_geometry(const Geometry &geometry);
+    GeometryRef get_geometry(geometry_id id) const;
+    Geometry *get_mutable_geometry(geometry_id id);
+    bool remove_geometry(geometry_id id);
+    void clear_geometries();
+
+    uint_fast64_t get_number_of_geometries() const
+    {
+        return this->model_state->geometries.size();
+    }
+
+    /// @brief Remove geometries not used by registered elements. Pending
+    ///        elements are not included; references they hold to pruned
+    ///        entries expire.
+    /// @return Number of entries removed.
+    std::size_t prune_geometries();
+
+    /// @brief Remove all unused optical property sets and geometries.
+    ///        Pending elements are not included; references they hold to
+    ///        pruned entries expire.
+    /// @return Total number of entries removed.
+    std::size_t prune_unused_resources();
+
+    GeometryContainer::iterator get_geometry_iterator()
+    {
+        return this->model_state->geometries.get_iterator();
+    }
+
+    bool is_geometry_at_end(GeometryContainer::iterator it)
+    {
+        return this->model_state->geometries.is_at_end(it);
     }
 
     /// @brief Set the number of rays to trace
@@ -257,36 +351,6 @@ public:
         return this->my_parameters.longitude;
     }
 
-    void set_simulation_date(const Date &d)
-    {
-        this->my_parameters.sim_dt.my_date = d;
-        return;
-    }
-    const Date &get_simulation_date() const
-    {
-        return this->my_parameters.sim_dt.my_date;
-    }
-
-    void set_simulation_datetime(const DateTime &dt)
-    {
-        this->my_parameters.sim_dt = dt;
-        return;
-    }
-    const DateTime &get_simulation_datetime() const
-    {
-        return this->my_parameters.sim_dt;
-    }
-
-    void set_simulation_time(const Time &t)
-    {
-        this->my_parameters.sim_dt.my_time = t;
-        return;
-    }
-    const Time &get_simulation_time() const
-    {
-        return this->my_parameters.sim_dt.my_time;
-    }
-
     SimulationParameters &get_simulation_parameters()
     {
         return this->my_parameters;
@@ -302,9 +366,6 @@ public:
     }
 
     int update_simulation_positions();
-    int update_simulation_positions(const Time &);
-    int update_simulation_positions(const Date &);
-    int update_simulation_positions(const DateTime &);
 
     bool import_from_file(const char *file_name);
     bool import_from_file(const std::string file_name);
@@ -340,17 +401,26 @@ private:
     ElementContainer my_elements;
     RaySourceContainer my_sources;
     SimulationParameters my_parameters;
-    OpticalPropertySetContainer my_optical_property_sets;
 
-    // void add_single_element(element_id key, element_ptr el);
-    // void add_composite_element(element_id key, element_ptr el);
-    // uint_fast64_t remove_single_element(ElementContainer::iterator iter);
-    // uint_fast64_t remove_composite_element(element_ptr el);
-    uint_fast64_t add_subelements(element_ptr el);
+    // Shared with the contexts, elements, and references made for this model
+    std::shared_ptr<ModelState> model_state;
+
+    // Points the callbacks in `model_state` at this object
+    void bind_model_state();
+    // Puts a moved-from object back in a usable, empty state
+    void reset_after_move();
+
+    // The only way an element enters the registry; reached through the
+    // `commit()` of a PendingElement. Validates the element and its
+    // subelements first, so that nothing is registered if it throws.
+    element_id register_element(const element_ptr &el);
+    void insert_element(const element_ptr &el);
     uint_fast64_t remove_subelements(element_ptr el);
 
-    const OpticalPropertySet* get_optical_property_set(optics_id id) const;
-    OpticalPropertySet* get_optical_property_set(optics_id id);
+    // For loaders: recreates an entry with a saved ID
+    OpticsRef restore_optical_property_set(optics_id id,
+                                           const OpticalPropertySet& opt_set);
+    GeometryRef restore_geometry(geometry_id id, const Geometry &geometry);
 };
 
 } // namespace SolTrace::Data

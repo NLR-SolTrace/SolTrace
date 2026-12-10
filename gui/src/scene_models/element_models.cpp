@@ -13,7 +13,7 @@ QVector<EntityNamePair> AllElementsModel::rebuild_lists() {
 
     auto view = m_host->as_registry().view<ElementComponent>();
 
-    for (auto [entity] : view.each()) {
+    for (auto entity : view) {
         new_recs.push_back(EntityNamePair::record_for_entity(*m_host, entity));
     }
 

@@ -329,3 +329,6 @@ google-tests/*.csv
 
 **/.venv
 **/*.whl
+
+# Machine-specific agent notes (see AGENTS.md)
+AGENTS.local.md

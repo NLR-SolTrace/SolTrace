@@ -14,7 +14,7 @@ endif()
 option(SOLTRACE_BUILD_GUI "Build the GUI parts of Soltrace" ON)
 option(
 	SOLTRACE_BUILD_CORETRACE 
-	"Legacy ray tracing backend including the strace executable"
+	"Unmaintained legacy backend (does not compile against current APIs)"
 	OFF)
 
 option(SOLTRACE_BUILD_EMBREE_SUPPORT "Build Embree support for ray tracing" OFF)

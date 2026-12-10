@@ -173,7 +173,7 @@ TEST(EmbreeRunner, MaxRaysReturnsPartialResultsMultiThread)
     sd.add_ray_source(sun);
 
     // Four circular mirrors leave gaps in the sun plane, so some rays miss
-    auto my_st = SolTrace::Data::make_stage(0);
+    auto my_st = sd.create_element<StageElement>(0);
     const int NUM_ELEMENTS = 4;
     double x[NUM_ELEMENTS] = {1.0, 0.0, -1.0, 0.0};
     double y[NUM_ELEMENTS] = {0.0, 1.0, 0.0, -1.0};
@@ -183,16 +183,17 @@ TEST(EmbreeRunner, MaxRaysReturnsPartialResultsMultiThread)
     auto optics_ref = sd.add_optical_property_set(mirror_optics_set);
     for (int k = 0; k < NUM_ELEMENTS; ++k)
     {
-        element_ptr el = SolTrace::Data::make_element<SingleElement>();
-        el->set_aperture(SolTrace::Data::make_aperture<Circle>(2.0));
-        el->set_surface(SolTrace::Data::make_surface<Flat>());
+        auto el = my_st->create_child<SingleElement>();
+        el->set_geometry(sd.find_or_add_geometry(SolTrace::Data::Geometry(
+            "Multithread test",
+            SolTrace::Data::make_aperture<SolTrace::Data::Circle>(2.0),
+            SolTrace::Data::make_surface<SolTrace::Data::Flat>())));
         el->set_reference_frame_geometry(glm::dvec3(x[k], y[k], 0.0),
                                          glm::dvec3(-x[k], -y[k], 1.0),
                                          0.0);
         el->set_optical_property_set(optics_ref);
-        my_st->add_element(el);
     }
-    sd.add_stage(my_st);
+    my_st.commit();
 
     EmbreeRunner runner;
     runner.set_number_of_threads(NTHREADS);

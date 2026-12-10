@@ -20,22 +20,16 @@
 #include <glm/vec3.hpp>
 #include <glm/mat3x3.hpp>
 
-#include "aperture.hpp"
 #include "constants.hpp"
 #include "container.hpp"
+#include "element_id.hpp"
+#include "geometry.hpp"
+#include "model_context.hpp"
 #include "optical_properties.hpp"
 #include "ray_source.hpp"
-#include "surface.hpp"
 
 
 namespace SolTrace::Data {
-
-using element_id = std::int_fast64_t;
-const element_id ELEMENT_ERROR = -1;
-const element_id ELEMENT_ID_UNASSIGNED = -2;
-const element_id ELEMENT_ALREADY_REGISTERED = -3;
-const element_id ELEMENT_INVALID_SETUP = -4;
-const element_id ELEMENT_NULL = -5;
 
 // Forward declaration of the Element class so we can define ElementContainer
 class Element;
@@ -78,8 +72,9 @@ public:
   virtual void mark_virtual() const = 0;
   virtual void unmark_virtual() const = 0;
 
-  /// @brief Get the element id assigned when registered with SimulationData
-  /// @return id if registered with SimulationData, ELEMENT_ID_UNASSIGNED if not
+  /// @brief Get the element id, which is assigned when the element is created
+  ///        and never changes
+  /// @return id of the element (1 or greater)
   virtual element_id get_id() const = 0;
 
   /// @brief Get the group number this element belongs to
@@ -180,20 +175,19 @@ public:
   // virtual const glm::dvec3 &get_upper_bounding_box() const = 0;
   // virtual const glm::dvec3 &get_lower_bounding_box() const = 0;
 
-  // Accessors for SingleElements
-  virtual const aperture_ptr get_aperture() const = 0;
-  virtual aperture_ptr get_aperture() = 0;
-  virtual void set_aperture(aperture_ptr) = 0;
-  virtual const surface_ptr get_surface() const = 0;
-  virtual surface_ptr get_surface() = 0;
-  virtual void set_surface(surface_ptr) = 0;
+  // Geometry is shared and may only be inspected through const shortcuts.
+  virtual GeometryRef get_geometry() const = 0;
+  virtual geometry_id get_geometry_id() const = 0;
+  virtual const_aperture_ptr get_aperture() const = 0;
+  virtual const_surface_ptr get_surface() const = 0;
+  virtual void set_geometry(const GeometryRef&) = 0;
 
   // virtual const OpticalProperties &get_optical_properties() const = 0;
   // virtual void set_optical_properties(const OpticalProperties &) = 0;
 
   virtual optics_id get_optical_property_set_id() const = 0;
   virtual std::shared_ptr<const OpticalPropertySet> get_optical_property_set() const = 0;
-  virtual void set_optical_property_set(const OpticalPropertySetReference& optics) = 0;
+  virtual void set_optical_property_set(const OpticsRef& optics) = 0;
 
   // Accessors for CompositeElements
   virtual uint_fast64_t get_number_of_elements() const = 0;
@@ -282,9 +276,6 @@ public:
   // These are used by other classes to set things up correctly and
   // not meant for the casual user. You have been warned!
 
-  /// @brief Set the element id--used by SimulationData
-  /// @param id id assigned and to set
-  virtual void set_id(element_id id) = 0;
   virtual void set_reference_element(Element *reference) = 0;
   virtual void set_stage(int_fast64_t stage) = 0;
 
@@ -315,10 +306,16 @@ private:
 class ElementBase : public Element
 {
 public:
-  ElementBase();
-  // ElementBase(const glm::dvec3 &origin, const glm::dvec3 &aim);
-  ElementBase(const nlohmann::ordered_json& jnode);
+  // Only a ModelContext can make an ElementKey, so an element cannot be built
+  // without a model. Use SimulationData::create_element or
+  // CompositeElement::create_child.
+  explicit ElementBase(ElementKey key);
+  ElementBase(ElementKey key, const nlohmann::ordered_json& jnode);
   virtual ~ElementBase();
+
+  // Copying would duplicate the element's ID
+  ElementBase(const ElementBase &) = delete;
+  ElementBase &operator=(const ElementBase &) = delete;
 
   virtual inline void disable() const override { this->active = false; }
   virtual inline void enable() const override { this->active = true; }
@@ -348,11 +345,9 @@ public:
   virtual uint_fast64_t get_number_of_elements() const override { return 1; }
 
   virtual element_id get_id() const override { return this->my_id; }
-  virtual void set_id(element_id id) override
-  {
-    this->my_id = id;
-    return;
-  }
+
+  /// @brief Identity of the model this element was created for
+  const ModelToken &get_model_token() const { return this->model_token; }
 
   virtual int32_t get_group() const override { return -2; }
 
@@ -519,10 +514,20 @@ public:
   }
 
 protected:
+  std::string make_geometry_name(const std::string &template_type,
+                                 const std::string &part) const;
+  GeometryRef create_shared_geometry(const std::string &name,
+                                     aperture_ptr aperture,
+                                     surface_ptr surface) const;
+
   // TODO: Do these need to be mutable?
   mutable bool active;
   mutable bool virtual_flag;
-  mutable element_id my_id;
+  const element_id my_id;
+
+  // The model this element was created for, used to create children
+  ModelContext model_context;
+  ModelToken model_token;
 
   bool coordinates_initialized;
 
@@ -550,12 +555,6 @@ private:
 
 // using element_ptr = typename std::shared_ptr<Element>;
 // using ElementContainer = std::map<element_id, element_ptr>;
-
-template <typename C, typename... Args>
-inline auto make_element(Args &&...args)
-{
-  return ElementContainer::make_pointer<C>(std::forward<Args>(args)...);
-}
 
 } // namespace SolTrace::Data
 

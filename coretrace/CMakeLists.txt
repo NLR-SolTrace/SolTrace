@@ -134,6 +134,10 @@ if(SOLTRACE_BUILD_CORETRACE)
 	)
 	target_link_libraries(coretrace_api PRIVATE simdata native_runner optix_runner simresult embree_runner ${embree_LIBRARIES})
 
+	if (NOT APPLE AND ENABLE_COVERAGE)
+		target_link_options(coretrace_api INTERFACE --coverage)
+	endif()
+
 	if(MSVC)
 		target_compile_definitions(coretrace_api PRIVATE STCORE_API_EXPORTS _STCOREDLL_)
 	endif()
@@ -158,6 +162,10 @@ if(SOLTRACE_BUILD_CORETRACE)
 			${embree_INCLUDE_DIRS}
 	)
 	target_link_libraries(coretrace PRIVATE simdata native_runner optix_runner simresult embree_runner ${embree_LIBRARIES})
+
+	if (NOT APPLE AND ENABLE_COVERAGE)
+		target_link_options(coretrace INTERFACE --coverage)
+	endif()
 
 #####################################################################################################################
 #

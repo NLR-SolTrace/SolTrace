@@ -1,5 +1,5 @@
 {
-	"schema_version": "2026.11.11",
+	"schema_version": "2026.11.30",
 	"number_of_elements": 364,
 	"simulation_parameters": {
 		"include_sun_shape_errors": false,
@@ -166,6 +166,107 @@
 			}
 		}
 	},
+	"geometries": {
+		"0": {
+			"my_name": "Geometry 0",
+			"aperture": {
+				"aperture_type": "RECTANGLE",
+				"x_length": 1.105,
+				"y_length": 1.57,
+				"x_coord": -0.5525,
+				"y_coord": -0.785
+			},
+			"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0}
+		},
+		"1": {
+			"my_name": "Geometry 1",
+			"aperture": {
+				"aperture_type": "RECTANGLE",
+				"x_length": 1.3499999999999999,
+				"y_length": 1.57,
+				"x_coord": -0.6749999999999999,
+				"y_coord": -0.785
+			},
+			"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0}
+		},
+		"2": {
+			"my_name": "Geometry 2",
+			"aperture": {
+				"aperture_type": "RECTANGLE",
+				"x_length": 0.11999976000048,
+				"y_length": 0.1143,
+				"x_coord": -0.05999988000024,
+				"y_coord": -0.05715
+			},
+			"surface": {"surface_type": "CYLINDER","radius": 0.05999988000024}
+		},
+		"3": {
+			"my_name": "Geometry 3",
+			"aperture": {
+				"aperture_type": "RECTANGLE",
+				"x_length": 0.11999976000048,
+				"y_length": 0.2286,
+				"x_coord": -0.05999988000024,
+				"y_coord": -0.1143
+			},
+			"surface": {"surface_type": "CYLINDER","radius": 0.05999988000024}
+		},
+		"4": {
+			"my_name": "Geometry 4",
+			"aperture": {
+				"aperture_type": "RECTANGLE",
+				"x_length": 0.125,
+				"y_length": 0.0818,
+				"x_coord": -0.0625,
+				"y_coord": -0.0409
+			},
+			"surface": {"surface_type": "CYLINDER","radius": 0.0625}
+		},
+		"5": {
+			"my_name": "Geometry 5",
+			"aperture": {
+				"aperture_type": "RECTANGLE",
+				"x_length": 0.125,
+				"y_length": 0.1636,
+				"x_coord": -0.0625,
+				"y_coord": -0.0818
+			},
+			"surface": {"surface_type": "CYLINDER","radius": 0.0625}
+		},
+		"6": {
+			"my_name": "Geometry 6",
+			"aperture": {
+				"aperture_type": "RECTANGLE",
+				"x_length": 0.125,
+				"y_length": 3.928,
+				"x_coord": -0.0625,
+				"y_coord": -1.964
+			},
+			"surface": {"surface_type": "CYLINDER","radius": 0.0625}
+		},
+		"7": {
+			"my_name": "Geometry 7",
+			"aperture": {
+				"aperture_type": "RECTANGLE",
+				"x_length": 0.11900016065021689,
+				"y_length": 3.928,
+				"x_coord": -0.059500080325108444,
+				"y_coord": -1.964
+			},
+			"surface": {"surface_type": "CYLINDER","radius": 0.059500080325108444}
+		},
+		"8": {
+			"my_name": "Geometry 8",
+			"aperture": {
+				"aperture_type": "RECTANGLE",
+				"x_length": 0.07000007000007,
+				"y_length": 3.928,
+				"x_coord": -0.035000035000035,
+				"y_coord": -1.964
+			},
+			"surface": {"surface_type": "CYLINDER","radius": 0.035000035000035}
+		}
+	},
 	"elements": {
 		"0": {
 			"is_stage": true,
@@ -181,7 +282,7 @@
 			"aim": [0.0,0.0,1.0],
 			"zrot": 0.0,
 			"elements": {
-				"0": {
+				"2": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 2,
@@ -191,17 +292,10 @@
 					"aim": [0.0,-48.3677,100.0],
 					"zrot": 0.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.105,
-						"y_length": 1.57,
-						"x_coord": -0.5525,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 0,
 					"is_single": true
 				},
-				"1": {
+				"3": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 3,
@@ -211,17 +305,10 @@
 					"aim": [0.0,-48.3677,100.0],
 					"zrot": 0.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.3499999999999999,
-						"y_length": 1.57,
-						"x_coord": -0.6749999999999999,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 1,
 					"is_single": true
 				},
-				"2": {
+				"4": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 4,
@@ -231,17 +318,10 @@
 					"aim": [0.0,-48.3677,100.0],
 					"zrot": 180.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.3499999999999999,
-						"y_length": 1.57,
-						"x_coord": -0.6749999999999999,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 1,
 					"is_single": true
 				},
-				"3": {
+				"5": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 5,
@@ -251,17 +331,10 @@
 					"aim": [0.0,-48.3677,100.0],
 					"zrot": 180.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.105,
-						"y_length": 1.57,
-						"x_coord": -0.5525,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 0,
 					"is_single": true
 				},
-				"4": {
+				"6": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 6,
@@ -271,17 +344,10 @@
 					"aim": [0.0,-46.7877,100.0],
 					"zrot": 0.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.105,
-						"y_length": 1.57,
-						"x_coord": -0.5525,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 0,
 					"is_single": true
 				},
-				"5": {
+				"7": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 7,
@@ -291,17 +357,10 @@
 					"aim": [0.0,-46.7877,100.0],
 					"zrot": 0.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.3499999999999999,
-						"y_length": 1.57,
-						"x_coord": -0.6749999999999999,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 1,
 					"is_single": true
 				},
-				"6": {
+				"8": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 8,
@@ -311,17 +370,10 @@
 					"aim": [0.0,-46.7877,100.0],
 					"zrot": 180.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.3499999999999999,
-						"y_length": 1.57,
-						"x_coord": -0.6749999999999999,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 1,
 					"is_single": true
 				},
-				"7": {
+				"9": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 9,
@@ -331,17 +383,10 @@
 					"aim": [0.0,-46.7877,100.0],
 					"zrot": 180.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.105,
-						"y_length": 1.57,
-						"x_coord": -0.5525,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 0,
 					"is_single": true
 				},
-				"8": {
+				"10": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 10,
@@ -351,17 +396,10 @@
 					"aim": [0.0,-45.2077,100.0],
 					"zrot": 0.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.105,
-						"y_length": 1.57,
-						"x_coord": -0.5525,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 0,
 					"is_single": true
 				},
-				"9": {
+				"11": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 11,
@@ -371,17 +409,10 @@
 					"aim": [0.0,-45.2077,100.0],
 					"zrot": 0.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.3499999999999999,
-						"y_length": 1.57,
-						"x_coord": -0.6749999999999999,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 1,
 					"is_single": true
 				},
-				"10": {
+				"12": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 12,
@@ -391,17 +422,10 @@
 					"aim": [0.0,-45.2077,100.0],
 					"zrot": 180.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.3499999999999999,
-						"y_length": 1.57,
-						"x_coord": -0.6749999999999999,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 1,
 					"is_single": true
 				},
-				"11": {
+				"13": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 13,
@@ -411,17 +435,10 @@
 					"aim": [0.0,-45.2077,100.0],
 					"zrot": 180.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.105,
-						"y_length": 1.57,
-						"x_coord": -0.5525,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 0,
 					"is_single": true
 				},
-				"12": {
+				"14": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 14,
@@ -431,17 +448,10 @@
 					"aim": [0.0,-43.6277,100.0],
 					"zrot": 0.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.105,
-						"y_length": 1.57,
-						"x_coord": -0.5525,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 0,
 					"is_single": true
 				},
-				"13": {
+				"15": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 15,
@@ -451,17 +461,10 @@
 					"aim": [0.0,-43.6277,100.0],
 					"zrot": 0.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.3499999999999999,
-						"y_length": 1.57,
-						"x_coord": -0.6749999999999999,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 1,
 					"is_single": true
 				},
-				"14": {
+				"16": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 16,
@@ -471,17 +474,10 @@
 					"aim": [0.0,-43.6277,100.0],
 					"zrot": 180.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.3499999999999999,
-						"y_length": 1.57,
-						"x_coord": -0.6749999999999999,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 1,
 					"is_single": true
 				},
-				"15": {
+				"17": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 17,
@@ -491,17 +487,10 @@
 					"aim": [0.0,-43.6277,100.0],
 					"zrot": 180.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.105,
-						"y_length": 1.57,
-						"x_coord": -0.5525,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 0,
 					"is_single": true
 				},
-				"16": {
+				"18": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 18,
@@ -511,17 +500,10 @@
 					"aim": [0.0,-42.0477,100.0],
 					"zrot": 0.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.105,
-						"y_length": 1.57,
-						"x_coord": -0.5525,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 0,
 					"is_single": true
 				},
-				"17": {
+				"19": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 19,
@@ -531,17 +513,10 @@
 					"aim": [0.0,-42.0477,100.0],
 					"zrot": 0.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.3499999999999999,
-						"y_length": 1.57,
-						"x_coord": -0.6749999999999999,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 1,
 					"is_single": true
 				},
-				"18": {
+				"20": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 20,
@@ -551,17 +526,10 @@
 					"aim": [0.0,-42.0477,100.0],
 					"zrot": 180.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.3499999999999999,
-						"y_length": 1.57,
-						"x_coord": -0.6749999999999999,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 1,
 					"is_single": true
 				},
-				"19": {
+				"21": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 21,
@@ -571,17 +539,10 @@
 					"aim": [0.0,-42.0477,100.0],
 					"zrot": 180.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.105,
-						"y_length": 1.57,
-						"x_coord": -0.5525,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 0,
 					"is_single": true
 				},
-				"20": {
+				"22": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 22,
@@ -591,17 +552,10 @@
 					"aim": [0.0,-40.1843,100.0],
 					"zrot": 0.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.105,
-						"y_length": 1.57,
-						"x_coord": -0.5525,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 0,
 					"is_single": true
 				},
-				"21": {
+				"23": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 23,
@@ -611,17 +565,10 @@
 					"aim": [0.0,-40.1843,100.0],
 					"zrot": 0.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.3499999999999999,
-						"y_length": 1.57,
-						"x_coord": -0.6749999999999999,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 1,
 					"is_single": true
 				},
-				"22": {
+				"24": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 24,
@@ -631,17 +578,10 @@
 					"aim": [0.0,-40.1843,100.0],
 					"zrot": 180.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.3499999999999999,
-						"y_length": 1.57,
-						"x_coord": -0.6749999999999999,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 1,
 					"is_single": true
 				},
-				"23": {
+				"25": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 25,
@@ -651,17 +591,10 @@
 					"aim": [0.0,-40.1843,100.0],
 					"zrot": 180.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.105,
-						"y_length": 1.57,
-						"x_coord": -0.5525,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 0,
 					"is_single": true
 				},
-				"24": {
+				"26": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 26,
@@ -671,17 +604,10 @@
 					"aim": [0.0,-38.6043,100.0],
 					"zrot": 0.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.105,
-						"y_length": 1.57,
-						"x_coord": -0.5525,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 0,
 					"is_single": true
 				},
-				"25": {
+				"27": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 27,
@@ -691,17 +617,10 @@
 					"aim": [0.0,-38.6043,100.0],
 					"zrot": 0.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.3499999999999999,
-						"y_length": 1.57,
-						"x_coord": -0.6749999999999999,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 1,
 					"is_single": true
 				},
-				"26": {
+				"28": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 28,
@@ -711,17 +630,10 @@
 					"aim": [0.0,-38.6043,100.0],
 					"zrot": 180.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.3499999999999999,
-						"y_length": 1.57,
-						"x_coord": -0.6749999999999999,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 1,
 					"is_single": true
 				},
-				"27": {
+				"29": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 29,
@@ -731,17 +643,10 @@
 					"aim": [0.0,-38.6043,100.0],
 					"zrot": 180.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.105,
-						"y_length": 1.57,
-						"x_coord": -0.5525,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 0,
 					"is_single": true
 				},
-				"28": {
+				"30": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 30,
@@ -751,17 +656,10 @@
 					"aim": [0.0,-37.0243,100.0],
 					"zrot": 0.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.105,
-						"y_length": 1.57,
-						"x_coord": -0.5525,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 0,
 					"is_single": true
 				},
-				"29": {
+				"31": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 31,
@@ -771,17 +669,10 @@
 					"aim": [0.0,-37.0243,100.0],
 					"zrot": 0.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.3499999999999999,
-						"y_length": 1.57,
-						"x_coord": -0.6749999999999999,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 1,
 					"is_single": true
 				},
-				"30": {
+				"32": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 32,
@@ -791,17 +682,10 @@
 					"aim": [0.0,-37.0243,100.0],
 					"zrot": 180.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.3499999999999999,
-						"y_length": 1.57,
-						"x_coord": -0.6749999999999999,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 1,
 					"is_single": true
 				},
-				"31": {
+				"33": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 33,
@@ -811,17 +695,10 @@
 					"aim": [0.0,-37.0243,100.0],
 					"zrot": 180.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.105,
-						"y_length": 1.57,
-						"x_coord": -0.5525,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 0,
 					"is_single": true
 				},
-				"32": {
+				"34": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 34,
@@ -831,17 +708,10 @@
 					"aim": [0.0,-35.4443,100.0],
 					"zrot": 0.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.105,
-						"y_length": 1.57,
-						"x_coord": -0.5525,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 0,
 					"is_single": true
 				},
-				"33": {
+				"35": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 35,
@@ -851,17 +721,10 @@
 					"aim": [0.0,-35.4443,100.0],
 					"zrot": 0.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.3499999999999999,
-						"y_length": 1.57,
-						"x_coord": -0.6749999999999999,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 1,
 					"is_single": true
 				},
-				"34": {
+				"36": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 36,
@@ -871,17 +734,10 @@
 					"aim": [0.0,-35.4443,100.0],
 					"zrot": 180.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.3499999999999999,
-						"y_length": 1.57,
-						"x_coord": -0.6749999999999999,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 1,
 					"is_single": true
 				},
-				"35": {
+				"37": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 37,
@@ -891,17 +747,10 @@
 					"aim": [0.0,-35.4443,100.0],
 					"zrot": 180.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.105,
-						"y_length": 1.57,
-						"x_coord": -0.5525,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 0,
 					"is_single": true
 				},
-				"36": {
+				"38": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 38,
@@ -911,17 +760,10 @@
 					"aim": [0.0,-33.8643,100.0],
 					"zrot": 0.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.105,
-						"y_length": 1.57,
-						"x_coord": -0.5525,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 0,
 					"is_single": true
 				},
-				"37": {
+				"39": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 39,
@@ -931,17 +773,10 @@
 					"aim": [0.0,-33.8643,100.0],
 					"zrot": 0.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.3499999999999999,
-						"y_length": 1.57,
-						"x_coord": -0.6749999999999999,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 1,
 					"is_single": true
 				},
-				"38": {
+				"40": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 40,
@@ -951,17 +786,10 @@
 					"aim": [0.0,-33.8643,100.0],
 					"zrot": 180.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.3499999999999999,
-						"y_length": 1.57,
-						"x_coord": -0.6749999999999999,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 1,
 					"is_single": true
 				},
-				"39": {
+				"41": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 41,
@@ -971,17 +799,10 @@
 					"aim": [0.0,-33.8643,100.0],
 					"zrot": 180.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.105,
-						"y_length": 1.57,
-						"x_coord": -0.5525,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 0,
 					"is_single": true
 				},
-				"40": {
+				"42": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 42,
@@ -991,17 +812,10 @@
 					"aim": [0.0,-32.0009,100.0],
 					"zrot": 0.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.105,
-						"y_length": 1.57,
-						"x_coord": -0.5525,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 0,
 					"is_single": true
 				},
-				"41": {
+				"43": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 43,
@@ -1011,17 +825,10 @@
 					"aim": [0.0,-32.0009,100.0],
 					"zrot": 0.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.3499999999999999,
-						"y_length": 1.57,
-						"x_coord": -0.6749999999999999,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 1,
 					"is_single": true
 				},
-				"42": {
+				"44": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 44,
@@ -1031,17 +838,10 @@
 					"aim": [0.0,-32.0009,100.0],
 					"zrot": 180.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.3499999999999999,
-						"y_length": 1.57,
-						"x_coord": -0.6749999999999999,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 1,
 					"is_single": true
 				},
-				"43": {
+				"45": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 45,
@@ -1051,17 +851,10 @@
 					"aim": [0.0,-32.0009,100.0],
 					"zrot": 180.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.105,
-						"y_length": 1.57,
-						"x_coord": -0.5525,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 0,
 					"is_single": true
 				},
-				"44": {
+				"46": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 46,
@@ -1071,17 +864,10 @@
 					"aim": [0.0,-30.4209,100.0],
 					"zrot": 0.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.105,
-						"y_length": 1.57,
-						"x_coord": -0.5525,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 0,
 					"is_single": true
 				},
-				"45": {
+				"47": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 47,
@@ -1091,17 +877,10 @@
 					"aim": [0.0,-30.4209,100.0],
 					"zrot": 0.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.3499999999999999,
-						"y_length": 1.57,
-						"x_coord": -0.6749999999999999,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 1,
 					"is_single": true
 				},
-				"46": {
+				"48": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 48,
@@ -1111,17 +890,10 @@
 					"aim": [0.0,-30.4209,100.0],
 					"zrot": 180.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.3499999999999999,
-						"y_length": 1.57,
-						"x_coord": -0.6749999999999999,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 1,
 					"is_single": true
 				},
-				"47": {
+				"49": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 49,
@@ -1131,17 +903,10 @@
 					"aim": [0.0,-30.4209,100.0],
 					"zrot": 180.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.105,
-						"y_length": 1.57,
-						"x_coord": -0.5525,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 0,
 					"is_single": true
 				},
-				"48": {
+				"50": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 50,
@@ -1151,17 +916,10 @@
 					"aim": [0.0,-28.8409,100.0],
 					"zrot": 0.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.105,
-						"y_length": 1.57,
-						"x_coord": -0.5525,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 0,
 					"is_single": true
 				},
-				"49": {
+				"51": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 51,
@@ -1171,17 +929,10 @@
 					"aim": [0.0,-28.8409,100.0],
 					"zrot": 0.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.3499999999999999,
-						"y_length": 1.57,
-						"x_coord": -0.6749999999999999,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 1,
 					"is_single": true
 				},
-				"50": {
+				"52": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 52,
@@ -1191,17 +942,10 @@
 					"aim": [0.0,-28.8409,100.0],
 					"zrot": 180.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.3499999999999999,
-						"y_length": 1.57,
-						"x_coord": -0.6749999999999999,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 1,
 					"is_single": true
 				},
-				"51": {
+				"53": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 53,
@@ -1211,17 +955,10 @@
 					"aim": [0.0,-28.8409,100.0],
 					"zrot": 180.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.105,
-						"y_length": 1.57,
-						"x_coord": -0.5525,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 0,
 					"is_single": true
 				},
-				"52": {
+				"54": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 54,
@@ -1231,17 +968,10 @@
 					"aim": [0.0,-27.2609,100.0],
 					"zrot": 0.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.105,
-						"y_length": 1.57,
-						"x_coord": -0.5525,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 0,
 					"is_single": true
 				},
-				"53": {
+				"55": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 55,
@@ -1251,17 +981,10 @@
 					"aim": [0.0,-27.2609,100.0],
 					"zrot": 0.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.3499999999999999,
-						"y_length": 1.57,
-						"x_coord": -0.6749999999999999,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 1,
 					"is_single": true
 				},
-				"54": {
+				"56": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 56,
@@ -1271,17 +994,10 @@
 					"aim": [0.0,-27.2609,100.0],
 					"zrot": 180.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.3499999999999999,
-						"y_length": 1.57,
-						"x_coord": -0.6749999999999999,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 1,
 					"is_single": true
 				},
-				"55": {
+				"57": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 57,
@@ -1291,17 +1007,10 @@
 					"aim": [0.0,-27.2609,100.0],
 					"zrot": 180.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.105,
-						"y_length": 1.57,
-						"x_coord": -0.5525,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 0,
 					"is_single": true
 				},
-				"56": {
+				"58": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 58,
@@ -1311,17 +1020,10 @@
 					"aim": [0.0,-25.6809,100.0],
 					"zrot": 0.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.105,
-						"y_length": 1.57,
-						"x_coord": -0.5525,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 0,
 					"is_single": true
 				},
-				"57": {
+				"59": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 59,
@@ -1331,17 +1033,10 @@
 					"aim": [0.0,-25.6809,100.0],
 					"zrot": 0.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.3499999999999999,
-						"y_length": 1.57,
-						"x_coord": -0.6749999999999999,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 1,
 					"is_single": true
 				},
-				"58": {
+				"60": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 60,
@@ -1351,17 +1046,10 @@
 					"aim": [0.0,-25.6809,100.0],
 					"zrot": 180.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.3499999999999999,
-						"y_length": 1.57,
-						"x_coord": -0.6749999999999999,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 1,
 					"is_single": true
 				},
-				"59": {
+				"61": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 61,
@@ -1371,17 +1059,10 @@
 					"aim": [0.0,-25.6809,100.0],
 					"zrot": 180.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.105,
-						"y_length": 1.57,
-						"x_coord": -0.5525,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 0,
 					"is_single": true
 				},
-				"60": {
+				"62": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 62,
@@ -1391,17 +1072,10 @@
 					"aim": [0.0,-23.8175,100.0],
 					"zrot": 0.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.105,
-						"y_length": 1.57,
-						"x_coord": -0.5525,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 0,
 					"is_single": true
 				},
-				"61": {
+				"63": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 63,
@@ -1411,17 +1085,10 @@
 					"aim": [0.0,-23.8175,100.0],
 					"zrot": 0.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.3499999999999999,
-						"y_length": 1.57,
-						"x_coord": -0.6749999999999999,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 1,
 					"is_single": true
 				},
-				"62": {
+				"64": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 64,
@@ -1431,17 +1098,10 @@
 					"aim": [0.0,-23.8175,100.0],
 					"zrot": 180.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.3499999999999999,
-						"y_length": 1.57,
-						"x_coord": -0.6749999999999999,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 1,
 					"is_single": true
 				},
-				"63": {
+				"65": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 65,
@@ -1451,17 +1111,10 @@
 					"aim": [0.0,-23.8175,100.0],
 					"zrot": 180.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.105,
-						"y_length": 1.57,
-						"x_coord": -0.5525,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 0,
 					"is_single": true
 				},
-				"64": {
+				"66": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 66,
@@ -1471,17 +1124,10 @@
 					"aim": [0.0,-22.2375,100.0],
 					"zrot": 0.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.105,
-						"y_length": 1.57,
-						"x_coord": -0.5525,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 0,
 					"is_single": true
 				},
-				"65": {
+				"67": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 67,
@@ -1491,17 +1137,10 @@
 					"aim": [0.0,-22.2375,100.0],
 					"zrot": 0.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.3499999999999999,
-						"y_length": 1.57,
-						"x_coord": -0.6749999999999999,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 1,
 					"is_single": true
 				},
-				"66": {
+				"68": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 68,
@@ -1511,17 +1150,10 @@
 					"aim": [0.0,-22.2375,100.0],
 					"zrot": 180.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.3499999999999999,
-						"y_length": 1.57,
-						"x_coord": -0.6749999999999999,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 1,
 					"is_single": true
 				},
-				"67": {
+				"69": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 69,
@@ -1531,17 +1163,10 @@
 					"aim": [0.0,-22.2375,100.0],
 					"zrot": 180.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.105,
-						"y_length": 1.57,
-						"x_coord": -0.5525,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 0,
 					"is_single": true
 				},
-				"68": {
+				"70": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 70,
@@ -1551,17 +1176,10 @@
 					"aim": [0.0,-20.6575,100.0],
 					"zrot": 0.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.105,
-						"y_length": 1.57,
-						"x_coord": -0.5525,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 0,
 					"is_single": true
 				},
-				"69": {
+				"71": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 71,
@@ -1571,17 +1189,10 @@
 					"aim": [0.0,-20.6575,100.0],
 					"zrot": 0.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.3499999999999999,
-						"y_length": 1.57,
-						"x_coord": -0.6749999999999999,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 1,
 					"is_single": true
 				},
-				"70": {
+				"72": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 72,
@@ -1591,17 +1202,10 @@
 					"aim": [0.0,-20.6575,100.0],
 					"zrot": 180.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.3499999999999999,
-						"y_length": 1.57,
-						"x_coord": -0.6749999999999999,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 1,
 					"is_single": true
 				},
-				"71": {
+				"73": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 73,
@@ -1611,17 +1215,10 @@
 					"aim": [0.0,-20.6575,100.0],
 					"zrot": 180.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.105,
-						"y_length": 1.57,
-						"x_coord": -0.5525,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 0,
 					"is_single": true
 				},
-				"72": {
+				"74": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 74,
@@ -1631,17 +1228,10 @@
 					"aim": [0.0,-19.0775,100.0],
 					"zrot": 0.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.105,
-						"y_length": 1.57,
-						"x_coord": -0.5525,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 0,
 					"is_single": true
 				},
-				"73": {
+				"75": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 75,
@@ -1651,17 +1241,10 @@
 					"aim": [0.0,-19.0775,100.0],
 					"zrot": 0.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.3499999999999999,
-						"y_length": 1.57,
-						"x_coord": -0.6749999999999999,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 1,
 					"is_single": true
 				},
-				"74": {
+				"76": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 76,
@@ -1671,17 +1254,10 @@
 					"aim": [0.0,-19.0775,100.0],
 					"zrot": 180.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.3499999999999999,
-						"y_length": 1.57,
-						"x_coord": -0.6749999999999999,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 1,
 					"is_single": true
 				},
-				"75": {
+				"77": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 77,
@@ -1691,17 +1267,10 @@
 					"aim": [0.0,-19.0775,100.0],
 					"zrot": 180.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.105,
-						"y_length": 1.57,
-						"x_coord": -0.5525,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 0,
 					"is_single": true
 				},
-				"76": {
+				"78": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 78,
@@ -1711,17 +1280,10 @@
 					"aim": [0.0,-17.4975,100.0],
 					"zrot": 0.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.105,
-						"y_length": 1.57,
-						"x_coord": -0.5525,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 0,
 					"is_single": true
 				},
-				"77": {
+				"79": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 79,
@@ -1731,17 +1293,10 @@
 					"aim": [0.0,-17.4975,100.0],
 					"zrot": 0.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.3499999999999999,
-						"y_length": 1.57,
-						"x_coord": -0.6749999999999999,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 1,
 					"is_single": true
 				},
-				"78": {
+				"80": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 80,
@@ -1751,17 +1306,10 @@
 					"aim": [0.0,-17.4975,100.0],
 					"zrot": 180.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.3499999999999999,
-						"y_length": 1.57,
-						"x_coord": -0.6749999999999999,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 1,
 					"is_single": true
 				},
-				"79": {
+				"81": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 81,
@@ -1771,17 +1319,10 @@
 					"aim": [0.0,-17.4975,100.0],
 					"zrot": 180.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.105,
-						"y_length": 1.57,
-						"x_coord": -0.5525,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 0,
 					"is_single": true
 				},
-				"80": {
+				"82": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 82,
@@ -1791,17 +1332,10 @@
 					"aim": [0.0,-15.6341,100.0],
 					"zrot": 0.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.105,
-						"y_length": 1.57,
-						"x_coord": -0.5525,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 0,
 					"is_single": true
 				},
-				"81": {
+				"83": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 83,
@@ -1811,17 +1345,10 @@
 					"aim": [0.0,-15.6341,100.0],
 					"zrot": 0.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.3499999999999999,
-						"y_length": 1.57,
-						"x_coord": -0.6749999999999999,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 1,
 					"is_single": true
 				},
-				"82": {
+				"84": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 84,
@@ -1831,17 +1358,10 @@
 					"aim": [0.0,-15.6341,100.0],
 					"zrot": 180.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.3499999999999999,
-						"y_length": 1.57,
-						"x_coord": -0.6749999999999999,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 1,
 					"is_single": true
 				},
-				"83": {
+				"85": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 85,
@@ -1851,17 +1371,10 @@
 					"aim": [0.0,-15.6341,100.0],
 					"zrot": 180.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.105,
-						"y_length": 1.57,
-						"x_coord": -0.5525,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 0,
 					"is_single": true
 				},
-				"84": {
+				"86": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 86,
@@ -1871,17 +1384,10 @@
 					"aim": [0.0,-14.0541,100.0],
 					"zrot": 0.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.105,
-						"y_length": 1.57,
-						"x_coord": -0.5525,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 0,
 					"is_single": true
 				},
-				"85": {
+				"87": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 87,
@@ -1891,17 +1397,10 @@
 					"aim": [0.0,-14.0541,100.0],
 					"zrot": 0.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.3499999999999999,
-						"y_length": 1.57,
-						"x_coord": -0.6749999999999999,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 1,
 					"is_single": true
 				},
-				"86": {
+				"88": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 88,
@@ -1911,17 +1410,10 @@
 					"aim": [0.0,-14.0541,100.0],
 					"zrot": 180.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.3499999999999999,
-						"y_length": 1.57,
-						"x_coord": -0.6749999999999999,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 1,
 					"is_single": true
 				},
-				"87": {
+				"89": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 89,
@@ -1931,17 +1423,10 @@
 					"aim": [0.0,-14.0541,100.0],
 					"zrot": 180.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.105,
-						"y_length": 1.57,
-						"x_coord": -0.5525,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 0,
 					"is_single": true
 				},
-				"88": {
+				"90": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 90,
@@ -1951,17 +1436,10 @@
 					"aim": [0.0,-12.4741,100.0],
 					"zrot": 0.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.105,
-						"y_length": 1.57,
-						"x_coord": -0.5525,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 0,
 					"is_single": true
 				},
-				"89": {
+				"91": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 91,
@@ -1971,17 +1449,10 @@
 					"aim": [0.0,-12.4741,100.0],
 					"zrot": 0.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.3499999999999999,
-						"y_length": 1.57,
-						"x_coord": -0.6749999999999999,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 1,
 					"is_single": true
 				},
-				"90": {
+				"92": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 92,
@@ -1991,17 +1462,10 @@
 					"aim": [0.0,-12.4741,100.0],
 					"zrot": 180.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.3499999999999999,
-						"y_length": 1.57,
-						"x_coord": -0.6749999999999999,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 1,
 					"is_single": true
 				},
-				"91": {
+				"93": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 93,
@@ -2011,17 +1475,10 @@
 					"aim": [0.0,-12.4741,100.0],
 					"zrot": 180.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.105,
-						"y_length": 1.57,
-						"x_coord": -0.5525,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 0,
 					"is_single": true
 				},
-				"92": {
+				"94": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 94,
@@ -2031,17 +1488,10 @@
 					"aim": [0.0,-10.8941,100.0],
 					"zrot": 0.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.105,
-						"y_length": 1.57,
-						"x_coord": -0.5525,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 0,
 					"is_single": true
 				},
-				"93": {
+				"95": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 95,
@@ -2051,17 +1501,10 @@
 					"aim": [0.0,-10.8941,100.0],
 					"zrot": 0.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.3499999999999999,
-						"y_length": 1.57,
-						"x_coord": -0.6749999999999999,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 1,
 					"is_single": true
 				},
-				"94": {
+				"96": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 96,
@@ -2071,17 +1514,10 @@
 					"aim": [0.0,-10.8941,100.0],
 					"zrot": 180.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.3499999999999999,
-						"y_length": 1.57,
-						"x_coord": -0.6749999999999999,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 1,
 					"is_single": true
 				},
-				"95": {
+				"97": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 97,
@@ -2091,17 +1527,10 @@
 					"aim": [0.0,-10.8941,100.0],
 					"zrot": 180.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.105,
-						"y_length": 1.57,
-						"x_coord": -0.5525,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 0,
 					"is_single": true
 				},
-				"96": {
+				"98": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 98,
@@ -2111,17 +1540,10 @@
 					"aim": [0.0,-9.3141,100.0],
 					"zrot": 0.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.105,
-						"y_length": 1.57,
-						"x_coord": -0.5525,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 0,
 					"is_single": true
 				},
-				"97": {
+				"99": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 99,
@@ -2131,17 +1553,10 @@
 					"aim": [0.0,-9.3141,100.0],
 					"zrot": 0.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.3499999999999999,
-						"y_length": 1.57,
-						"x_coord": -0.6749999999999999,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 1,
 					"is_single": true
 				},
-				"98": {
+				"100": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 100,
@@ -2151,17 +1566,10 @@
 					"aim": [0.0,-9.3141,100.0],
 					"zrot": 180.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.3499999999999999,
-						"y_length": 1.57,
-						"x_coord": -0.6749999999999999,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 1,
 					"is_single": true
 				},
-				"99": {
+				"101": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 101,
@@ -2171,17 +1579,10 @@
 					"aim": [0.0,-9.3141,100.0],
 					"zrot": 180.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.105,
-						"y_length": 1.57,
-						"x_coord": -0.5525,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 0,
 					"is_single": true
 				},
-				"100": {
+				"102": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 102,
@@ -2191,17 +1592,10 @@
 					"aim": [0.0,-7.4507,100.0],
 					"zrot": 0.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.105,
-						"y_length": 1.57,
-						"x_coord": -0.5525,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 0,
 					"is_single": true
 				},
-				"101": {
+				"103": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 103,
@@ -2211,17 +1605,10 @@
 					"aim": [0.0,-7.4507,100.0],
 					"zrot": 0.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.3499999999999999,
-						"y_length": 1.57,
-						"x_coord": -0.6749999999999999,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 1,
 					"is_single": true
 				},
-				"102": {
+				"104": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 104,
@@ -2231,17 +1618,10 @@
 					"aim": [0.0,-7.4507,100.0],
 					"zrot": 180.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.3499999999999999,
-						"y_length": 1.57,
-						"x_coord": -0.6749999999999999,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 1,
 					"is_single": true
 				},
-				"103": {
+				"105": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 105,
@@ -2251,17 +1631,10 @@
 					"aim": [0.0,-7.4507,100.0],
 					"zrot": 180.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.105,
-						"y_length": 1.57,
-						"x_coord": -0.5525,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 0,
 					"is_single": true
 				},
-				"104": {
+				"106": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 106,
@@ -2271,17 +1644,10 @@
 					"aim": [0.0,-5.8707,100.0],
 					"zrot": 0.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.105,
-						"y_length": 1.57,
-						"x_coord": -0.5525,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 0,
 					"is_single": true
 				},
-				"105": {
+				"107": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 107,
@@ -2291,17 +1657,10 @@
 					"aim": [0.0,-5.8707,100.0],
 					"zrot": 0.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.3499999999999999,
-						"y_length": 1.57,
-						"x_coord": -0.6749999999999999,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 1,
 					"is_single": true
 				},
-				"106": {
+				"108": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 108,
@@ -2311,17 +1670,10 @@
 					"aim": [0.0,-5.8707,100.0],
 					"zrot": 180.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.3499999999999999,
-						"y_length": 1.57,
-						"x_coord": -0.6749999999999999,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 1,
 					"is_single": true
 				},
-				"107": {
+				"109": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 109,
@@ -2331,17 +1683,10 @@
 					"aim": [0.0,-5.8707,100.0],
 					"zrot": 180.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.105,
-						"y_length": 1.57,
-						"x_coord": -0.5525,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 0,
 					"is_single": true
 				},
-				"108": {
+				"110": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 110,
@@ -2351,17 +1696,10 @@
 					"aim": [0.0,-4.2907,100.0],
 					"zrot": 0.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.105,
-						"y_length": 1.57,
-						"x_coord": -0.5525,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 0,
 					"is_single": true
 				},
-				"109": {
+				"111": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 111,
@@ -2371,17 +1709,10 @@
 					"aim": [0.0,-4.2907,100.0],
 					"zrot": 0.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.3499999999999999,
-						"y_length": 1.57,
-						"x_coord": -0.6749999999999999,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 1,
 					"is_single": true
 				},
-				"110": {
+				"112": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 112,
@@ -2391,17 +1722,10 @@
 					"aim": [0.0,-4.2907,100.0],
 					"zrot": 180.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.3499999999999999,
-						"y_length": 1.57,
-						"x_coord": -0.6749999999999999,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 1,
 					"is_single": true
 				},
-				"111": {
+				"113": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 113,
@@ -2411,17 +1735,10 @@
 					"aim": [0.0,-4.2907,100.0],
 					"zrot": 180.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.105,
-						"y_length": 1.57,
-						"x_coord": -0.5525,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 0,
 					"is_single": true
 				},
-				"112": {
+				"114": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 114,
@@ -2431,17 +1748,10 @@
 					"aim": [0.0,-2.7107,100.0],
 					"zrot": 0.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.105,
-						"y_length": 1.57,
-						"x_coord": -0.5525,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 0,
 					"is_single": true
 				},
-				"113": {
+				"115": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 115,
@@ -2451,17 +1761,10 @@
 					"aim": [0.0,-2.7107,100.0],
 					"zrot": 0.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.3499999999999999,
-						"y_length": 1.57,
-						"x_coord": -0.6749999999999999,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 1,
 					"is_single": true
 				},
-				"114": {
+				"116": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 116,
@@ -2471,17 +1774,10 @@
 					"aim": [0.0,-2.7107,100.0],
 					"zrot": 180.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.3499999999999999,
-						"y_length": 1.57,
-						"x_coord": -0.6749999999999999,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 1,
 					"is_single": true
 				},
-				"115": {
+				"117": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 117,
@@ -2491,17 +1787,10 @@
 					"aim": [0.0,-2.7107,100.0],
 					"zrot": 180.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.105,
-						"y_length": 1.57,
-						"x_coord": -0.5525,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 0,
 					"is_single": true
 				},
-				"116": {
+				"118": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 118,
@@ -2511,17 +1800,10 @@
 					"aim": [0.0,-1.1307,100.0],
 					"zrot": 0.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.105,
-						"y_length": 1.57,
-						"x_coord": -0.5525,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 0,
 					"is_single": true
 				},
-				"117": {
+				"119": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 119,
@@ -2531,17 +1813,10 @@
 					"aim": [0.0,-1.1307,100.0],
 					"zrot": 0.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.3499999999999999,
-						"y_length": 1.57,
-						"x_coord": -0.6749999999999999,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 1,
 					"is_single": true
 				},
-				"118": {
+				"120": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 120,
@@ -2551,17 +1826,10 @@
 					"aim": [0.0,-1.1307,100.0],
 					"zrot": 180.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.3499999999999999,
-						"y_length": 1.57,
-						"x_coord": -0.6749999999999999,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 1,
 					"is_single": true
 				},
-				"119": {
+				"121": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 121,
@@ -2571,17 +1839,10 @@
 					"aim": [0.0,-1.1307,100.0],
 					"zrot": 180.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.105,
-						"y_length": 1.57,
-						"x_coord": -0.5525,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 0,
 					"is_single": true
 				},
-				"120": {
+				"122": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 122,
@@ -2591,17 +1852,10 @@
 					"aim": [0.0,1.1307,100.0],
 					"zrot": 0.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.105,
-						"y_length": 1.57,
-						"x_coord": -0.5525,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 0,
 					"is_single": true
 				},
-				"121": {
+				"123": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 123,
@@ -2611,17 +1865,10 @@
 					"aim": [0.0,1.1307,100.0],
 					"zrot": 0.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.3499999999999999,
-						"y_length": 1.57,
-						"x_coord": -0.6749999999999999,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 1,
 					"is_single": true
 				},
-				"122": {
+				"124": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 124,
@@ -2631,17 +1878,10 @@
 					"aim": [0.0,1.1307,100.0],
 					"zrot": 180.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.3499999999999999,
-						"y_length": 1.57,
-						"x_coord": -0.6749999999999999,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 1,
 					"is_single": true
 				},
-				"123": {
+				"125": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 125,
@@ -2651,17 +1891,10 @@
 					"aim": [0.0,1.1307,100.0],
 					"zrot": 180.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.105,
-						"y_length": 1.57,
-						"x_coord": -0.5525,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 0,
 					"is_single": true
 				},
-				"124": {
+				"126": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 126,
@@ -2671,17 +1904,10 @@
 					"aim": [0.0,2.7107,100.0],
 					"zrot": 0.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.105,
-						"y_length": 1.57,
-						"x_coord": -0.5525,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 0,
 					"is_single": true
 				},
-				"125": {
+				"127": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 127,
@@ -2691,17 +1917,10 @@
 					"aim": [0.0,2.7107,100.0],
 					"zrot": 0.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.3499999999999999,
-						"y_length": 1.57,
-						"x_coord": -0.6749999999999999,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 1,
 					"is_single": true
 				},
-				"126": {
+				"128": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 128,
@@ -2711,17 +1930,10 @@
 					"aim": [0.0,2.7107,100.0],
 					"zrot": 180.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.3499999999999999,
-						"y_length": 1.57,
-						"x_coord": -0.6749999999999999,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 1,
 					"is_single": true
 				},
-				"127": {
+				"129": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 129,
@@ -2731,17 +1943,10 @@
 					"aim": [0.0,2.7107,100.0],
 					"zrot": 180.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.105,
-						"y_length": 1.57,
-						"x_coord": -0.5525,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 0,
 					"is_single": true
 				},
-				"128": {
+				"130": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 130,
@@ -2751,17 +1956,10 @@
 					"aim": [0.0,4.2907,100.0],
 					"zrot": 0.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.105,
-						"y_length": 1.57,
-						"x_coord": -0.5525,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 0,
 					"is_single": true
 				},
-				"129": {
+				"131": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 131,
@@ -2771,17 +1969,10 @@
 					"aim": [0.0,4.2907,100.0],
 					"zrot": 0.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.3499999999999999,
-						"y_length": 1.57,
-						"x_coord": -0.6749999999999999,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 1,
 					"is_single": true
 				},
-				"130": {
+				"132": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 132,
@@ -2791,17 +1982,10 @@
 					"aim": [0.0,4.2907,100.0],
 					"zrot": 180.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.3499999999999999,
-						"y_length": 1.57,
-						"x_coord": -0.6749999999999999,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 1,
 					"is_single": true
 				},
-				"131": {
+				"133": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 133,
@@ -2811,17 +1995,10 @@
 					"aim": [0.0,4.2907,100.0],
 					"zrot": 180.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.105,
-						"y_length": 1.57,
-						"x_coord": -0.5525,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 0,
 					"is_single": true
 				},
-				"132": {
+				"134": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 134,
@@ -2831,17 +2008,10 @@
 					"aim": [0.0,5.8707,100.0],
 					"zrot": 0.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.105,
-						"y_length": 1.57,
-						"x_coord": -0.5525,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 0,
 					"is_single": true
 				},
-				"133": {
+				"135": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 135,
@@ -2851,17 +2021,10 @@
 					"aim": [0.0,5.8707,100.0],
 					"zrot": 0.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.3499999999999999,
-						"y_length": 1.57,
-						"x_coord": -0.6749999999999999,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 1,
 					"is_single": true
 				},
-				"134": {
+				"136": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 136,
@@ -2871,17 +2034,10 @@
 					"aim": [0.0,5.8707,100.0],
 					"zrot": 180.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.3499999999999999,
-						"y_length": 1.57,
-						"x_coord": -0.6749999999999999,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 1,
 					"is_single": true
 				},
-				"135": {
+				"137": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 137,
@@ -2891,17 +2047,10 @@
 					"aim": [0.0,5.8707,100.0],
 					"zrot": 180.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.105,
-						"y_length": 1.57,
-						"x_coord": -0.5525,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 0,
 					"is_single": true
 				},
-				"136": {
+				"138": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 138,
@@ -2911,17 +2060,10 @@
 					"aim": [0.0,7.4507,100.0],
 					"zrot": 0.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.105,
-						"y_length": 1.57,
-						"x_coord": -0.5525,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 0,
 					"is_single": true
 				},
-				"137": {
+				"139": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 139,
@@ -2931,17 +2073,10 @@
 					"aim": [0.0,7.4507,100.0],
 					"zrot": 0.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.3499999999999999,
-						"y_length": 1.57,
-						"x_coord": -0.6749999999999999,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 1,
 					"is_single": true
 				},
-				"138": {
+				"140": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 140,
@@ -2951,17 +2086,10 @@
 					"aim": [0.0,7.4507,100.0],
 					"zrot": 180.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.3499999999999999,
-						"y_length": 1.57,
-						"x_coord": -0.6749999999999999,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 1,
 					"is_single": true
 				},
-				"139": {
+				"141": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 141,
@@ -2971,17 +2099,10 @@
 					"aim": [0.0,7.4507,100.0],
 					"zrot": 180.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.105,
-						"y_length": 1.57,
-						"x_coord": -0.5525,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 0,
 					"is_single": true
 				},
-				"140": {
+				"142": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 142,
@@ -2991,17 +2112,10 @@
 					"aim": [0.0,9.3141,100.0],
 					"zrot": 0.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.105,
-						"y_length": 1.57,
-						"x_coord": -0.5525,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 0,
 					"is_single": true
 				},
-				"141": {
+				"143": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 143,
@@ -3011,17 +2125,10 @@
 					"aim": [0.0,9.3141,100.0],
 					"zrot": 0.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.3499999999999999,
-						"y_length": 1.57,
-						"x_coord": -0.6749999999999999,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 1,
 					"is_single": true
 				},
-				"142": {
+				"144": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 144,
@@ -3031,17 +2138,10 @@
 					"aim": [0.0,9.3141,100.0],
 					"zrot": 180.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.3499999999999999,
-						"y_length": 1.57,
-						"x_coord": -0.6749999999999999,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 1,
 					"is_single": true
 				},
-				"143": {
+				"145": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 145,
@@ -3051,17 +2151,10 @@
 					"aim": [0.0,9.3141,100.0],
 					"zrot": 180.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.105,
-						"y_length": 1.57,
-						"x_coord": -0.5525,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 0,
 					"is_single": true
 				},
-				"144": {
+				"146": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 146,
@@ -3071,17 +2164,10 @@
 					"aim": [0.0,10.8941,100.0],
 					"zrot": 0.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.105,
-						"y_length": 1.57,
-						"x_coord": -0.5525,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 0,
 					"is_single": true
 				},
-				"145": {
+				"147": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 147,
@@ -3091,17 +2177,10 @@
 					"aim": [0.0,10.8941,100.0],
 					"zrot": 0.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.3499999999999999,
-						"y_length": 1.57,
-						"x_coord": -0.6749999999999999,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 1,
 					"is_single": true
 				},
-				"146": {
+				"148": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 148,
@@ -3111,17 +2190,10 @@
 					"aim": [0.0,10.8941,100.0],
 					"zrot": 180.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.3499999999999999,
-						"y_length": 1.57,
-						"x_coord": -0.6749999999999999,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 1,
 					"is_single": true
 				},
-				"147": {
+				"149": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 149,
@@ -3131,17 +2203,10 @@
 					"aim": [0.0,10.8941,100.0],
 					"zrot": 180.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.105,
-						"y_length": 1.57,
-						"x_coord": -0.5525,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 0,
 					"is_single": true
 				},
-				"148": {
+				"150": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 150,
@@ -3151,17 +2216,10 @@
 					"aim": [0.0,12.4741,100.0],
 					"zrot": 0.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.105,
-						"y_length": 1.57,
-						"x_coord": -0.5525,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 0,
 					"is_single": true
 				},
-				"149": {
+				"151": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 151,
@@ -3171,17 +2229,10 @@
 					"aim": [0.0,12.4741,100.0],
 					"zrot": 0.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.3499999999999999,
-						"y_length": 1.57,
-						"x_coord": -0.6749999999999999,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 1,
 					"is_single": true
 				},
-				"150": {
+				"152": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 152,
@@ -3191,17 +2242,10 @@
 					"aim": [0.0,12.4741,100.0],
 					"zrot": 180.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.3499999999999999,
-						"y_length": 1.57,
-						"x_coord": -0.6749999999999999,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 1,
 					"is_single": true
 				},
-				"151": {
+				"153": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 153,
@@ -3211,17 +2255,10 @@
 					"aim": [0.0,12.4741,100.0],
 					"zrot": 180.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.105,
-						"y_length": 1.57,
-						"x_coord": -0.5525,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 0,
 					"is_single": true
 				},
-				"152": {
+				"154": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 154,
@@ -3231,17 +2268,10 @@
 					"aim": [0.0,14.0541,100.0],
 					"zrot": 0.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.105,
-						"y_length": 1.57,
-						"x_coord": -0.5525,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 0,
 					"is_single": true
 				},
-				"153": {
+				"155": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 155,
@@ -3251,17 +2281,10 @@
 					"aim": [0.0,14.0541,100.0],
 					"zrot": 0.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.3499999999999999,
-						"y_length": 1.57,
-						"x_coord": -0.6749999999999999,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 1,
 					"is_single": true
 				},
-				"154": {
+				"156": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 156,
@@ -3271,17 +2294,10 @@
 					"aim": [0.0,14.0541,100.0],
 					"zrot": 180.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.3499999999999999,
-						"y_length": 1.57,
-						"x_coord": -0.6749999999999999,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 1,
 					"is_single": true
 				},
-				"155": {
+				"157": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 157,
@@ -3291,17 +2307,10 @@
 					"aim": [0.0,14.0541,100.0],
 					"zrot": 180.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.105,
-						"y_length": 1.57,
-						"x_coord": -0.5525,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 0,
 					"is_single": true
 				},
-				"156": {
+				"158": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 158,
@@ -3311,17 +2320,10 @@
 					"aim": [0.0,15.6341,100.0],
 					"zrot": 0.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.105,
-						"y_length": 1.57,
-						"x_coord": -0.5525,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 0,
 					"is_single": true
 				},
-				"157": {
+				"159": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 159,
@@ -3331,17 +2333,10 @@
 					"aim": [0.0,15.6341,100.0],
 					"zrot": 0.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.3499999999999999,
-						"y_length": 1.57,
-						"x_coord": -0.6749999999999999,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 1,
 					"is_single": true
 				},
-				"158": {
+				"160": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 160,
@@ -3351,17 +2346,10 @@
 					"aim": [0.0,15.6341,100.0],
 					"zrot": 180.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.3499999999999999,
-						"y_length": 1.57,
-						"x_coord": -0.6749999999999999,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 1,
 					"is_single": true
 				},
-				"159": {
+				"161": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 161,
@@ -3371,17 +2359,10 @@
 					"aim": [0.0,15.6341,100.0],
 					"zrot": 180.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.105,
-						"y_length": 1.57,
-						"x_coord": -0.5525,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 0,
 					"is_single": true
 				},
-				"160": {
+				"162": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 162,
@@ -3391,17 +2372,10 @@
 					"aim": [0.0,17.4975,100.0],
 					"zrot": 0.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.105,
-						"y_length": 1.57,
-						"x_coord": -0.5525,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 0,
 					"is_single": true
 				},
-				"161": {
+				"163": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 163,
@@ -3411,17 +2385,10 @@
 					"aim": [0.0,17.4975,100.0],
 					"zrot": 0.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.3499999999999999,
-						"y_length": 1.57,
-						"x_coord": -0.6749999999999999,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 1,
 					"is_single": true
 				},
-				"162": {
+				"164": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 164,
@@ -3431,17 +2398,10 @@
 					"aim": [0.0,17.4975,100.0],
 					"zrot": 180.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.3499999999999999,
-						"y_length": 1.57,
-						"x_coord": -0.6749999999999999,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 1,
 					"is_single": true
 				},
-				"163": {
+				"165": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 165,
@@ -3451,17 +2411,10 @@
 					"aim": [0.0,17.4975,100.0],
 					"zrot": 180.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.105,
-						"y_length": 1.57,
-						"x_coord": -0.5525,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 0,
 					"is_single": true
 				},
-				"164": {
+				"166": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 166,
@@ -3471,17 +2424,10 @@
 					"aim": [0.0,19.0775,100.0],
 					"zrot": 0.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.105,
-						"y_length": 1.57,
-						"x_coord": -0.5525,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 0,
 					"is_single": true
 				},
-				"165": {
+				"167": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 167,
@@ -3491,17 +2437,10 @@
 					"aim": [0.0,19.0775,100.0],
 					"zrot": 0.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.3499999999999999,
-						"y_length": 1.57,
-						"x_coord": -0.6749999999999999,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 1,
 					"is_single": true
 				},
-				"166": {
+				"168": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 168,
@@ -3511,17 +2450,10 @@
 					"aim": [0.0,19.0775,100.0],
 					"zrot": 180.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.3499999999999999,
-						"y_length": 1.57,
-						"x_coord": -0.6749999999999999,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 1,
 					"is_single": true
 				},
-				"167": {
+				"169": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 169,
@@ -3531,17 +2463,10 @@
 					"aim": [0.0,19.0775,100.0],
 					"zrot": 180.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.105,
-						"y_length": 1.57,
-						"x_coord": -0.5525,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 0,
 					"is_single": true
 				},
-				"168": {
+				"170": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 170,
@@ -3551,17 +2476,10 @@
 					"aim": [0.0,20.6575,100.0],
 					"zrot": 0.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.105,
-						"y_length": 1.57,
-						"x_coord": -0.5525,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 0,
 					"is_single": true
 				},
-				"169": {
+				"171": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 171,
@@ -3571,17 +2489,10 @@
 					"aim": [0.0,20.6575,100.0],
 					"zrot": 0.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.3499999999999999,
-						"y_length": 1.57,
-						"x_coord": -0.6749999999999999,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 1,
 					"is_single": true
 				},
-				"170": {
+				"172": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 172,
@@ -3591,17 +2502,10 @@
 					"aim": [0.0,20.6575,100.0],
 					"zrot": 180.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.3499999999999999,
-						"y_length": 1.57,
-						"x_coord": -0.6749999999999999,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 1,
 					"is_single": true
 				},
-				"171": {
+				"173": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 173,
@@ -3611,17 +2515,10 @@
 					"aim": [0.0,20.6575,100.0],
 					"zrot": 180.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.105,
-						"y_length": 1.57,
-						"x_coord": -0.5525,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 0,
 					"is_single": true
 				},
-				"172": {
+				"174": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 174,
@@ -3631,17 +2528,10 @@
 					"aim": [0.0,22.2375,100.0],
 					"zrot": 0.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.105,
-						"y_length": 1.57,
-						"x_coord": -0.5525,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 0,
 					"is_single": true
 				},
-				"173": {
+				"175": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 175,
@@ -3651,17 +2541,10 @@
 					"aim": [0.0,22.2375,100.0],
 					"zrot": 0.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.3499999999999999,
-						"y_length": 1.57,
-						"x_coord": -0.6749999999999999,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 1,
 					"is_single": true
 				},
-				"174": {
+				"176": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 176,
@@ -3671,17 +2554,10 @@
 					"aim": [0.0,22.2375,100.0],
 					"zrot": 180.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.3499999999999999,
-						"y_length": 1.57,
-						"x_coord": -0.6749999999999999,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 1,
 					"is_single": true
 				},
-				"175": {
+				"177": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 177,
@@ -3691,17 +2567,10 @@
 					"aim": [0.0,22.2375,100.0],
 					"zrot": 180.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.105,
-						"y_length": 1.57,
-						"x_coord": -0.5525,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 0,
 					"is_single": true
 				},
-				"176": {
+				"178": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 178,
@@ -3711,17 +2580,10 @@
 					"aim": [0.0,23.8175,100.0],
 					"zrot": 0.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.105,
-						"y_length": 1.57,
-						"x_coord": -0.5525,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 0,
 					"is_single": true
 				},
-				"177": {
+				"179": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 179,
@@ -3731,17 +2593,10 @@
 					"aim": [0.0,23.8175,100.0],
 					"zrot": 0.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.3499999999999999,
-						"y_length": 1.57,
-						"x_coord": -0.6749999999999999,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 1,
 					"is_single": true
 				},
-				"178": {
+				"180": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 180,
@@ -3751,17 +2606,10 @@
 					"aim": [0.0,23.8175,100.0],
 					"zrot": 180.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.3499999999999999,
-						"y_length": 1.57,
-						"x_coord": -0.6749999999999999,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 1,
 					"is_single": true
 				},
-				"179": {
+				"181": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 181,
@@ -3771,17 +2619,10 @@
 					"aim": [0.0,23.8175,100.0],
 					"zrot": 180.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.105,
-						"y_length": 1.57,
-						"x_coord": -0.5525,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 0,
 					"is_single": true
 				},
-				"180": {
+				"182": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 182,
@@ -3791,17 +2632,10 @@
 					"aim": [0.0,25.6809,100.0],
 					"zrot": 0.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.105,
-						"y_length": 1.57,
-						"x_coord": -0.5525,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 0,
 					"is_single": true
 				},
-				"181": {
+				"183": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 183,
@@ -3811,17 +2645,10 @@
 					"aim": [0.0,25.6809,100.0],
 					"zrot": 0.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.3499999999999999,
-						"y_length": 1.57,
-						"x_coord": -0.6749999999999999,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 1,
 					"is_single": true
 				},
-				"182": {
+				"184": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 184,
@@ -3831,17 +2658,10 @@
 					"aim": [0.0,25.6809,100.0],
 					"zrot": 180.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.3499999999999999,
-						"y_length": 1.57,
-						"x_coord": -0.6749999999999999,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 1,
 					"is_single": true
 				},
-				"183": {
+				"185": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 185,
@@ -3851,17 +2671,10 @@
 					"aim": [0.0,25.6809,100.0],
 					"zrot": 180.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.105,
-						"y_length": 1.57,
-						"x_coord": -0.5525,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 0,
 					"is_single": true
 				},
-				"184": {
+				"186": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 186,
@@ -3871,17 +2684,10 @@
 					"aim": [0.0,27.2609,100.0],
 					"zrot": 0.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.105,
-						"y_length": 1.57,
-						"x_coord": -0.5525,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 0,
 					"is_single": true
 				},
-				"185": {
+				"187": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 187,
@@ -3891,17 +2697,10 @@
 					"aim": [0.0,27.2609,100.0],
 					"zrot": 0.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.3499999999999999,
-						"y_length": 1.57,
-						"x_coord": -0.6749999999999999,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 1,
 					"is_single": true
 				},
-				"186": {
+				"188": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 188,
@@ -3911,17 +2710,10 @@
 					"aim": [0.0,27.2609,100.0],
 					"zrot": 180.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.3499999999999999,
-						"y_length": 1.57,
-						"x_coord": -0.6749999999999999,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 1,
 					"is_single": true
 				},
-				"187": {
+				"189": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 189,
@@ -3931,17 +2723,10 @@
 					"aim": [0.0,27.2609,100.0],
 					"zrot": 180.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.105,
-						"y_length": 1.57,
-						"x_coord": -0.5525,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 0,
 					"is_single": true
 				},
-				"188": {
+				"190": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 190,
@@ -3951,17 +2736,10 @@
 					"aim": [0.0,28.8409,100.0],
 					"zrot": 0.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.105,
-						"y_length": 1.57,
-						"x_coord": -0.5525,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 0,
 					"is_single": true
 				},
-				"189": {
+				"191": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 191,
@@ -3971,17 +2749,10 @@
 					"aim": [0.0,28.8409,100.0],
 					"zrot": 0.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.3499999999999999,
-						"y_length": 1.57,
-						"x_coord": -0.6749999999999999,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 1,
 					"is_single": true
 				},
-				"190": {
+				"192": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 192,
@@ -3991,17 +2762,10 @@
 					"aim": [0.0,28.8409,100.0],
 					"zrot": 180.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.3499999999999999,
-						"y_length": 1.57,
-						"x_coord": -0.6749999999999999,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 1,
 					"is_single": true
 				},
-				"191": {
+				"193": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 193,
@@ -4011,17 +2775,10 @@
 					"aim": [0.0,28.8409,100.0],
 					"zrot": 180.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.105,
-						"y_length": 1.57,
-						"x_coord": -0.5525,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 0,
 					"is_single": true
 				},
-				"192": {
+				"194": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 194,
@@ -4031,17 +2788,10 @@
 					"aim": [0.0,30.4209,100.0],
 					"zrot": 0.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.105,
-						"y_length": 1.57,
-						"x_coord": -0.5525,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 0,
 					"is_single": true
 				},
-				"193": {
+				"195": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 195,
@@ -4051,17 +2801,10 @@
 					"aim": [0.0,30.4209,100.0],
 					"zrot": 0.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.3499999999999999,
-						"y_length": 1.57,
-						"x_coord": -0.6749999999999999,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 1,
 					"is_single": true
 				},
-				"194": {
+				"196": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 196,
@@ -4071,17 +2814,10 @@
 					"aim": [0.0,30.4209,100.0],
 					"zrot": 180.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.3499999999999999,
-						"y_length": 1.57,
-						"x_coord": -0.6749999999999999,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 1,
 					"is_single": true
 				},
-				"195": {
+				"197": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 197,
@@ -4091,17 +2827,10 @@
 					"aim": [0.0,30.4209,100.0],
 					"zrot": 180.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.105,
-						"y_length": 1.57,
-						"x_coord": -0.5525,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 0,
 					"is_single": true
 				},
-				"196": {
+				"198": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 198,
@@ -4111,17 +2840,10 @@
 					"aim": [0.0,32.0009,100.0],
 					"zrot": 0.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.105,
-						"y_length": 1.57,
-						"x_coord": -0.5525,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 0,
 					"is_single": true
 				},
-				"197": {
+				"199": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 199,
@@ -4131,17 +2853,10 @@
 					"aim": [0.0,32.0009,100.0],
 					"zrot": 0.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.3499999999999999,
-						"y_length": 1.57,
-						"x_coord": -0.6749999999999999,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 1,
 					"is_single": true
 				},
-				"198": {
+				"200": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 200,
@@ -4151,17 +2866,10 @@
 					"aim": [0.0,32.0009,100.0],
 					"zrot": 180.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.3499999999999999,
-						"y_length": 1.57,
-						"x_coord": -0.6749999999999999,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 1,
 					"is_single": true
 				},
-				"199": {
+				"201": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 201,
@@ -4171,17 +2879,10 @@
 					"aim": [0.0,32.0009,100.0],
 					"zrot": 180.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.105,
-						"y_length": 1.57,
-						"x_coord": -0.5525,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 0,
 					"is_single": true
 				},
-				"200": {
+				"202": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 202,
@@ -4191,17 +2892,10 @@
 					"aim": [0.0,33.8643,100.0],
 					"zrot": 0.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.105,
-						"y_length": 1.57,
-						"x_coord": -0.5525,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 0,
 					"is_single": true
 				},
-				"201": {
+				"203": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 203,
@@ -4211,17 +2905,10 @@
 					"aim": [0.0,33.8643,100.0],
 					"zrot": 0.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.3499999999999999,
-						"y_length": 1.57,
-						"x_coord": -0.6749999999999999,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 1,
 					"is_single": true
 				},
-				"202": {
+				"204": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 204,
@@ -4231,17 +2918,10 @@
 					"aim": [0.0,33.8643,100.0],
 					"zrot": 180.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.3499999999999999,
-						"y_length": 1.57,
-						"x_coord": -0.6749999999999999,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 1,
 					"is_single": true
 				},
-				"203": {
+				"205": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 205,
@@ -4251,17 +2931,10 @@
 					"aim": [0.0,33.8643,100.0],
 					"zrot": 180.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.105,
-						"y_length": 1.57,
-						"x_coord": -0.5525,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 0,
 					"is_single": true
 				},
-				"204": {
+				"206": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 206,
@@ -4271,17 +2944,10 @@
 					"aim": [0.0,35.4443,100.0],
 					"zrot": 0.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.105,
-						"y_length": 1.57,
-						"x_coord": -0.5525,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 0,
 					"is_single": true
 				},
-				"205": {
+				"207": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 207,
@@ -4291,17 +2957,10 @@
 					"aim": [0.0,35.4443,100.0],
 					"zrot": 0.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.3499999999999999,
-						"y_length": 1.57,
-						"x_coord": -0.6749999999999999,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 1,
 					"is_single": true
 				},
-				"206": {
+				"208": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 208,
@@ -4311,17 +2970,10 @@
 					"aim": [0.0,35.4443,100.0],
 					"zrot": 180.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.3499999999999999,
-						"y_length": 1.57,
-						"x_coord": -0.6749999999999999,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 1,
 					"is_single": true
 				},
-				"207": {
+				"209": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 209,
@@ -4331,17 +2983,10 @@
 					"aim": [0.0,35.4443,100.0],
 					"zrot": 180.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.105,
-						"y_length": 1.57,
-						"x_coord": -0.5525,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 0,
 					"is_single": true
 				},
-				"208": {
+				"210": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 210,
@@ -4351,17 +2996,10 @@
 					"aim": [0.0,37.0243,100.0],
 					"zrot": 0.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.105,
-						"y_length": 1.57,
-						"x_coord": -0.5525,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 0,
 					"is_single": true
 				},
-				"209": {
+				"211": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 211,
@@ -4371,17 +3009,10 @@
 					"aim": [0.0,37.0243,100.0],
 					"zrot": 0.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.3499999999999999,
-						"y_length": 1.57,
-						"x_coord": -0.6749999999999999,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 1,
 					"is_single": true
 				},
-				"210": {
+				"212": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 212,
@@ -4391,17 +3022,10 @@
 					"aim": [0.0,37.0243,100.0],
 					"zrot": 180.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.3499999999999999,
-						"y_length": 1.57,
-						"x_coord": -0.6749999999999999,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 1,
 					"is_single": true
 				},
-				"211": {
+				"213": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 213,
@@ -4411,17 +3035,10 @@
 					"aim": [0.0,37.0243,100.0],
 					"zrot": 180.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.105,
-						"y_length": 1.57,
-						"x_coord": -0.5525,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 0,
 					"is_single": true
 				},
-				"212": {
+				"214": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 214,
@@ -4431,17 +3048,10 @@
 					"aim": [0.0,38.6043,100.0],
 					"zrot": 0.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.105,
-						"y_length": 1.57,
-						"x_coord": -0.5525,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 0,
 					"is_single": true
 				},
-				"213": {
+				"215": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 215,
@@ -4451,17 +3061,10 @@
 					"aim": [0.0,38.6043,100.0],
 					"zrot": 0.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.3499999999999999,
-						"y_length": 1.57,
-						"x_coord": -0.6749999999999999,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 1,
 					"is_single": true
 				},
-				"214": {
+				"216": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 216,
@@ -4471,17 +3074,10 @@
 					"aim": [0.0,38.6043,100.0],
 					"zrot": 180.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.3499999999999999,
-						"y_length": 1.57,
-						"x_coord": -0.6749999999999999,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 1,
 					"is_single": true
 				},
-				"215": {
+				"217": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 217,
@@ -4491,17 +3087,10 @@
 					"aim": [0.0,38.6043,100.0],
 					"zrot": 180.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.105,
-						"y_length": 1.57,
-						"x_coord": -0.5525,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 0,
 					"is_single": true
 				},
-				"216": {
+				"218": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 218,
@@ -4511,17 +3100,10 @@
 					"aim": [0.0,40.1843,100.0],
 					"zrot": 0.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.105,
-						"y_length": 1.57,
-						"x_coord": -0.5525,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 0,
 					"is_single": true
 				},
-				"217": {
+				"219": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 219,
@@ -4531,17 +3113,10 @@
 					"aim": [0.0,40.1843,100.0],
 					"zrot": 0.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.3499999999999999,
-						"y_length": 1.57,
-						"x_coord": -0.6749999999999999,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 1,
 					"is_single": true
 				},
-				"218": {
+				"220": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 220,
@@ -4551,17 +3126,10 @@
 					"aim": [0.0,40.1843,100.0],
 					"zrot": 180.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.3499999999999999,
-						"y_length": 1.57,
-						"x_coord": -0.6749999999999999,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 1,
 					"is_single": true
 				},
-				"219": {
+				"221": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 221,
@@ -4571,17 +3139,10 @@
 					"aim": [0.0,40.1843,100.0],
 					"zrot": 180.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.105,
-						"y_length": 1.57,
-						"x_coord": -0.5525,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 0,
 					"is_single": true
 				},
-				"220": {
+				"222": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 222,
@@ -4591,17 +3152,10 @@
 					"aim": [0.0,42.0477,100.0],
 					"zrot": 0.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.105,
-						"y_length": 1.57,
-						"x_coord": -0.5525,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 0,
 					"is_single": true
 				},
-				"221": {
+				"223": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 223,
@@ -4611,17 +3165,10 @@
 					"aim": [0.0,42.0477,100.0],
 					"zrot": 0.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.3499999999999999,
-						"y_length": 1.57,
-						"x_coord": -0.6749999999999999,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 1,
 					"is_single": true
 				},
-				"222": {
+				"224": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 224,
@@ -4631,17 +3178,10 @@
 					"aim": [0.0,42.0477,100.0],
 					"zrot": 180.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.3499999999999999,
-						"y_length": 1.57,
-						"x_coord": -0.6749999999999999,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 1,
 					"is_single": true
 				},
-				"223": {
+				"225": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 225,
@@ -4651,17 +3191,10 @@
 					"aim": [0.0,42.0477,100.0],
 					"zrot": 180.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.105,
-						"y_length": 1.57,
-						"x_coord": -0.5525,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 0,
 					"is_single": true
 				},
-				"224": {
+				"226": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 226,
@@ -4671,17 +3204,10 @@
 					"aim": [0.0,43.6277,100.0],
 					"zrot": 0.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.105,
-						"y_length": 1.57,
-						"x_coord": -0.5525,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 0,
 					"is_single": true
 				},
-				"225": {
+				"227": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 227,
@@ -4691,17 +3217,10 @@
 					"aim": [0.0,43.6277,100.0],
 					"zrot": 0.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.3499999999999999,
-						"y_length": 1.57,
-						"x_coord": -0.6749999999999999,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 1,
 					"is_single": true
 				},
-				"226": {
+				"228": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 228,
@@ -4711,17 +3230,10 @@
 					"aim": [0.0,43.6277,100.0],
 					"zrot": 180.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.3499999999999999,
-						"y_length": 1.57,
-						"x_coord": -0.6749999999999999,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 1,
 					"is_single": true
 				},
-				"227": {
+				"229": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 229,
@@ -4731,17 +3243,10 @@
 					"aim": [0.0,43.6277,100.0],
 					"zrot": 180.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.105,
-						"y_length": 1.57,
-						"x_coord": -0.5525,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 0,
 					"is_single": true
 				},
-				"228": {
+				"230": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 230,
@@ -4751,17 +3256,10 @@
 					"aim": [0.0,45.2077,100.0],
 					"zrot": 0.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.105,
-						"y_length": 1.57,
-						"x_coord": -0.5525,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 0,
 					"is_single": true
 				},
-				"229": {
+				"231": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 231,
@@ -4771,17 +3269,10 @@
 					"aim": [0.0,45.2077,100.0],
 					"zrot": 0.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.3499999999999999,
-						"y_length": 1.57,
-						"x_coord": -0.6749999999999999,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 1,
 					"is_single": true
 				},
-				"230": {
+				"232": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 232,
@@ -4791,17 +3282,10 @@
 					"aim": [0.0,45.2077,100.0],
 					"zrot": 180.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.3499999999999999,
-						"y_length": 1.57,
-						"x_coord": -0.6749999999999999,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 1,
 					"is_single": true
 				},
-				"231": {
+				"233": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 233,
@@ -4811,17 +3295,10 @@
 					"aim": [0.0,45.2077,100.0],
 					"zrot": 180.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.105,
-						"y_length": 1.57,
-						"x_coord": -0.5525,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 0,
 					"is_single": true
 				},
-				"232": {
+				"234": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 234,
@@ -4831,17 +3308,10 @@
 					"aim": [0.0,46.7877,100.0],
 					"zrot": 0.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.105,
-						"y_length": 1.57,
-						"x_coord": -0.5525,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 0,
 					"is_single": true
 				},
-				"233": {
+				"235": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 235,
@@ -4851,17 +3321,10 @@
 					"aim": [0.0,46.7877,100.0],
 					"zrot": 0.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.3499999999999999,
-						"y_length": 1.57,
-						"x_coord": -0.6749999999999999,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 1,
 					"is_single": true
 				},
-				"234": {
+				"236": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 236,
@@ -4871,17 +3334,10 @@
 					"aim": [0.0,46.7877,100.0],
 					"zrot": 180.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.3499999999999999,
-						"y_length": 1.57,
-						"x_coord": -0.6749999999999999,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 1,
 					"is_single": true
 				},
-				"235": {
+				"237": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 237,
@@ -4891,17 +3347,10 @@
 					"aim": [0.0,46.7877,100.0],
 					"zrot": 180.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.105,
-						"y_length": 1.57,
-						"x_coord": -0.5525,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 0,
 					"is_single": true
 				},
-				"236": {
+				"238": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 238,
@@ -4911,17 +3360,10 @@
 					"aim": [0.0,48.3677,100.0],
 					"zrot": 0.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.105,
-						"y_length": 1.57,
-						"x_coord": -0.5525,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 0,
 					"is_single": true
 				},
-				"237": {
+				"239": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 239,
@@ -4931,17 +3373,10 @@
 					"aim": [0.0,48.3677,100.0],
 					"zrot": 0.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.3499999999999999,
-						"y_length": 1.57,
-						"x_coord": -0.6749999999999999,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 1,
 					"is_single": true
 				},
-				"238": {
+				"240": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 240,
@@ -4951,17 +3386,10 @@
 					"aim": [0.0,48.3677,100.0],
 					"zrot": 180.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.3499999999999999,
-						"y_length": 1.57,
-						"x_coord": -0.6749999999999999,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 1,
 					"is_single": true
 				},
-				"239": {
+				"241": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 241,
@@ -4971,17 +3399,10 @@
 					"aim": [0.0,48.3677,100.0],
 					"zrot": 180.0,
 					"opt_id": 0,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 1.105,
-						"y_length": 1.57,
-						"x_coord": -0.5525,
-						"y_coord": -0.785
-					},
-					"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.33557,"vertex_curv_y": 0.0},
+					"geom_id": 0,
 					"is_single": true
 				},
-				"240": {
+				"242": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 242,
@@ -4991,17 +3412,10 @@
 					"aim": [0.0,-49.0956,100.05999988000023],
 					"zrot": 0.0,
 					"opt_id": 1,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 0.11999976000048,
-						"y_length": 0.1143,
-						"x_coord": -0.05999988000024,
-						"y_coord": -0.05715
-					},
-					"surface": {"surface_type": "CYLINDER","radius": 0.05999988000024},
+					"geom_id": 2,
 					"is_single": true
 				},
-				"241": {
+				"243": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 243,
@@ -5011,17 +3425,10 @@
 					"aim": [0.0,-45.061,100.05999988000023],
 					"zrot": 0.0,
 					"opt_id": 1,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 0.11999976000048,
-						"y_length": 0.2286,
-						"x_coord": -0.05999988000024,
-						"y_coord": -0.1143
-					},
-					"surface": {"surface_type": "CYLINDER","radius": 0.05999988000024},
+					"geom_id": 3,
 					"is_single": true
 				},
-				"242": {
+				"244": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 244,
@@ -5031,17 +3438,10 @@
 					"aim": [0.0,-40.9693,100.05999988000023],
 					"zrot": 0.0,
 					"opt_id": 1,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 0.11999976000048,
-						"y_length": 0.2286,
-						"x_coord": -0.05999988000024,
-						"y_coord": -0.1143
-					},
-					"surface": {"surface_type": "CYLINDER","radius": 0.05999988000024},
+					"geom_id": 3,
 					"is_single": true
 				},
-				"243": {
+				"245": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 245,
@@ -5051,17 +3451,10 @@
 					"aim": [0.0,-36.8776,100.05999988000023],
 					"zrot": 0.0,
 					"opt_id": 1,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 0.11999976000048,
-						"y_length": 0.2286,
-						"x_coord": -0.05999988000024,
-						"y_coord": -0.1143
-					},
-					"surface": {"surface_type": "CYLINDER","radius": 0.05999988000024},
+					"geom_id": 3,
 					"is_single": true
 				},
-				"244": {
+				"246": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 246,
@@ -5071,17 +3464,10 @@
 					"aim": [0.0,-32.7859,100.05999988000023],
 					"zrot": 0.0,
 					"opt_id": 1,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 0.11999976000048,
-						"y_length": 0.2286,
-						"x_coord": -0.05999988000024,
-						"y_coord": -0.1143
-					},
-					"surface": {"surface_type": "CYLINDER","radius": 0.05999988000024},
+					"geom_id": 3,
 					"is_single": true
 				},
-				"245": {
+				"247": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 247,
@@ -5091,17 +3477,10 @@
 					"aim": [0.0,-28.6942,100.05999988000023],
 					"zrot": 0.0,
 					"opt_id": 1,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 0.11999976000048,
-						"y_length": 0.2286,
-						"x_coord": -0.05999988000024,
-						"y_coord": -0.1143
-					},
-					"surface": {"surface_type": "CYLINDER","radius": 0.05999988000024},
+					"geom_id": 3,
 					"is_single": true
 				},
-				"246": {
+				"248": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 248,
@@ -5111,17 +3490,10 @@
 					"aim": [0.0,-24.6025,100.05999988000023],
 					"zrot": 0.0,
 					"opt_id": 1,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 0.11999976000048,
-						"y_length": 0.2286,
-						"x_coord": -0.05999988000024,
-						"y_coord": -0.1143
-					},
-					"surface": {"surface_type": "CYLINDER","radius": 0.05999988000024},
+					"geom_id": 3,
 					"is_single": true
 				},
-				"247": {
+				"249": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 249,
@@ -5131,17 +3503,10 @@
 					"aim": [0.0,-20.5108,100.05999988000023],
 					"zrot": 0.0,
 					"opt_id": 1,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 0.11999976000048,
-						"y_length": 0.2286,
-						"x_coord": -0.05999988000024,
-						"y_coord": -0.1143
-					},
-					"surface": {"surface_type": "CYLINDER","radius": 0.05999988000024},
+					"geom_id": 3,
 					"is_single": true
 				},
-				"248": {
+				"250": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 250,
@@ -5151,17 +3516,10 @@
 					"aim": [0.0,-16.4191,100.05999988000023],
 					"zrot": 0.0,
 					"opt_id": 1,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 0.11999976000048,
-						"y_length": 0.2286,
-						"x_coord": -0.05999988000024,
-						"y_coord": -0.1143
-					},
-					"surface": {"surface_type": "CYLINDER","radius": 0.05999988000024},
+					"geom_id": 3,
 					"is_single": true
 				},
-				"249": {
+				"251": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 251,
@@ -5171,17 +3529,10 @@
 					"aim": [0.0,-12.3274,100.05999988000023],
 					"zrot": 0.0,
 					"opt_id": 1,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 0.11999976000048,
-						"y_length": 0.2286,
-						"x_coord": -0.05999988000024,
-						"y_coord": -0.1143
-					},
-					"surface": {"surface_type": "CYLINDER","radius": 0.05999988000024},
+					"geom_id": 3,
 					"is_single": true
 				},
-				"250": {
+				"252": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 252,
@@ -5191,17 +3542,10 @@
 					"aim": [0.0,-8.2357,100.05999988000023],
 					"zrot": 0.0,
 					"opt_id": 1,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 0.11999976000048,
-						"y_length": 0.2286,
-						"x_coord": -0.05999988000024,
-						"y_coord": -0.1143
-					},
-					"surface": {"surface_type": "CYLINDER","radius": 0.05999988000024},
+					"geom_id": 3,
 					"is_single": true
 				},
-				"251": {
+				"253": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 253,
@@ -5211,17 +3555,10 @@
 					"aim": [0.0,-4.144,100.05999988000023],
 					"zrot": 0.0,
 					"opt_id": 1,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 0.11999976000048,
-						"y_length": 0.2286,
-						"x_coord": -0.05999988000024,
-						"y_coord": -0.1143
-					},
-					"surface": {"surface_type": "CYLINDER","radius": 0.05999988000024},
+					"geom_id": 3,
 					"is_single": true
 				},
-				"252": {
+				"254": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 254,
@@ -5231,17 +3568,10 @@
 					"aim": [0.0,-0.10945,100.05999988000023],
 					"zrot": 0.0,
 					"opt_id": 1,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 0.11999976000048,
-						"y_length": 0.1143,
-						"x_coord": -0.05999988000024,
-						"y_coord": -0.05715
-					},
-					"surface": {"surface_type": "CYLINDER","radius": 0.05999988000024},
+					"geom_id": 2,
 					"is_single": true
 				},
-				"253": {
+				"255": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 255,
@@ -5251,17 +3581,10 @@
 					"aim": [0.0,0.10945,100.05999988000023],
 					"zrot": 0.0,
 					"opt_id": 1,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 0.11999976000048,
-						"y_length": 0.1143,
-						"x_coord": -0.05999988000024,
-						"y_coord": -0.05715
-					},
-					"surface": {"surface_type": "CYLINDER","radius": 0.05999988000024},
+					"geom_id": 2,
 					"is_single": true
 				},
-				"254": {
+				"256": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 256,
@@ -5271,17 +3594,10 @@
 					"aim": [0.0,4.144,100.05999988000023],
 					"zrot": 0.0,
 					"opt_id": 1,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 0.11999976000048,
-						"y_length": 0.2286,
-						"x_coord": -0.05999988000024,
-						"y_coord": -0.1143
-					},
-					"surface": {"surface_type": "CYLINDER","radius": 0.05999988000024},
+					"geom_id": 3,
 					"is_single": true
 				},
-				"255": {
+				"257": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 257,
@@ -5291,17 +3607,10 @@
 					"aim": [0.0,8.2357,100.05999988000023],
 					"zrot": 0.0,
 					"opt_id": 1,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 0.11999976000048,
-						"y_length": 0.2286,
-						"x_coord": -0.05999988000024,
-						"y_coord": -0.1143
-					},
-					"surface": {"surface_type": "CYLINDER","radius": 0.05999988000024},
+					"geom_id": 3,
 					"is_single": true
 				},
-				"256": {
+				"258": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 258,
@@ -5311,17 +3620,10 @@
 					"aim": [0.0,12.3274,100.05999988000023],
 					"zrot": 0.0,
 					"opt_id": 1,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 0.11999976000048,
-						"y_length": 0.2286,
-						"x_coord": -0.05999988000024,
-						"y_coord": -0.1143
-					},
-					"surface": {"surface_type": "CYLINDER","radius": 0.05999988000024},
+					"geom_id": 3,
 					"is_single": true
 				},
-				"257": {
+				"259": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 259,
@@ -5331,17 +3633,10 @@
 					"aim": [0.0,16.4191,100.05999988000023],
 					"zrot": 0.0,
 					"opt_id": 1,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 0.11999976000048,
-						"y_length": 0.2286,
-						"x_coord": -0.05999988000024,
-						"y_coord": -0.1143
-					},
-					"surface": {"surface_type": "CYLINDER","radius": 0.05999988000024},
+					"geom_id": 3,
 					"is_single": true
 				},
-				"258": {
+				"260": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 260,
@@ -5351,17 +3646,10 @@
 					"aim": [0.0,20.5108,100.05999988000023],
 					"zrot": 0.0,
 					"opt_id": 1,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 0.11999976000048,
-						"y_length": 0.2286,
-						"x_coord": -0.05999988000024,
-						"y_coord": -0.1143
-					},
-					"surface": {"surface_type": "CYLINDER","radius": 0.05999988000024},
+					"geom_id": 3,
 					"is_single": true
 				},
-				"259": {
+				"261": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 261,
@@ -5371,17 +3659,10 @@
 					"aim": [0.0,24.6025,100.05999988000023],
 					"zrot": 0.0,
 					"opt_id": 1,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 0.11999976000048,
-						"y_length": 0.2286,
-						"x_coord": -0.05999988000024,
-						"y_coord": -0.1143
-					},
-					"surface": {"surface_type": "CYLINDER","radius": 0.05999988000024},
+					"geom_id": 3,
 					"is_single": true
 				},
-				"260": {
+				"262": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 262,
@@ -5391,17 +3672,10 @@
 					"aim": [0.0,28.6942,100.05999988000023],
 					"zrot": 0.0,
 					"opt_id": 1,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 0.11999976000048,
-						"y_length": 0.2286,
-						"x_coord": -0.05999988000024,
-						"y_coord": -0.1143
-					},
-					"surface": {"surface_type": "CYLINDER","radius": 0.05999988000024},
+					"geom_id": 3,
 					"is_single": true
 				},
-				"261": {
+				"263": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 263,
@@ -5411,17 +3685,10 @@
 					"aim": [0.0,32.7859,100.05999988000023],
 					"zrot": 0.0,
 					"opt_id": 1,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 0.11999976000048,
-						"y_length": 0.2286,
-						"x_coord": -0.05999988000024,
-						"y_coord": -0.1143
-					},
-					"surface": {"surface_type": "CYLINDER","radius": 0.05999988000024},
+					"geom_id": 3,
 					"is_single": true
 				},
-				"262": {
+				"264": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 264,
@@ -5431,17 +3698,10 @@
 					"aim": [0.0,36.8776,100.05999988000023],
 					"zrot": 0.0,
 					"opt_id": 1,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 0.11999976000048,
-						"y_length": 0.2286,
-						"x_coord": -0.05999988000024,
-						"y_coord": -0.1143
-					},
-					"surface": {"surface_type": "CYLINDER","radius": 0.05999988000024},
+					"geom_id": 3,
 					"is_single": true
 				},
-				"263": {
+				"265": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 265,
@@ -5451,17 +3711,10 @@
 					"aim": [0.0,40.9693,100.05999988000023],
 					"zrot": 0.0,
 					"opt_id": 1,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 0.11999976000048,
-						"y_length": 0.2286,
-						"x_coord": -0.05999988000024,
-						"y_coord": -0.1143
-					},
-					"surface": {"surface_type": "CYLINDER","radius": 0.05999988000024},
+					"geom_id": 3,
 					"is_single": true
 				},
-				"264": {
+				"266": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 266,
@@ -5471,17 +3724,10 @@
 					"aim": [0.0,45.061,100.05999988000023],
 					"zrot": 0.0,
 					"opt_id": 1,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 0.11999976000048,
-						"y_length": 0.2286,
-						"x_coord": -0.05999988000024,
-						"y_coord": -0.1143
-					},
-					"surface": {"surface_type": "CYLINDER","radius": 0.05999988000024},
+					"geom_id": 3,
 					"is_single": true
 				},
-				"265": {
+				"267": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 267,
@@ -5491,17 +3737,10 @@
 					"aim": [0.0,49.0956,100.05999988000023],
 					"zrot": 0.0,
 					"opt_id": 1,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 0.11999976000048,
-						"y_length": 0.1143,
-						"x_coord": -0.05999988000024,
-						"y_coord": -0.05715
-					},
-					"surface": {"surface_type": "CYLINDER","radius": 0.05999988000024},
+					"geom_id": 2,
 					"is_single": true
 				},
-				"266": {
+				"268": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 268,
@@ -5511,17 +3750,10 @@
 					"aim": [0.0,-49.1089,100.0625],
 					"zrot": 0.0,
 					"opt_id": 1,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 0.125,
-						"y_length": 0.0818,
-						"x_coord": -0.0625,
-						"y_coord": -0.0409
-					},
-					"surface": {"surface_type": "CYLINDER","radius": 0.0625},
+					"geom_id": 4,
 					"is_single": true
 				},
-				"267": {
+				"269": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 269,
@@ -5531,17 +3763,10 @@
 					"aim": [0.0,-45.061,100.0625],
 					"zrot": 0.0,
 					"opt_id": 1,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 0.125,
-						"y_length": 0.1636,
-						"x_coord": -0.0625,
-						"y_coord": -0.0818
-					},
-					"surface": {"surface_type": "CYLINDER","radius": 0.0625},
+					"geom_id": 5,
 					"is_single": true
 				},
-				"268": {
+				"270": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 270,
@@ -5551,17 +3776,10 @@
 					"aim": [0.0,-40.9693,100.0625],
 					"zrot": 0.0,
 					"opt_id": 1,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 0.125,
-						"y_length": 0.1636,
-						"x_coord": -0.0625,
-						"y_coord": -0.0818
-					},
-					"surface": {"surface_type": "CYLINDER","radius": 0.0625},
+					"geom_id": 5,
 					"is_single": true
 				},
-				"269": {
+				"271": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 271,
@@ -5571,17 +3789,10 @@
 					"aim": [0.0,-36.8776,100.0625],
 					"zrot": 0.0,
 					"opt_id": 1,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 0.125,
-						"y_length": 0.1636,
-						"x_coord": -0.0625,
-						"y_coord": -0.0818
-					},
-					"surface": {"surface_type": "CYLINDER","radius": 0.0625},
+					"geom_id": 5,
 					"is_single": true
 				},
-				"270": {
+				"272": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 272,
@@ -5591,17 +3802,10 @@
 					"aim": [0.0,-32.7859,100.0625],
 					"zrot": 0.0,
 					"opt_id": 1,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 0.125,
-						"y_length": 0.1636,
-						"x_coord": -0.0625,
-						"y_coord": -0.0818
-					},
-					"surface": {"surface_type": "CYLINDER","radius": 0.0625},
+					"geom_id": 5,
 					"is_single": true
 				},
-				"271": {
+				"273": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 273,
@@ -5611,17 +3815,10 @@
 					"aim": [0.0,-28.6942,100.0625],
 					"zrot": 0.0,
 					"opt_id": 1,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 0.125,
-						"y_length": 0.1636,
-						"x_coord": -0.0625,
-						"y_coord": -0.0818
-					},
-					"surface": {"surface_type": "CYLINDER","radius": 0.0625},
+					"geom_id": 5,
 					"is_single": true
 				},
-				"272": {
+				"274": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 274,
@@ -5631,17 +3828,10 @@
 					"aim": [0.0,-24.6025,100.0625],
 					"zrot": 0.0,
 					"opt_id": 1,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 0.125,
-						"y_length": 0.1636,
-						"x_coord": -0.0625,
-						"y_coord": -0.0818
-					},
-					"surface": {"surface_type": "CYLINDER","radius": 0.0625},
+					"geom_id": 5,
 					"is_single": true
 				},
-				"273": {
+				"275": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 275,
@@ -5651,17 +3841,10 @@
 					"aim": [0.0,-20.5108,100.0625],
 					"zrot": 0.0,
 					"opt_id": 1,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 0.125,
-						"y_length": 0.1636,
-						"x_coord": -0.0625,
-						"y_coord": -0.0818
-					},
-					"surface": {"surface_type": "CYLINDER","radius": 0.0625},
+					"geom_id": 5,
 					"is_single": true
 				},
-				"274": {
+				"276": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 276,
@@ -5671,17 +3854,10 @@
 					"aim": [0.0,-16.4191,100.0625],
 					"zrot": 0.0,
 					"opt_id": 1,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 0.125,
-						"y_length": 0.1636,
-						"x_coord": -0.0625,
-						"y_coord": -0.0818
-					},
-					"surface": {"surface_type": "CYLINDER","radius": 0.0625},
+					"geom_id": 5,
 					"is_single": true
 				},
-				"275": {
+				"277": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 277,
@@ -5691,17 +3867,10 @@
 					"aim": [0.0,-12.3274,100.0625],
 					"zrot": 0.0,
 					"opt_id": 1,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 0.125,
-						"y_length": 0.1636,
-						"x_coord": -0.0625,
-						"y_coord": -0.0818
-					},
-					"surface": {"surface_type": "CYLINDER","radius": 0.0625},
+					"geom_id": 5,
 					"is_single": true
 				},
-				"276": {
+				"278": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 278,
@@ -5711,17 +3880,10 @@
 					"aim": [0.0,-8.2357,100.0625],
 					"zrot": 0.0,
 					"opt_id": 1,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 0.125,
-						"y_length": 0.1636,
-						"x_coord": -0.0625,
-						"y_coord": -0.0818
-					},
-					"surface": {"surface_type": "CYLINDER","radius": 0.0625},
+					"geom_id": 5,
 					"is_single": true
 				},
-				"277": {
+				"279": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 279,
@@ -5731,17 +3893,10 @@
 					"aim": [0.0,-4.144,100.0625],
 					"zrot": 0.0,
 					"opt_id": 1,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 0.125,
-						"y_length": 0.1636,
-						"x_coord": -0.0625,
-						"y_coord": -0.0818
-					},
-					"surface": {"surface_type": "CYLINDER","radius": 0.0625},
+					"geom_id": 5,
 					"is_single": true
 				},
-				"278": {
+				"280": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 280,
@@ -5751,17 +3906,10 @@
 					"aim": [0.0,-0.0961,100.0625],
 					"zrot": 0.0,
 					"opt_id": 1,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 0.125,
-						"y_length": 0.0818,
-						"x_coord": -0.0625,
-						"y_coord": -0.0409
-					},
-					"surface": {"surface_type": "CYLINDER","radius": 0.0625},
+					"geom_id": 4,
 					"is_single": true
 				},
-				"279": {
+				"281": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 281,
@@ -5771,17 +3919,10 @@
 					"aim": [0.0,0.0961,100.0625],
 					"zrot": 0.0,
 					"opt_id": 1,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 0.125,
-						"y_length": 0.0818,
-						"x_coord": -0.0625,
-						"y_coord": -0.0409
-					},
-					"surface": {"surface_type": "CYLINDER","radius": 0.0625},
+					"geom_id": 4,
 					"is_single": true
 				},
-				"280": {
+				"282": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 282,
@@ -5791,17 +3932,10 @@
 					"aim": [0.0,4.144,100.0625],
 					"zrot": 0.0,
 					"opt_id": 1,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 0.125,
-						"y_length": 0.1636,
-						"x_coord": -0.0625,
-						"y_coord": -0.0818
-					},
-					"surface": {"surface_type": "CYLINDER","radius": 0.0625},
+					"geom_id": 5,
 					"is_single": true
 				},
-				"281": {
+				"283": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 283,
@@ -5811,17 +3945,10 @@
 					"aim": [0.0,8.2357,100.0625],
 					"zrot": 0.0,
 					"opt_id": 1,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 0.125,
-						"y_length": 0.1636,
-						"x_coord": -0.0625,
-						"y_coord": -0.0818
-					},
-					"surface": {"surface_type": "CYLINDER","radius": 0.0625},
+					"geom_id": 5,
 					"is_single": true
 				},
-				"282": {
+				"284": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 284,
@@ -5831,17 +3958,10 @@
 					"aim": [0.0,12.3274,100.0625],
 					"zrot": 0.0,
 					"opt_id": 1,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 0.125,
-						"y_length": 0.1636,
-						"x_coord": -0.0625,
-						"y_coord": -0.0818
-					},
-					"surface": {"surface_type": "CYLINDER","radius": 0.0625},
+					"geom_id": 5,
 					"is_single": true
 				},
-				"283": {
+				"285": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 285,
@@ -5851,17 +3971,10 @@
 					"aim": [0.0,16.4191,100.0625],
 					"zrot": 0.0,
 					"opt_id": 1,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 0.125,
-						"y_length": 0.1636,
-						"x_coord": -0.0625,
-						"y_coord": -0.0818
-					},
-					"surface": {"surface_type": "CYLINDER","radius": 0.0625},
+					"geom_id": 5,
 					"is_single": true
 				},
-				"284": {
+				"286": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 286,
@@ -5871,17 +3984,10 @@
 					"aim": [0.0,20.5108,100.0625],
 					"zrot": 0.0,
 					"opt_id": 1,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 0.125,
-						"y_length": 0.1636,
-						"x_coord": -0.0625,
-						"y_coord": -0.0818
-					},
-					"surface": {"surface_type": "CYLINDER","radius": 0.0625},
+					"geom_id": 5,
 					"is_single": true
 				},
-				"285": {
+				"287": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 287,
@@ -5891,17 +3997,10 @@
 					"aim": [0.0,24.6025,100.0625],
 					"zrot": 0.0,
 					"opt_id": 1,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 0.125,
-						"y_length": 0.1636,
-						"x_coord": -0.0625,
-						"y_coord": -0.0818
-					},
-					"surface": {"surface_type": "CYLINDER","radius": 0.0625},
+					"geom_id": 5,
 					"is_single": true
 				},
-				"286": {
+				"288": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 288,
@@ -5911,17 +4010,10 @@
 					"aim": [0.0,28.6942,100.0625],
 					"zrot": 0.0,
 					"opt_id": 1,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 0.125,
-						"y_length": 0.1636,
-						"x_coord": -0.0625,
-						"y_coord": -0.0818
-					},
-					"surface": {"surface_type": "CYLINDER","radius": 0.0625},
+					"geom_id": 5,
 					"is_single": true
 				},
-				"287": {
+				"289": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 289,
@@ -5931,17 +4023,10 @@
 					"aim": [0.0,32.7859,100.0625],
 					"zrot": 0.0,
 					"opt_id": 1,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 0.125,
-						"y_length": 0.1636,
-						"x_coord": -0.0625,
-						"y_coord": -0.0818
-					},
-					"surface": {"surface_type": "CYLINDER","radius": 0.0625},
+					"geom_id": 5,
 					"is_single": true
 				},
-				"288": {
+				"290": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 290,
@@ -5951,17 +4036,10 @@
 					"aim": [0.0,36.8776,100.0625],
 					"zrot": 0.0,
 					"opt_id": 1,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 0.125,
-						"y_length": 0.1636,
-						"x_coord": -0.0625,
-						"y_coord": -0.0818
-					},
-					"surface": {"surface_type": "CYLINDER","radius": 0.0625},
+					"geom_id": 5,
 					"is_single": true
 				},
-				"289": {
+				"291": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 291,
@@ -5971,17 +4049,10 @@
 					"aim": [0.0,40.9693,100.0625],
 					"zrot": 0.0,
 					"opt_id": 1,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 0.125,
-						"y_length": 0.1636,
-						"x_coord": -0.0625,
-						"y_coord": -0.0818
-					},
-					"surface": {"surface_type": "CYLINDER","radius": 0.0625},
+					"geom_id": 5,
 					"is_single": true
 				},
-				"290": {
+				"292": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 292,
@@ -5991,17 +4062,10 @@
 					"aim": [0.0,45.061,100.0625],
 					"zrot": 0.0,
 					"opt_id": 1,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 0.125,
-						"y_length": 0.1636,
-						"x_coord": -0.0625,
-						"y_coord": -0.0818
-					},
-					"surface": {"surface_type": "CYLINDER","radius": 0.0625},
+					"geom_id": 5,
 					"is_single": true
 				},
-				"291": {
+				"293": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 293,
@@ -6011,17 +4075,10 @@
 					"aim": [0.0,49.1089,100.0625],
 					"zrot": 0.0,
 					"opt_id": 1,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 0.125,
-						"y_length": 0.0818,
-						"x_coord": -0.0625,
-						"y_coord": -0.0409
-					},
-					"surface": {"surface_type": "CYLINDER","radius": 0.0625},
+					"geom_id": 4,
 					"is_single": true
 				},
-				"292": {
+				"294": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 294,
@@ -6031,17 +4088,10 @@
 					"aim": [0.0,-47.1069,100.0625],
 					"zrot": 0.0,
 					"opt_id": 2,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 0.125,
-						"y_length": 3.928,
-						"x_coord": -0.0625,
-						"y_coord": -1.964
-					},
-					"surface": {"surface_type": "CYLINDER","radius": 0.0625},
+					"geom_id": 6,
 					"is_single": true
 				},
-				"293": {
+				"295": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 295,
@@ -6051,17 +4101,10 @@
 					"aim": [0.0,-43.0151,100.0625],
 					"zrot": 0.0,
 					"opt_id": 2,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 0.125,
-						"y_length": 3.928,
-						"x_coord": -0.0625,
-						"y_coord": -1.964
-					},
-					"surface": {"surface_type": "CYLINDER","radius": 0.0625},
+					"geom_id": 6,
 					"is_single": true
 				},
-				"294": {
+				"296": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 296,
@@ -6071,17 +4114,10 @@
 					"aim": [0.0,-38.9235,100.0625],
 					"zrot": 0.0,
 					"opt_id": 2,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 0.125,
-						"y_length": 3.928,
-						"x_coord": -0.0625,
-						"y_coord": -1.964
-					},
-					"surface": {"surface_type": "CYLINDER","radius": 0.0625},
+					"geom_id": 6,
 					"is_single": true
 				},
-				"295": {
+				"297": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 297,
@@ -6091,17 +4127,10 @@
 					"aim": [0.0,-34.8318,100.0625],
 					"zrot": 0.0,
 					"opt_id": 2,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 0.125,
-						"y_length": 3.928,
-						"x_coord": -0.0625,
-						"y_coord": -1.964
-					},
-					"surface": {"surface_type": "CYLINDER","radius": 0.0625},
+					"geom_id": 6,
 					"is_single": true
 				},
-				"296": {
+				"298": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 298,
@@ -6111,17 +4140,10 @@
 					"aim": [0.0,-30.7401,100.0625],
 					"zrot": 0.0,
 					"opt_id": 2,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 0.125,
-						"y_length": 3.928,
-						"x_coord": -0.0625,
-						"y_coord": -1.964
-					},
-					"surface": {"surface_type": "CYLINDER","radius": 0.0625},
+					"geom_id": 6,
 					"is_single": true
 				},
-				"297": {
+				"299": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 299,
@@ -6131,17 +4153,10 @@
 					"aim": [0.0,-26.6484,100.0625],
 					"zrot": 0.0,
 					"opt_id": 2,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 0.125,
-						"y_length": 3.928,
-						"x_coord": -0.0625,
-						"y_coord": -1.964
-					},
-					"surface": {"surface_type": "CYLINDER","radius": 0.0625},
+					"geom_id": 6,
 					"is_single": true
 				},
-				"298": {
+				"300": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 300,
@@ -6151,17 +4166,10 @@
 					"aim": [0.0,-22.5567,100.0625],
 					"zrot": 0.0,
 					"opt_id": 2,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 0.125,
-						"y_length": 3.928,
-						"x_coord": -0.0625,
-						"y_coord": -1.964
-					},
-					"surface": {"surface_type": "CYLINDER","radius": 0.0625},
+					"geom_id": 6,
 					"is_single": true
 				},
-				"299": {
+				"301": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 301,
@@ -6171,17 +4179,10 @@
 					"aim": [0.0,-18.465,100.0625],
 					"zrot": 0.0,
 					"opt_id": 2,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 0.125,
-						"y_length": 3.928,
-						"x_coord": -0.0625,
-						"y_coord": -1.964
-					},
-					"surface": {"surface_type": "CYLINDER","radius": 0.0625},
+					"geom_id": 6,
 					"is_single": true
 				},
-				"300": {
+				"302": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 302,
@@ -6191,17 +4192,10 @@
 					"aim": [0.0,-14.3733,100.0625],
 					"zrot": 0.0,
 					"opt_id": 2,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 0.125,
-						"y_length": 3.928,
-						"x_coord": -0.0625,
-						"y_coord": -1.964
-					},
-					"surface": {"surface_type": "CYLINDER","radius": 0.0625},
+					"geom_id": 6,
 					"is_single": true
 				},
-				"301": {
+				"303": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 303,
@@ -6211,17 +4205,10 @@
 					"aim": [0.0,-10.2815,100.0625],
 					"zrot": 0.0,
 					"opt_id": 2,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 0.125,
-						"y_length": 3.928,
-						"x_coord": -0.0625,
-						"y_coord": -1.964
-					},
-					"surface": {"surface_type": "CYLINDER","radius": 0.0625},
+					"geom_id": 6,
 					"is_single": true
 				},
-				"302": {
+				"304": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 304,
@@ -6231,17 +4218,10 @@
 					"aim": [0.0,-6.18985,100.0625],
 					"zrot": 0.0,
 					"opt_id": 2,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 0.125,
-						"y_length": 3.928,
-						"x_coord": -0.0625,
-						"y_coord": -1.964
-					},
-					"surface": {"surface_type": "CYLINDER","radius": 0.0625},
+					"geom_id": 6,
 					"is_single": true
 				},
-				"303": {
+				"305": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 305,
@@ -6251,17 +4231,10 @@
 					"aim": [0.0,-2.09815,100.0625],
 					"zrot": 0.0,
 					"opt_id": 2,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 0.125,
-						"y_length": 3.928,
-						"x_coord": -0.0625,
-						"y_coord": -1.964
-					},
-					"surface": {"surface_type": "CYLINDER","radius": 0.0625},
+					"geom_id": 6,
 					"is_single": true
 				},
-				"304": {
+				"306": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 306,
@@ -6271,17 +4244,10 @@
 					"aim": [0.0,2.09815,100.0625],
 					"zrot": 0.0,
 					"opt_id": 2,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 0.125,
-						"y_length": 3.928,
-						"x_coord": -0.0625,
-						"y_coord": -1.964
-					},
-					"surface": {"surface_type": "CYLINDER","radius": 0.0625},
+					"geom_id": 6,
 					"is_single": true
 				},
-				"305": {
+				"307": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 307,
@@ -6291,17 +4257,10 @@
 					"aim": [0.0,6.18985,100.0625],
 					"zrot": 0.0,
 					"opt_id": 2,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 0.125,
-						"y_length": 3.928,
-						"x_coord": -0.0625,
-						"y_coord": -1.964
-					},
-					"surface": {"surface_type": "CYLINDER","radius": 0.0625},
+					"geom_id": 6,
 					"is_single": true
 				},
-				"306": {
+				"308": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 308,
@@ -6311,17 +4270,10 @@
 					"aim": [0.0,10.2815,100.0625],
 					"zrot": 0.0,
 					"opt_id": 2,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 0.125,
-						"y_length": 3.928,
-						"x_coord": -0.0625,
-						"y_coord": -1.964
-					},
-					"surface": {"surface_type": "CYLINDER","radius": 0.0625},
+					"geom_id": 6,
 					"is_single": true
 				},
-				"307": {
+				"309": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 309,
@@ -6331,17 +4283,10 @@
 					"aim": [0.0,14.3733,100.0625],
 					"zrot": 0.0,
 					"opt_id": 2,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 0.125,
-						"y_length": 3.928,
-						"x_coord": -0.0625,
-						"y_coord": -1.964
-					},
-					"surface": {"surface_type": "CYLINDER","radius": 0.0625},
+					"geom_id": 6,
 					"is_single": true
 				},
-				"308": {
+				"310": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 310,
@@ -6351,17 +4296,10 @@
 					"aim": [0.0,18.465,100.0625],
 					"zrot": 0.0,
 					"opt_id": 2,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 0.125,
-						"y_length": 3.928,
-						"x_coord": -0.0625,
-						"y_coord": -1.964
-					},
-					"surface": {"surface_type": "CYLINDER","radius": 0.0625},
+					"geom_id": 6,
 					"is_single": true
 				},
-				"309": {
+				"311": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 311,
@@ -6371,17 +4309,10 @@
 					"aim": [0.0,22.5567,100.0625],
 					"zrot": 0.0,
 					"opt_id": 2,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 0.125,
-						"y_length": 3.928,
-						"x_coord": -0.0625,
-						"y_coord": -1.964
-					},
-					"surface": {"surface_type": "CYLINDER","radius": 0.0625},
+					"geom_id": 6,
 					"is_single": true
 				},
-				"310": {
+				"312": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 312,
@@ -6391,17 +4322,10 @@
 					"aim": [0.0,26.6484,100.0625],
 					"zrot": 0.0,
 					"opt_id": 2,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 0.125,
-						"y_length": 3.928,
-						"x_coord": -0.0625,
-						"y_coord": -1.964
-					},
-					"surface": {"surface_type": "CYLINDER","radius": 0.0625},
+					"geom_id": 6,
 					"is_single": true
 				},
-				"311": {
+				"313": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 313,
@@ -6411,17 +4335,10 @@
 					"aim": [0.0,30.7401,100.0625],
 					"zrot": 0.0,
 					"opt_id": 2,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 0.125,
-						"y_length": 3.928,
-						"x_coord": -0.0625,
-						"y_coord": -1.964
-					},
-					"surface": {"surface_type": "CYLINDER","radius": 0.0625},
+					"geom_id": 6,
 					"is_single": true
 				},
-				"312": {
+				"314": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 314,
@@ -6431,17 +4348,10 @@
 					"aim": [0.0,34.8318,100.0625],
 					"zrot": 0.0,
 					"opt_id": 2,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 0.125,
-						"y_length": 3.928,
-						"x_coord": -0.0625,
-						"y_coord": -1.964
-					},
-					"surface": {"surface_type": "CYLINDER","radius": 0.0625},
+					"geom_id": 6,
 					"is_single": true
 				},
-				"313": {
+				"315": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 315,
@@ -6451,17 +4361,10 @@
 					"aim": [0.0,38.9235,100.0625],
 					"zrot": 0.0,
 					"opt_id": 2,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 0.125,
-						"y_length": 3.928,
-						"x_coord": -0.0625,
-						"y_coord": -1.964
-					},
-					"surface": {"surface_type": "CYLINDER","radius": 0.0625},
+					"geom_id": 6,
 					"is_single": true
 				},
-				"314": {
+				"316": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 316,
@@ -6471,17 +4374,10 @@
 					"aim": [0.0,43.0151,100.0625],
 					"zrot": 0.0,
 					"opt_id": 2,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 0.125,
-						"y_length": 3.928,
-						"x_coord": -0.0625,
-						"y_coord": -1.964
-					},
-					"surface": {"surface_type": "CYLINDER","radius": 0.0625},
+					"geom_id": 6,
 					"is_single": true
 				},
-				"315": {
+				"317": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 317,
@@ -6491,17 +4387,10 @@
 					"aim": [0.0,47.1069,100.0625],
 					"zrot": 0.0,
 					"opt_id": 2,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 0.125,
-						"y_length": 3.928,
-						"x_coord": -0.0625,
-						"y_coord": -1.964
-					},
-					"surface": {"surface_type": "CYLINDER","radius": 0.0625},
+					"geom_id": 6,
 					"is_single": true
 				},
-				"316": {
+				"318": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 318,
@@ -6511,17 +4400,10 @@
 					"aim": [0.0,-47.1069,100.05950008032511],
 					"zrot": 0.0,
 					"opt_id": 3,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 0.11900016065021689,
-						"y_length": 3.928,
-						"x_coord": -0.059500080325108444,
-						"y_coord": -1.964
-					},
-					"surface": {"surface_type": "CYLINDER","radius": 0.059500080325108444},
+					"geom_id": 7,
 					"is_single": true
 				},
-				"317": {
+				"319": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 319,
@@ -6531,17 +4413,10 @@
 					"aim": [0.0,-43.0151,100.05950008032511],
 					"zrot": 0.0,
 					"opt_id": 3,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 0.11900016065021689,
-						"y_length": 3.928,
-						"x_coord": -0.059500080325108444,
-						"y_coord": -1.964
-					},
-					"surface": {"surface_type": "CYLINDER","radius": 0.059500080325108444},
+					"geom_id": 7,
 					"is_single": true
 				},
-				"318": {
+				"320": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 320,
@@ -6551,17 +4426,10 @@
 					"aim": [0.0,-38.9235,100.05950008032511],
 					"zrot": 0.0,
 					"opt_id": 3,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 0.11900016065021689,
-						"y_length": 3.928,
-						"x_coord": -0.059500080325108444,
-						"y_coord": -1.964
-					},
-					"surface": {"surface_type": "CYLINDER","radius": 0.059500080325108444},
+					"geom_id": 7,
 					"is_single": true
 				},
-				"319": {
+				"321": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 321,
@@ -6571,17 +4439,10 @@
 					"aim": [0.0,-34.8318,100.05950008032511],
 					"zrot": 0.0,
 					"opt_id": 3,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 0.11900016065021689,
-						"y_length": 3.928,
-						"x_coord": -0.059500080325108444,
-						"y_coord": -1.964
-					},
-					"surface": {"surface_type": "CYLINDER","radius": 0.059500080325108444},
+					"geom_id": 7,
 					"is_single": true
 				},
-				"320": {
+				"322": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 322,
@@ -6591,17 +4452,10 @@
 					"aim": [0.0,-30.7401,100.05950008032511],
 					"zrot": 0.0,
 					"opt_id": 3,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 0.11900016065021689,
-						"y_length": 3.928,
-						"x_coord": -0.059500080325108444,
-						"y_coord": -1.964
-					},
-					"surface": {"surface_type": "CYLINDER","radius": 0.059500080325108444},
+					"geom_id": 7,
 					"is_single": true
 				},
-				"321": {
+				"323": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 323,
@@ -6611,17 +4465,10 @@
 					"aim": [0.0,-26.6484,100.05950008032511],
 					"zrot": 0.0,
 					"opt_id": 3,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 0.11900016065021689,
-						"y_length": 3.928,
-						"x_coord": -0.059500080325108444,
-						"y_coord": -1.964
-					},
-					"surface": {"surface_type": "CYLINDER","radius": 0.059500080325108444},
+					"geom_id": 7,
 					"is_single": true
 				},
-				"322": {
+				"324": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 324,
@@ -6631,17 +4478,10 @@
 					"aim": [0.0,-22.5567,100.05950008032511],
 					"zrot": 0.0,
 					"opt_id": 3,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 0.11900016065021689,
-						"y_length": 3.928,
-						"x_coord": -0.059500080325108444,
-						"y_coord": -1.964
-					},
-					"surface": {"surface_type": "CYLINDER","radius": 0.059500080325108444},
+					"geom_id": 7,
 					"is_single": true
 				},
-				"323": {
+				"325": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 325,
@@ -6651,17 +4491,10 @@
 					"aim": [0.0,-18.465,100.05950008032511],
 					"zrot": 0.0,
 					"opt_id": 3,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 0.11900016065021689,
-						"y_length": 3.928,
-						"x_coord": -0.059500080325108444,
-						"y_coord": -1.964
-					},
-					"surface": {"surface_type": "CYLINDER","radius": 0.059500080325108444},
+					"geom_id": 7,
 					"is_single": true
 				},
-				"324": {
+				"326": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 326,
@@ -6671,17 +4504,10 @@
 					"aim": [0.0,-14.3733,100.05950008032511],
 					"zrot": 0.0,
 					"opt_id": 3,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 0.11900016065021689,
-						"y_length": 3.928,
-						"x_coord": -0.059500080325108444,
-						"y_coord": -1.964
-					},
-					"surface": {"surface_type": "CYLINDER","radius": 0.059500080325108444},
+					"geom_id": 7,
 					"is_single": true
 				},
-				"325": {
+				"327": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 327,
@@ -6691,17 +4517,10 @@
 					"aim": [0.0,-10.2815,100.05950008032511],
 					"zrot": 0.0,
 					"opt_id": 3,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 0.11900016065021689,
-						"y_length": 3.928,
-						"x_coord": -0.059500080325108444,
-						"y_coord": -1.964
-					},
-					"surface": {"surface_type": "CYLINDER","radius": 0.059500080325108444},
+					"geom_id": 7,
 					"is_single": true
 				},
-				"326": {
+				"328": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 328,
@@ -6711,17 +4530,10 @@
 					"aim": [0.0,-6.18985,100.05950008032511],
 					"zrot": 0.0,
 					"opt_id": 3,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 0.11900016065021689,
-						"y_length": 3.928,
-						"x_coord": -0.059500080325108444,
-						"y_coord": -1.964
-					},
-					"surface": {"surface_type": "CYLINDER","radius": 0.059500080325108444},
+					"geom_id": 7,
 					"is_single": true
 				},
-				"327": {
+				"329": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 329,
@@ -6731,17 +4543,10 @@
 					"aim": [0.0,-2.09815,100.05950008032511],
 					"zrot": 0.0,
 					"opt_id": 3,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 0.11900016065021689,
-						"y_length": 3.928,
-						"x_coord": -0.059500080325108444,
-						"y_coord": -1.964
-					},
-					"surface": {"surface_type": "CYLINDER","radius": 0.059500080325108444},
+					"geom_id": 7,
 					"is_single": true
 				},
-				"328": {
+				"330": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 330,
@@ -6751,17 +4556,10 @@
 					"aim": [0.0,2.09815,100.05950008032511],
 					"zrot": 0.0,
 					"opt_id": 3,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 0.11900016065021689,
-						"y_length": 3.928,
-						"x_coord": -0.059500080325108444,
-						"y_coord": -1.964
-					},
-					"surface": {"surface_type": "CYLINDER","radius": 0.059500080325108444},
+					"geom_id": 7,
 					"is_single": true
 				},
-				"329": {
+				"331": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 331,
@@ -6771,17 +4569,10 @@
 					"aim": [0.0,6.18985,100.05950008032511],
 					"zrot": 0.0,
 					"opt_id": 3,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 0.11900016065021689,
-						"y_length": 3.928,
-						"x_coord": -0.059500080325108444,
-						"y_coord": -1.964
-					},
-					"surface": {"surface_type": "CYLINDER","radius": 0.059500080325108444},
+					"geom_id": 7,
 					"is_single": true
 				},
-				"330": {
+				"332": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 332,
@@ -6791,17 +4582,10 @@
 					"aim": [0.0,10.2815,100.05950008032511],
 					"zrot": 0.0,
 					"opt_id": 3,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 0.11900016065021689,
-						"y_length": 3.928,
-						"x_coord": -0.059500080325108444,
-						"y_coord": -1.964
-					},
-					"surface": {"surface_type": "CYLINDER","radius": 0.059500080325108444},
+					"geom_id": 7,
 					"is_single": true
 				},
-				"331": {
+				"333": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 333,
@@ -6811,17 +4595,10 @@
 					"aim": [0.0,14.3733,100.05950008032511],
 					"zrot": 0.0,
 					"opt_id": 3,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 0.11900016065021689,
-						"y_length": 3.928,
-						"x_coord": -0.059500080325108444,
-						"y_coord": -1.964
-					},
-					"surface": {"surface_type": "CYLINDER","radius": 0.059500080325108444},
+					"geom_id": 7,
 					"is_single": true
 				},
-				"332": {
+				"334": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 334,
@@ -6831,17 +4608,10 @@
 					"aim": [0.0,18.465,100.05950008032511],
 					"zrot": 0.0,
 					"opt_id": 3,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 0.11900016065021689,
-						"y_length": 3.928,
-						"x_coord": -0.059500080325108444,
-						"y_coord": -1.964
-					},
-					"surface": {"surface_type": "CYLINDER","radius": 0.059500080325108444},
+					"geom_id": 7,
 					"is_single": true
 				},
-				"333": {
+				"335": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 335,
@@ -6851,17 +4621,10 @@
 					"aim": [0.0,22.5567,100.05950008032511],
 					"zrot": 0.0,
 					"opt_id": 3,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 0.11900016065021689,
-						"y_length": 3.928,
-						"x_coord": -0.059500080325108444,
-						"y_coord": -1.964
-					},
-					"surface": {"surface_type": "CYLINDER","radius": 0.059500080325108444},
+					"geom_id": 7,
 					"is_single": true
 				},
-				"334": {
+				"336": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 336,
@@ -6871,17 +4634,10 @@
 					"aim": [0.0,26.6484,100.05950008032511],
 					"zrot": 0.0,
 					"opt_id": 3,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 0.11900016065021689,
-						"y_length": 3.928,
-						"x_coord": -0.059500080325108444,
-						"y_coord": -1.964
-					},
-					"surface": {"surface_type": "CYLINDER","radius": 0.059500080325108444},
+					"geom_id": 7,
 					"is_single": true
 				},
-				"335": {
+				"337": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 337,
@@ -6891,17 +4647,10 @@
 					"aim": [0.0,30.7401,100.05950008032511],
 					"zrot": 0.0,
 					"opt_id": 3,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 0.11900016065021689,
-						"y_length": 3.928,
-						"x_coord": -0.059500080325108444,
-						"y_coord": -1.964
-					},
-					"surface": {"surface_type": "CYLINDER","radius": 0.059500080325108444},
+					"geom_id": 7,
 					"is_single": true
 				},
-				"336": {
+				"338": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 338,
@@ -6911,17 +4660,10 @@
 					"aim": [0.0,34.8318,100.05950008032511],
 					"zrot": 0.0,
 					"opt_id": 3,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 0.11900016065021689,
-						"y_length": 3.928,
-						"x_coord": -0.059500080325108444,
-						"y_coord": -1.964
-					},
-					"surface": {"surface_type": "CYLINDER","radius": 0.059500080325108444},
+					"geom_id": 7,
 					"is_single": true
 				},
-				"337": {
+				"339": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 339,
@@ -6931,17 +4673,10 @@
 					"aim": [0.0,38.9235,100.05950008032511],
 					"zrot": 0.0,
 					"opt_id": 3,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 0.11900016065021689,
-						"y_length": 3.928,
-						"x_coord": -0.059500080325108444,
-						"y_coord": -1.964
-					},
-					"surface": {"surface_type": "CYLINDER","radius": 0.059500080325108444},
+					"geom_id": 7,
 					"is_single": true
 				},
-				"338": {
+				"340": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 340,
@@ -6951,17 +4686,10 @@
 					"aim": [0.0,43.0151,100.05950008032511],
 					"zrot": 0.0,
 					"opt_id": 3,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 0.11900016065021689,
-						"y_length": 3.928,
-						"x_coord": -0.059500080325108444,
-						"y_coord": -1.964
-					},
-					"surface": {"surface_type": "CYLINDER","radius": 0.059500080325108444},
+					"geom_id": 7,
 					"is_single": true
 				},
-				"339": {
+				"341": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 341,
@@ -6971,17 +4699,10 @@
 					"aim": [0.0,47.1069,100.05950008032511],
 					"zrot": 0.0,
 					"opt_id": 3,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 0.11900016065021689,
-						"y_length": 3.928,
-						"x_coord": -0.059500080325108444,
-						"y_coord": -1.964
-					},
-					"surface": {"surface_type": "CYLINDER","radius": 0.059500080325108444},
+					"geom_id": 7,
 					"is_single": true
 				},
-				"340": {
+				"342": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 342,
@@ -6991,17 +4712,10 @@
 					"aim": [0.0,-47.1069,100.03500003500004],
 					"zrot": 0.0,
 					"opt_id": 4,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 0.07000007000007,
-						"y_length": 3.928,
-						"x_coord": -0.035000035000035,
-						"y_coord": -1.964
-					},
-					"surface": {"surface_type": "CYLINDER","radius": 0.035000035000035},
+					"geom_id": 8,
 					"is_single": true
 				},
-				"341": {
+				"343": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 343,
@@ -7011,17 +4725,10 @@
 					"aim": [0.0,-43.0151,100.03500003500004],
 					"zrot": 0.0,
 					"opt_id": 4,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 0.07000007000007,
-						"y_length": 3.928,
-						"x_coord": -0.035000035000035,
-						"y_coord": -1.964
-					},
-					"surface": {"surface_type": "CYLINDER","radius": 0.035000035000035},
+					"geom_id": 8,
 					"is_single": true
 				},
-				"342": {
+				"344": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 344,
@@ -7031,17 +4738,10 @@
 					"aim": [0.0,-38.9235,100.03500003500004],
 					"zrot": 0.0,
 					"opt_id": 4,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 0.07000007000007,
-						"y_length": 3.928,
-						"x_coord": -0.035000035000035,
-						"y_coord": -1.964
-					},
-					"surface": {"surface_type": "CYLINDER","radius": 0.035000035000035},
+					"geom_id": 8,
 					"is_single": true
 				},
-				"343": {
+				"345": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 345,
@@ -7051,17 +4751,10 @@
 					"aim": [0.0,-34.8318,100.03500003500004],
 					"zrot": 0.0,
 					"opt_id": 4,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 0.07000007000007,
-						"y_length": 3.928,
-						"x_coord": -0.035000035000035,
-						"y_coord": -1.964
-					},
-					"surface": {"surface_type": "CYLINDER","radius": 0.035000035000035},
+					"geom_id": 8,
 					"is_single": true
 				},
-				"344": {
+				"346": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 346,
@@ -7071,17 +4764,10 @@
 					"aim": [0.0,-30.7401,100.03500003500004],
 					"zrot": 0.0,
 					"opt_id": 4,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 0.07000007000007,
-						"y_length": 3.928,
-						"x_coord": -0.035000035000035,
-						"y_coord": -1.964
-					},
-					"surface": {"surface_type": "CYLINDER","radius": 0.035000035000035},
+					"geom_id": 8,
 					"is_single": true
 				},
-				"345": {
+				"347": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 347,
@@ -7091,17 +4777,10 @@
 					"aim": [0.0,-26.6484,100.03500003500004],
 					"zrot": 0.0,
 					"opt_id": 4,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 0.07000007000007,
-						"y_length": 3.928,
-						"x_coord": -0.035000035000035,
-						"y_coord": -1.964
-					},
-					"surface": {"surface_type": "CYLINDER","radius": 0.035000035000035},
+					"geom_id": 8,
 					"is_single": true
 				},
-				"346": {
+				"348": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 348,
@@ -7111,17 +4790,10 @@
 					"aim": [0.0,-22.5567,100.03500003500004],
 					"zrot": 0.0,
 					"opt_id": 4,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 0.07000007000007,
-						"y_length": 3.928,
-						"x_coord": -0.035000035000035,
-						"y_coord": -1.964
-					},
-					"surface": {"surface_type": "CYLINDER","radius": 0.035000035000035},
+					"geom_id": 8,
 					"is_single": true
 				},
-				"347": {
+				"349": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 349,
@@ -7131,17 +4803,10 @@
 					"aim": [0.0,-18.465,100.03500003500004],
 					"zrot": 0.0,
 					"opt_id": 4,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 0.07000007000007,
-						"y_length": 3.928,
-						"x_coord": -0.035000035000035,
-						"y_coord": -1.964
-					},
-					"surface": {"surface_type": "CYLINDER","radius": 0.035000035000035},
+					"geom_id": 8,
 					"is_single": true
 				},
-				"348": {
+				"350": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 350,
@@ -7151,17 +4816,10 @@
 					"aim": [0.0,-14.3733,100.03500003500004],
 					"zrot": 0.0,
 					"opt_id": 4,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 0.07000007000007,
-						"y_length": 3.928,
-						"x_coord": -0.035000035000035,
-						"y_coord": -1.964
-					},
-					"surface": {"surface_type": "CYLINDER","radius": 0.035000035000035},
+					"geom_id": 8,
 					"is_single": true
 				},
-				"349": {
+				"351": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 351,
@@ -7171,17 +4829,10 @@
 					"aim": [0.0,-10.2815,100.03500003500004],
 					"zrot": 0.0,
 					"opt_id": 4,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 0.07000007000007,
-						"y_length": 3.928,
-						"x_coord": -0.035000035000035,
-						"y_coord": -1.964
-					},
-					"surface": {"surface_type": "CYLINDER","radius": 0.035000035000035},
+					"geom_id": 8,
 					"is_single": true
 				},
-				"350": {
+				"352": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 352,
@@ -7191,17 +4842,10 @@
 					"aim": [0.0,-6.18985,100.03500003500004],
 					"zrot": 0.0,
 					"opt_id": 4,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 0.07000007000007,
-						"y_length": 3.928,
-						"x_coord": -0.035000035000035,
-						"y_coord": -1.964
-					},
-					"surface": {"surface_type": "CYLINDER","radius": 0.035000035000035},
+					"geom_id": 8,
 					"is_single": true
 				},
-				"351": {
+				"353": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 353,
@@ -7211,17 +4855,10 @@
 					"aim": [0.0,-2.09815,100.03500003500004],
 					"zrot": 0.0,
 					"opt_id": 4,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 0.07000007000007,
-						"y_length": 3.928,
-						"x_coord": -0.035000035000035,
-						"y_coord": -1.964
-					},
-					"surface": {"surface_type": "CYLINDER","radius": 0.035000035000035},
+					"geom_id": 8,
 					"is_single": true
 				},
-				"352": {
+				"354": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 354,
@@ -7231,17 +4868,10 @@
 					"aim": [0.0,2.09815,100.03500003500004],
 					"zrot": 0.0,
 					"opt_id": 4,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 0.07000007000007,
-						"y_length": 3.928,
-						"x_coord": -0.035000035000035,
-						"y_coord": -1.964
-					},
-					"surface": {"surface_type": "CYLINDER","radius": 0.035000035000035},
+					"geom_id": 8,
 					"is_single": true
 				},
-				"353": {
+				"355": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 355,
@@ -7251,17 +4881,10 @@
 					"aim": [0.0,6.18985,100.03500003500004],
 					"zrot": 0.0,
 					"opt_id": 4,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 0.07000007000007,
-						"y_length": 3.928,
-						"x_coord": -0.035000035000035,
-						"y_coord": -1.964
-					},
-					"surface": {"surface_type": "CYLINDER","radius": 0.035000035000035},
+					"geom_id": 8,
 					"is_single": true
 				},
-				"354": {
+				"356": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 356,
@@ -7271,17 +4894,10 @@
 					"aim": [0.0,10.2815,100.03500003500004],
 					"zrot": 0.0,
 					"opt_id": 4,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 0.07000007000007,
-						"y_length": 3.928,
-						"x_coord": -0.035000035000035,
-						"y_coord": -1.964
-					},
-					"surface": {"surface_type": "CYLINDER","radius": 0.035000035000035},
+					"geom_id": 8,
 					"is_single": true
 				},
-				"355": {
+				"357": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 357,
@@ -7291,17 +4907,10 @@
 					"aim": [0.0,14.3733,100.03500003500004],
 					"zrot": 0.0,
 					"opt_id": 4,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 0.07000007000007,
-						"y_length": 3.928,
-						"x_coord": -0.035000035000035,
-						"y_coord": -1.964
-					},
-					"surface": {"surface_type": "CYLINDER","radius": 0.035000035000035},
+					"geom_id": 8,
 					"is_single": true
 				},
-				"356": {
+				"358": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 358,
@@ -7311,17 +4920,10 @@
 					"aim": [0.0,18.465,100.03500003500004],
 					"zrot": 0.0,
 					"opt_id": 4,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 0.07000007000007,
-						"y_length": 3.928,
-						"x_coord": -0.035000035000035,
-						"y_coord": -1.964
-					},
-					"surface": {"surface_type": "CYLINDER","radius": 0.035000035000035},
+					"geom_id": 8,
 					"is_single": true
 				},
-				"357": {
+				"359": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 359,
@@ -7331,17 +4933,10 @@
 					"aim": [0.0,22.5567,100.03500003500004],
 					"zrot": 0.0,
 					"opt_id": 4,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 0.07000007000007,
-						"y_length": 3.928,
-						"x_coord": -0.035000035000035,
-						"y_coord": -1.964
-					},
-					"surface": {"surface_type": "CYLINDER","radius": 0.035000035000035},
+					"geom_id": 8,
 					"is_single": true
 				},
-				"358": {
+				"360": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 360,
@@ -7351,17 +4946,10 @@
 					"aim": [0.0,26.6484,100.03500003500004],
 					"zrot": 0.0,
 					"opt_id": 4,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 0.07000007000007,
-						"y_length": 3.928,
-						"x_coord": -0.035000035000035,
-						"y_coord": -1.964
-					},
-					"surface": {"surface_type": "CYLINDER","radius": 0.035000035000035},
+					"geom_id": 8,
 					"is_single": true
 				},
-				"359": {
+				"361": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 361,
@@ -7371,17 +4959,10 @@
 					"aim": [0.0,30.7401,100.03500003500004],
 					"zrot": 0.0,
 					"opt_id": 4,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 0.07000007000007,
-						"y_length": 3.928,
-						"x_coord": -0.035000035000035,
-						"y_coord": -1.964
-					},
-					"surface": {"surface_type": "CYLINDER","radius": 0.035000035000035},
+					"geom_id": 8,
 					"is_single": true
 				},
-				"360": {
+				"362": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 362,
@@ -7391,17 +4972,10 @@
 					"aim": [0.0,34.8318,100.03500003500004],
 					"zrot": 0.0,
 					"opt_id": 4,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 0.07000007000007,
-						"y_length": 3.928,
-						"x_coord": -0.035000035000035,
-						"y_coord": -1.964
-					},
-					"surface": {"surface_type": "CYLINDER","radius": 0.035000035000035},
+					"geom_id": 8,
 					"is_single": true
 				},
-				"361": {
+				"363": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 363,
@@ -7411,17 +4985,10 @@
 					"aim": [0.0,38.9235,100.03500003500004],
 					"zrot": 0.0,
 					"opt_id": 4,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 0.07000007000007,
-						"y_length": 3.928,
-						"x_coord": -0.035000035000035,
-						"y_coord": -1.964
-					},
-					"surface": {"surface_type": "CYLINDER","radius": 0.035000035000035},
+					"geom_id": 8,
 					"is_single": true
 				},
-				"362": {
+				"364": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 364,
@@ -7431,17 +4998,10 @@
 					"aim": [0.0,43.0151,100.03500003500004],
 					"zrot": 0.0,
 					"opt_id": 4,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 0.07000007000007,
-						"y_length": 3.928,
-						"x_coord": -0.035000035000035,
-						"y_coord": -1.964
-					},
-					"surface": {"surface_type": "CYLINDER","radius": 0.035000035000035},
+					"geom_id": 8,
 					"is_single": true
 				},
-				"363": {
+				"365": {
 					"active": true,
 					"virtual_flag": false,
 					"my_id": 365,
@@ -7451,14 +5011,7 @@
 					"aim": [0.0,47.1069,100.03500003500004],
 					"zrot": 0.0,
 					"opt_id": 4,
-					"aperture": {
-						"aperture_type": "RECTANGLE",
-						"x_length": 0.07000007000007,
-						"y_length": 3.928,
-						"x_coord": -0.035000035000035,
-						"y_coord": -1.964
-					},
-					"surface": {"surface_type": "CYLINDER","radius": 0.035000035000035},
+					"geom_id": 8,
 					"is_single": true
 				}
 			}

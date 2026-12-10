@@ -1,10 +1,12 @@
 
 #include "surface.hpp"
 #include "simdata_io.hpp"
+#include "aperture.hpp"
 
 #include <algorithm>
 #include <cmath>
 #include <stdexcept>
+#include <typeinfo>
 #include <vector>
 
 #include <utilities.hpp>
@@ -115,6 +117,13 @@ namespace SolTrace::Data
         jnode["half_angle"] = this->half_angle;
     }
 
+    bool Cone::equals(const Surface &other) const
+    {
+        const auto *typed = dynamic_cast<const Cone *>(&other);
+        return typed != nullptr && typeid(*this) == typeid(*typed) &&
+               this->half_angle == typed->half_angle;
+    }
+
     Cylinder::Cylinder(const nlohmann::ordered_json &jnode)
         : Surface(SurfaceType::CYLINDER)
     {
@@ -126,6 +135,15 @@ namespace SolTrace::Data
     {
         if (!std::isfinite(radius) || radius <= 0.0)
             throw std::invalid_argument("Cylinder: radius must be positive");
+    }
+
+    void Cylinder::validate_with(const Aperture &aperture) const
+    {
+        if (dynamic_cast<const Rectangle *>(&aperture) == nullptr)
+        {
+            throw std::invalid_argument(
+                "Cylinder requires a rectangular aperture");
+        }
     }
 
     void Cylinder::bounding_box(const double x_minmax[2],
@@ -156,6 +174,13 @@ namespace SolTrace::Data
         jnode["radius"] = this->radius;
     }
 
+    bool Cylinder::equals(const Surface &other) const
+    {
+        const auto *typed = dynamic_cast<const Cylinder *>(&other);
+        return typed != nullptr && typeid(*this) == typeid(*typed) &&
+               this->radius == typed->radius;
+    }
+
     void Flat::bounding_box(const double x_minmax[2],
                             const double y_minmax[2],
                             double &z_min,
@@ -175,6 +200,12 @@ namespace SolTrace::Data
     {
         SurfaceType type = SurfaceType::FLAT;
         jnode["surface_type"] = SurfaceTypeMap.at(type);
+    }
+
+    bool Flat::equals(const Surface &other) const
+    {
+        const auto *typed = dynamic_cast<const Flat *>(&other);
+        return typed != nullptr && typeid(*this) == typeid(*typed);
     }
 
     Parabola::Parabola(const nlohmann::ordered_json &jnode)
@@ -243,6 +274,14 @@ namespace SolTrace::Data
         jnode["vertex_curv_y"] = this->vertex_curv_y;
     }
 
+    bool Parabola::equals(const Surface &other) const
+    {
+        const auto *typed = dynamic_cast<const Parabola *>(&other);
+        return typed != nullptr && typeid(*this) == typeid(*typed) &&
+               this->vertex_curv_x == typed->vertex_curv_x &&
+               this->vertex_curv_y == typed->vertex_curv_y;
+    }
+
     Sphere::Sphere(const nlohmann::ordered_json &jnode)
         : Surface(SurfaceType::SPHERE)
     {
@@ -280,6 +319,13 @@ namespace SolTrace::Data
         SurfaceType type = SurfaceType::SPHERE;
         jnode["surface_type"] = SurfaceTypeMap.at(type);
         jnode["vertex_curv"] = this->vertex_curv;
+    }
+
+    bool Sphere::equals(const Surface &other) const
+    {
+        const auto *typed = dynamic_cast<const Sphere *>(&other);
+        return typed != nullptr && typeid(*this) == typeid(*typed) &&
+               this->vertex_curv == typed->vertex_curv;
     }
 
     double Cone::z(double x, double y) const

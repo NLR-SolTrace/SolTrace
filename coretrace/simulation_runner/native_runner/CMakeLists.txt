@@ -57,7 +57,8 @@ target_link_libraries(
 )
 
 if (NOT APPLE AND ENABLE_COVERAGE)
-    SET(CMAKE_CXX_FLAGS "-O0 -coverage")
+    target_compile_options(native_runner PRIVATE -O0 --coverage)
+    target_link_options(native_runner INTERFACE --coverage)
 endif()
 
 install(TARGETS native_runner

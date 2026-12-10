@@ -3,49 +3,61 @@
 
 #include <sstream>
 
+#include "json_helpers.hpp"
 #include "single_element.hpp"
 #include "virtual_element.hpp"
 
 namespace SolTrace::Data
 {
 
-    CompositeElement::CompositeElement() : ElementBase(),
-                                           number_of_elements(0),
-                                           my_elements()
+    CompositeElement::CompositeElement(ElementKey key)
+        : ElementBase(key),
+          my_elements()
     {
         return;
     }
 
-    CompositeElement::CompositeElement(const nlohmann::ordered_json &jnode,
-        const OpticalPropertySetResolver& resolve_optics) 
-        : ElementBase(jnode), number_of_elements(0),my_elements()
+    CompositeElement::CompositeElement(ElementKey key,
+        const nlohmann::ordered_json &jnode,
+        const OpticalPropertySetResolver& resolve_optics,
+        const GeometryResolver& resolve_geometry)
+        : ElementBase(key, jnode), my_elements()
     {
         using json = nlohmann::ordered_json;
 
         // Common parameters are set in ElementBase constructor before here
 
+        // This object is not yet a StageElement, so is_stage() is false here.
+        const bool in_stage = jnode.contains("is_stage") &&
+                              jnode.at("is_stage").get<bool>();
+
         json jelements = jnode.at("elements");
-        for (auto &[key, jelement] : jelements.items())
+        for (auto &[jkey, jelement] : jelements.items())
         {
+            // Each child keeps the ID saved in the file, or gets a new one
+            const auto saved_id = json_get_saved_element_id(jelement);
+
             bool is_single = jelement.at("is_single");
             if (is_single)
             {
                 if (jelement.at("virtual_flag") == true)
                 {
-                    element_ptr el = make_element<VirtualElement>(jelement, resolve_optics);
-                    this->add_element(el);
+                    this->create_child_in<VirtualElement>(
+                        in_stage, saved_id, jelement, resolve_optics,
+                        resolve_geometry);
                 }
                 else
                 {
-                    element_ptr el = make_element<SingleElement>(jelement, resolve_optics);
-                    this->add_element(el);
+                    this->create_child_in<SingleElement>(
+                        in_stage, saved_id, jelement, resolve_optics,
+                        resolve_geometry);
                 }
-                
             }
             else
             {
-                composite_element_ptr comp = make_element<CompositeElement>(jelement, resolve_optics);
-                this->add_element(comp);
+                this->create_child_in<CompositeElement>(
+                    in_stage, saved_id, jelement, resolve_optics,
+                    resolve_geometry);
             }
         }
         return;
@@ -115,33 +127,46 @@ namespace SolTrace::Data
         return;
     }
 
-    element_id CompositeElement::add_element(element_ptr el)
+    uint_fast64_t CompositeElement::get_number_of_elements() const
     {
-        // Cannot nest a StageElement in another CompositeElement
-        // assert(!el->is_stage());
-        // Disable adding CompositeElements unless `this` is a StageElement
-        // assert(this->is_stage() || el->is_single());
+        uint_fast64_t n = 0;
+        for (auto iter = this->get_const_iterator();
+             !this->is_at_end(iter);
+             ++iter)
+        {
+            n += iter->second->get_number_of_elements();
+        }
+        return n;
+    }
 
-        if (el->is_stage() ||
-            (el->is_composite() && !this->is_stage()))
+    element_id CompositeElement::attach_child(element_ptr el,
+                                              bool parent_is_stage)
+    {
+        // Cannot nest a StageElement in another CompositeElement, and a
+        // CompositeElement can be added only to a StageElement
+        if (el->is_stage() || (el->is_composite() && !parent_is_stage))
         {
             return ELEMENT_INVALID_SETUP;
         }
 
-        el->enforce_user_fields_set();
-
-        element_id id = this->my_elements.add_item(el);
-        if (is_success(id))
+        if (!this->my_elements.insert_item(el->get_id(), el))
         {
-            this->number_of_elements += el->get_number_of_elements();
-            el->set_reference_element(this);
-            // Mark any added elements as virtual if needed
-            if (this->is_virtual())
-            {
-                el->mark_virtual();
-            }
+            return ELEMENT_ALREADY_REGISTERED;
         }
-        return id;
+
+        el->set_reference_element(this);
+        // A child belongs to the same stage as its parent, whether it is added
+        // before or after the parent is put in a stage
+        if (this->stage != -1)
+        {
+            el->set_stage(this->stage);
+        }
+        // Mark any added elements as virtual if needed
+        if (this->is_virtual())
+        {
+            el->mark_virtual();
+        }
+        return el->get_id();
     }
 
     uint_fast64_t CompositeElement::remove_element(element_id id)
@@ -152,7 +177,6 @@ namespace SolTrace::Data
         if (nremoved > 0)
         {
             nremoved = el->get_number_of_elements();
-            this->number_of_elements -= nremoved;
         }
 
         return nremoved;
@@ -163,23 +187,8 @@ namespace SolTrace::Data
         return this->my_elements.get_item(id);
     }
 
-    bool CompositeElement::replace_element(element_id id, element_ptr el)
-    {
-        element_ptr old_el = this->my_elements.get_item(id);
-        bool replaced = this->my_elements.replace_item(id, el);
-
-        if (replaced)
-        {
-            this->number_of_elements -= old_el->get_number_of_elements();
-            this->number_of_elements += el->get_number_of_elements();
-        }
-
-        return replaced;
-    }
-
     void CompositeElement::clear()
     {
-        this->number_of_elements = 0;
         this->my_elements.clear();
         return;
     }
@@ -188,13 +197,20 @@ namespace SolTrace::Data
     {
         ElementBase::enforce_user_fields_set();
 
-        if (this->number_of_elements == 0)
+        if (this->get_number_of_elements() == 0)
         {
             std::stringstream ss;
             ss << "CompositeElement (Name: " << this->get_name()
-               << ", UUID: " << this->get_id()
+               << ", ID: " << this->get_id()
                << ") has no subelements.";
             throw std::invalid_argument(ss.str());
+        }
+
+        for (auto iter = this->get_const_iterator();
+             !this->is_at_end(iter);
+             ++iter)
+        {
+            iter->second->enforce_user_fields_set();
         }
         return;
     }

@@ -1,5 +1,5 @@
 {
-	"schema_version": "2026.11.11",
+	"schema_version": "2026.11.30",
 	"number_of_elements": 9,
 	"simulation_parameters": {
 		"include_sun_shape_errors": false,
@@ -82,6 +82,71 @@
 			}
 		}
 	},
+	"geometries": {
+		"0": {
+			"my_name": "Geometry 0",
+			"aperture": {"aperture_type": "HEXAGON","circumscribe_diameter": 2.0},
+			"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.25,"vertex_curv_y": 0.25}
+		},
+		"1": {
+			"my_name": "Geometry 1",
+			"aperture": {"aperture_type": "RECTANGLE","x_length": 15.0,"y_length": 15.0,"x_coord": -7.5,"y_coord": -7.5},
+			"surface": {"surface_type": "FLAT"}
+		},
+		"2": {
+			"my_name": "Geometry 2",
+			"aperture": {
+				"aperture_type": "IRREGULAR_QUADRILATERAL",
+				"x1": 0.0,
+				"y1": 2.7071,
+				"x2": -1.0607,
+				"y2": 2.3536,
+				"x3": 0.3536,
+				"y3": 0.2322,
+				"x4": 1.0607,
+				"y4": 2.3536
+			},
+			"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.25,"vertex_curv_y": 0.25}
+		},
+		"3": {
+			"my_name": "Geometry 3",
+			"aperture": {
+				"aperture_type": "IRREGULAR_TRIANGLE",
+				"x1": 1.0,
+				"y1": -2.0,
+				"x2": 1.0,
+				"y2": 0.0,
+				"x3": -1.0,
+				"y3": -2.0
+			},
+			"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.25,"vertex_curv_y": 0.25}
+		},
+		"4": {
+			"my_name": "Geometry 4",
+			"aperture": {"aperture_type": "ANNULUS","inner_radius": 0.5,"outer_radius": 1.0,"arc_angle": 90.0},
+			"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.25,"vertex_curv_y": 0.25}
+		},
+		"5": {
+			"my_name": "Geometry 5",
+			"aperture": {"aperture_type": "RECTANGLE","x_length": 2.0,"y_length": 1.0,"x_coord": -1.0,"y_coord": -0.5},
+			"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.25,"vertex_curv_y": 0.0}
+		},
+		"6": {
+			"my_name": "Geometry 6",
+			"aperture": {"aperture_type": "RECTANGLE","x_length": 1.0,"y_length": 2.0,"x_coord": -0.5,"y_coord": -1.0},
+			"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.25,"vertex_curv_y": 0.25}
+		},
+		"7": {
+			"my_name": "Geometry 7",
+			"aperture": {"aperture_type": "EQUILATERAL_TRIANGLE","circumscribe_diameter": 2.0},
+			"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.25,"vertex_curv_y": 0.25}
+		},
+		"8": {
+			"my_name": "Geometry 8",
+			"aperture": {"aperture_type": "CIRCLE","diameter": 2.0},
+			"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.25,"vertex_curv_y": 0.25}
+		}
+	},
 	"elements": {
 		"0": {
 			"active": true,
@@ -93,8 +158,7 @@
 			"aim": [0.0,-3.0,100.0],
 			"zrot": 0.0,
 			"opt_id": 1,
-			"aperture": {"aperture_type": "HEXAGON","circumscribe_diameter": 2.0},
-			"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.25,"vertex_curv_y": 0.25},
+			"geom_id": 0,
 			"is_single": true
 		},
 		"1": {
@@ -107,8 +171,7 @@
 			"aim": [1.2246467991473532e-14,0.0,-97.5],
 			"zrot": 0.0,
 			"opt_id": 0,
-			"aperture": {"aperture_type": "RECTANGLE","x_length": 15.0,"y_length": 15.0,"x_coord": -7.5,"y_coord": -7.5},
-			"surface": {"surface_type": "FLAT"},
+			"geom_id": 1,
 			"is_single": true
 		},
 		"2": {
@@ -121,18 +184,7 @@
 			"aim": [-3.0,3.0,100.0],
 			"zrot": 0.0,
 			"opt_id": 1,
-			"aperture": {
-				"aperture_type": "IRREGULAR_QUADRILATERAL",
-				"x1": 0.0,
-				"y1": 2.7071,
-				"x2": -1.0607,
-				"y2": 2.3536,
-				"x3": 0.3536,
-				"y3": 0.2322,
-				"x4": 1.0607,
-				"y4": 2.3536
-			},
-			"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.25,"vertex_curv_y": 0.25},
+			"geom_id": 2,
 			"is_single": true
 		},
 		"3": {
@@ -145,16 +197,7 @@
 			"aim": [-3.0,-3.0,100.0],
 			"zrot": 0.0,
 			"opt_id": 1,
-			"aperture": {
-				"aperture_type": "IRREGULAR_TRIANGLE",
-				"x1": 1.0,
-				"y1": -2.0,
-				"x2": 1.0,
-				"y2": 0.0,
-				"x3": -1.0,
-				"y3": -2.0
-			},
-			"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.25,"vertex_curv_y": 0.25},
+			"geom_id": 3,
 			"is_single": true
 		},
 		"4": {
@@ -167,8 +210,7 @@
 			"aim": [3.0,3.0,100.0],
 			"zrot": 0.0,
 			"opt_id": 1,
-			"aperture": {"aperture_type": "ANNULUS","inner_radius": 0.5,"outer_radius": 1.0,"arc_angle": 90.0},
-			"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.25,"vertex_curv_y": 0.25},
+			"geom_id": 4,
 			"is_single": true
 		},
 		"5": {
@@ -181,8 +223,7 @@
 			"aim": [3.0,-3.0,100.0],
 			"zrot": 4.000000000000005,
 			"opt_id": 1,
-			"aperture": {"aperture_type": "RECTANGLE","x_length": 2.0,"y_length": 1.0,"x_coord": -1.0,"y_coord": -0.5},
-			"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.25,"vertex_curv_y": 0.0},
+			"geom_id": 5,
 			"is_single": true
 		},
 		"6": {
@@ -195,8 +236,7 @@
 			"aim": [3.0,0.0,100.0],
 			"zrot": 0.0,
 			"opt_id": 1,
-			"aperture": {"aperture_type": "RECTANGLE","x_length": 1.0,"y_length": 2.0,"x_coord": -0.5,"y_coord": -1.0},
-			"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.25,"vertex_curv_y": 0.25},
+			"geom_id": 6,
 			"is_single": true
 		},
 		"7": {
@@ -209,8 +249,7 @@
 			"aim": [0.0,3.0,100.0],
 			"zrot": 0.0,
 			"opt_id": 1,
-			"aperture": {"aperture_type": "EQUILATERAL_TRIANGLE","circumscribe_diameter": 2.0},
-			"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.25,"vertex_curv_y": 0.25},
+			"geom_id": 7,
 			"is_single": true
 		},
 		"8": {
@@ -223,8 +262,7 @@
 			"aim": [0.0,0.0,100.0],
 			"zrot": 0.0,
 			"opt_id": 1,
-			"aperture": {"aperture_type": "CIRCLE","diameter": 2.0},
-			"surface": {"surface_type": "PARABOLA","vertex_curv_x": 0.25,"vertex_curv_y": 0.25},
+			"geom_id": 8,
 			"is_single": true
 		}
 	}

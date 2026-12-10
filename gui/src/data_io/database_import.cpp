@@ -6,160 +6,13 @@
 
 #include <algorithm>
 #include <unordered_map>
+#include <utility>
+#include <vector>
 
 #define GLM_ENABLE_EXPERIMENTAL 1
 #include <glm/gtx/io.hpp>
 
 #include <QDebug>
-
-/// Classic workable hash combiner
-template <class T>
-void hash_combine(size_t& seed, T const& v) {
-    seed ^= std::hash<T>()(v) + 0x9e3779b9 + (seed << 6) + (seed >> 2);
-}
-
-template <>
-struct std::hash<SolTrace::GUI::Data::GeometryComponent> {
-    std::size_t
-    operator()(SolTrace::GUI::Data::GeometryComponent const& a) const {
-        size_t seed = 0;
-
-        if (a.aperture) hash_combine(seed, *a.aperture);
-        if (a.surface) hash_combine(seed, *a.surface);
-
-        return seed;
-    }
-};
-
-static size_t hash_aperture(SD::Aperture const& a);
-static size_t hash_surface(SD::Surface const& a);
-
-template <>
-struct std::hash<SD::Aperture> {
-    std::size_t operator()(SD::Aperture const& a) const {
-        return hash_aperture(a);
-    }
-};
-
-template <>
-struct std::hash<SD::Surface> {
-    std::size_t operator()(SD::Surface const& a) const {
-        return hash_surface(a);
-    }
-};
-
-// --- Hashing ----------------------------------------------------------------
-
-static size_t hash_aperture(SD::Aperture const& a) {
-    size_t seed = 0;
-    hash_combine(seed, a.my_type);
-
-    switch (a.my_type) {
-    case SolTrace::Data::ANNULUS: {
-        auto* aa = dynamic_cast<SD::Annulus const*>(&a);
-        if (!aa) break;
-        hash_combine(seed, aa->inner_radius);
-        hash_combine(seed, aa->outer_radius);
-        hash_combine(seed, aa->arc_angle);
-        break;
-    }
-    case SolTrace::Data::CIRCLE: {
-        auto* aa = dynamic_cast<SD::Circle const*>(&a);
-        if (!aa) break;
-        hash_combine(seed, aa->diameter);
-        break;
-    }
-    case SolTrace::Data::HEXAGON: {
-        auto* aa = dynamic_cast<SD::Hexagon const*>(&a);
-        if (!aa) break;
-        hash_combine(seed, aa->circumscribe_diameter);
-        break;
-    }
-    case SolTrace::Data::RECTANGLE: {
-        auto* aa = dynamic_cast<SD::Rectangle const*>(&a);
-        if (!aa) break;
-        hash_combine(seed, aa->x_length());
-        hash_combine(seed, aa->y_length());
-        hash_combine(seed, aa->x_coord());
-        hash_combine(seed, aa->y_coord());
-        break;
-    }
-    case SolTrace::Data::EQUILATERAL_TRIANGLE: {
-        auto* aa = dynamic_cast<SD::EquilateralTriangle const*>(&a);
-        if (!aa) break;
-        hash_combine(seed, aa->circumscribe_diameter);
-        break;
-    }
-    case SolTrace::Data::SINGLE_AXIS_CURVATURE_SECTION: break;
-    case SolTrace::Data::IRREGULAR_TRIANGLE: {
-        auto* aa = dynamic_cast<SD::IrregularTriangle const*>(&a);
-        if (!aa) break;
-        hash_combine(seed, aa->x1);
-        hash_combine(seed, aa->y1);
-        hash_combine(seed, aa->x2);
-        hash_combine(seed, aa->y2);
-        hash_combine(seed, aa->x3);
-        hash_combine(seed, aa->y3);
-        break;
-    }
-    case SolTrace::Data::IRREGULAR_QUADRILATERAL: {
-        auto* aa = dynamic_cast<SD::IrregularQuadrilateral const*>(&a);
-        if (!aa) break;
-        hash_combine(seed, aa->x1);
-        hash_combine(seed, aa->y1);
-        hash_combine(seed, aa->x2);
-        hash_combine(seed, aa->y2);
-        hash_combine(seed, aa->x3);
-        hash_combine(seed, aa->y3);
-        hash_combine(seed, aa->x4);
-        hash_combine(seed, aa->y4);
-        break;
-    }
-    case SolTrace::Data::APERTURE_UNKNOWN: break;
-    }
-
-    return seed;
-}
-
-static size_t hash_surface(SD::Surface const& a) {
-    size_t seed = 0;
-    hash_combine(seed, a.my_type);
-
-    switch (a.my_type) {
-    case SolTrace::Data::CONE: {
-        auto* aa = dynamic_cast<SD::Cone const*>(&a);
-        if (!aa) break;
-        hash_combine(seed, aa->half_angle);
-        break;
-    }
-    case SolTrace::Data::CYLINDER: {
-        auto* aa = dynamic_cast<SD::Cylinder const*>(&a);
-        if (!aa) break;
-        hash_combine(seed, aa->radius);
-        break;
-    }
-    case SolTrace::Data::FLAT: break;
-    case SolTrace::Data::PARABOLA: {
-        auto* aa = dynamic_cast<SD::Parabola const*>(&a);
-        if (!aa) break;
-        hash_combine(seed, aa->vertex_curv_x);
-        hash_combine(seed, aa->vertex_curv_y);
-        break;
-    }
-    case SolTrace::Data::SPHERE: {
-        auto* aa = dynamic_cast<SD::Sphere const*>(&a);
-        if (!aa) break;
-        hash_combine(seed, aa->vertex_curv);
-        break;
-    }
-    case SolTrace::Data::HYPER:
-    case SolTrace::Data::GENERAL_SPENCER_MURTY:
-    case SolTrace::Data::TORUS:
-    case SolTrace::Data::SURFACE_UNKNOWN: break;
-    }
-
-    return seed;
-}
 
 namespace SolTrace::GUI::Data {
 
@@ -204,12 +57,13 @@ struct MaterialMap {
 };
 
 static void import_optics(
-    Database&                                            reg,
-    entt::entity                                         entity,
-    SD::Element const&                                   item,
-    MaterialMap&                                         material_groups,
-    std::unordered_map<GeometryComponent, entt::entity>& geometry_groups,
-    size_t&                                              group_counter) {
+    Database&                                           reg,
+    entt::entity                                        entity,
+    SD::Element const&                                  item,
+    MaterialMap&                                        material_groups,
+    std::vector<std::pair<SD::Geometry, entt::entity>>& geometry_groups,
+    size_t&                                             material_group_counter,
+    size_t& geometry_group_counter) {
 
     auto& registry = reg.as_registry();
 
@@ -238,9 +92,20 @@ static void import_optics(
     //     .optics_back  = *item.get_back_optical_properties(),
     // };
 
-    auto local_geom = GeometryComponent {
-        .aperture = item.get_aperture(),
-        .surface  = item.get_surface(),
+    auto geometry_ref = item.get_geometry();
+    auto geometry     = geometry_ref.get();
+    if (!geometry) {
+        emplace_patch<ImportErrorComponent>(
+            reg, entity, [](auto& c) { c.reason += "Missing geometry"; });
+        return;
+    }
+
+    SD::Geometry local_geometry(geometry->get_name(),
+                                item.get_aperture()->make_copy(),
+                                item.get_surface()->make_copy());
+    auto         local_geom = GeometryComponent {
+        .aperture = local_geometry.get_mutable_aperture(),
+        .surface  = local_geometry.get_mutable_surface(),
     };
 
     if (auto group = material_groups.map.find(property_sptr);
@@ -262,21 +127,24 @@ static void import_optics(
         registry.emplace<MaterialComponent>(group_entity, new_group_params);
         auto material_name = QString::fromStdString(property_sptr->get_name());
         if (material_name.isEmpty()) {
-            material_name = QString("Material %1").arg(group_counter);
+            material_name = QString("Material %1").arg(material_group_counter);
         }
 
         registry.emplace<IdentityComponent>(
             group_entity, IdentityComponent { .name = material_name });
 
-        group_counter++;
+        material_group_counter++;
 
         material_groups.map.try_emplace(property_sptr, group_entity);
 
         reg.assign_material(entity, group_entity);
     }
 
-    if (auto group = geometry_groups.find(local_geom);
-        group != geometry_groups.end()) {
+    auto group = std::find_if(
+        geometry_groups.begin(), geometry_groups.end(), [&](auto const& entry) {
+            return entry.first == local_geometry;
+        });
+    if (group != geometry_groups.end()) {
         // we have such a group
 
         reg.assign_geometry(entity, group->second);
@@ -292,23 +160,26 @@ static void import_optics(
 
         registry.emplace<GeometryGroupComponent>(group_entity, new_group);
         registry.emplace<GeometryComponent>(group_entity, new_group_params);
-        registry.emplace<IdentityComponent>(
-            group_entity,
-            IdentityComponent {
-                .name = QString("Geometry %1").arg(group_counter),
-            });
+        auto geometry_name = QString::fromStdString(local_geometry.get_name());
+        if (geometry_name.isEmpty()) {
+            geometry_name = QString("Geometry %1").arg(geometry_group_counter);
+        }
+        registry.emplace<IdentityComponent>(group_entity,
+                                            IdentityComponent {
+                                                .name = geometry_name,
+                                            });
 
-        group_counter++;
+        geometry_group_counter++;
 
-        geometry_groups.try_emplace(local_geom, group_entity);
+        geometry_groups.emplace_back(local_geometry, group_entity);
 
         reg.assign_geometry(entity, group_entity);
     }
 }
 
 struct StageComponent {
-    TransformComponent stage_tf;
-    TransformComponent this_in_stage;
+    TransformComponent stage_transform;
+    TransformComponent element_transform;
 };
 
 void Database::import(SD::SimulationData& data, bool legacy_import) {
@@ -316,20 +187,21 @@ void Database::import(SD::SimulationData& data, bool legacy_import) {
     // Assuming we are not re-using registries, which we are not for the moment
     auto imported_tag = create_tag("imported", true);
 
-    // we use pointers as element IDs are scoped to global AND composite
-    std::unordered_map<SD::Element*, entt::entity> element_to_entity;
+    std::unordered_map<SD::element_id, entt::entity> element_to_entity;
 
     auto get_or_create_entity = [&](SD::Element* ptr) -> entt::entity {
         if (!ptr) return entt::null;
+        const auto id = ptr->get_id();
 
-        if (auto eiter = element_to_entity.find(ptr);
+        if (auto eiter = element_to_entity.find(id);
             eiter != element_to_entity.end()) {
             return eiter->second;
         } else {
-            auto ent               = m_registry.create();
-            element_to_entity[ptr] = ent;
+            auto ent              = m_registry.create();
+            element_to_entity[id] = ent;
 
-            m_registry.emplace<ElementComponent>(ent);
+            m_registry.emplace<ElementComponent>(ent,
+                                                 ElementComponent { .id = id });
 
             assign_tag(ent, imported_tag);
 
@@ -338,16 +210,16 @@ void Database::import(SD::SimulationData& data, bool legacy_import) {
     };
 
     // MAP MAY NOT BE RE-USED!
-    MaterialMap                                         material_groups;
-    std::unordered_map<GeometryComponent, entt::entity> geometry_groups;
+    MaterialMap                                        material_groups;
+    std::vector<std::pair<SD::Geometry, entt::entity>> geometry_groups;
 
-    size_t group_counter = 0;
+    size_t material_group_counter = 0;
+    size_t geometry_group_counter = 0;
 
     for (auto iter = data.get_iterator(); !data.is_at_end(iter); ++iter) {
         auto const& element = *(iter->second);
 
         if (element.is_stage()) {
-            // we want to avoid materializing stage elements
             auto c = std::dynamic_pointer_cast<SD::StageElement>(iter->second);
 
             TransformComponent stage_tf = extract_tf(element);
@@ -360,12 +232,13 @@ void Database::import(SD::SimulationData& data, bool legacy_import) {
                 m_registry.emplace_or_replace<StageComponent>(
                     child_ent,
                     StageComponent {
-                        .stage_tf      = stage_tf,
-                        .this_in_stage = extract_tf_stage(*iter->second),
+                        .stage_transform   = stage_tf,
+                        .element_transform = extract_tf_stage(*iter->second),
                     });
             }
 
-            // we do NOT add these as children, we instead make them globals
+            // Stages are flattened in the GUI; retain their transforms only
+            // long enough to convert direct members to global coordinates.
             continue;
         }
 
@@ -434,7 +307,8 @@ void Database::import(SD::SimulationData& data, bool legacy_import) {
                       element,
                       material_groups,
                       geometry_groups,
-                      group_counter);
+                      material_group_counter,
+                      geometry_group_counter);
     }
 
     {
@@ -442,12 +316,14 @@ void Database::import(SD::SimulationData& data, bool legacy_import) {
 
         auto view = m_registry.view<StageComponent const>();
 
-        for (auto const& [e, stage] : view.each()) {
+        for (auto const& [e, stage_component] : view.each()) {
             auto new_pos =
-                stage.stage_tf.position +
-                stage.stage_tf.rotation * stage.this_in_stage.position;
+                stage_component.stage_transform.position +
+                stage_component.stage_transform.rotation *
+                    stage_component.element_transform.position;
             auto new_rot =
-                stage.stage_tf.rotation * stage.this_in_stage.rotation;
+                stage_component.stage_transform.rotation *
+                stage_component.element_transform.rotation;
 
             m_registry.emplace_or_replace<TransformComponent>(
                 e,

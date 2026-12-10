@@ -6,6 +6,7 @@
 #include "simulation_data_api.hpp"
 
 #include <unordered_map>
+#include <unordered_set>
 
 #include <QDateTime>
 #include <QDebug>
@@ -30,11 +31,13 @@ static void install_transform(SD::element_ptr           ptr,
     ptr->set_zrot_radians(roll);
 }
 
-static void install_group(SD::element_ptr                 ptr,
-                          SD::OpticalPropertySetReference param,
-                          GeometryComponent const&        geom_param) {
-    ptr->set_aperture(geom_param.aperture);
-    ptr->set_surface(geom_param.surface);
+static void install_group(SD::element_ptr          ptr,
+                          SD::OpticsRef            param,
+                          GeometryComponent const& geom_param,
+                          std::string const&       geometry_name,
+                          SD::SimulationData&      data) {
+    ptr->set_geometry(data.find_or_add_geometry(
+        SD::Geometry(geometry_name, geom_param.aperture, geom_param.surface)));
 
     ptr->set_optical_property_set(param);
 }
@@ -49,7 +52,10 @@ with_optical_name(SD::OpticalPropertySet const& optics, QString const& name) {
 
 Support::Result<std::shared_ptr<DatabaseExport>, QString>
 Database::export_to_simdata() {
-    SD::SimulationData ret;
+    // Built in place: the elements are created for this model, so it is not
+    // moved afterwards.
+    auto  data = std::make_shared<SD::SimulationData>();
+    auto& ret  = *data;
 
     auto param_ptr = simulation_parameters_resource.get();
     if (!param_ptr) {
@@ -75,27 +81,91 @@ Database::export_to_simdata() {
 
     std::unordered_map<entt::entity, SD::element_ptr> entity_element_map;
 
-    // Mirror all elements
+    // Elements are created before their parents are known, so each one is held
+    // in a handle until it is attached to a parent or committed.
+    std::unordered_map<entt::entity, SD::PendingElement<SD::Element>> pending;
+
+    // Reserve all persistent IDs before issuing IDs for new elements or
+    // temporary proxy elements.
+    auto create = [&](entt::entity e,
+                      bool restore_id) -> SD::PendingElement<SD::Element> {
+        const auto saved_id     = m_registry.get<ElementComponent>(e).id;
+        const bool has_children = !children_of(e).empty();
+        const bool is_virtual   = m_registry.all_of<VirtualTagComponent>(e);
+        Q_ASSERT(!restore_id || saved_id.has_value());
+
+        if (has_children) {
+            if (restore_id) {
+                return ret.create_element_with_id<SD::CompositeElement>(
+                    *saved_id);
+            }
+            return ret.create_element<SD::CompositeElement>();
+        }
+        if (is_virtual) {
+            if (restore_id) {
+                return ret.create_element_with_id<SD::VirtualElement>(
+                    *saved_id);
+            }
+            return ret.create_element<SD::VirtualElement>();
+        }
+        if (restore_id) {
+            return ret.create_element_with_id<SD::SingleElement>(*saved_id);
+        }
+        return ret.create_element<SD::SingleElement>();
+    };
+
+    auto add_element = [&](entt::entity e, bool restore_id) -> QString {
+        try {
+            auto handle = create(e, restore_id);
+            auto ptr    = handle.get();
+            ptr->set_name(name_of(e).toStdString());
+
+            const auto [pending_iter, pending_inserted] =
+                pending.emplace(e, std::move(handle));
+            Q_ASSERT(pending_inserted);
+            (void)pending_iter;
+
+            const auto [element_iter, element_inserted] =
+                entity_element_map.emplace(e, std::move(ptr));
+            Q_ASSERT(element_inserted);
+            (void)element_iter;
+        } catch (std::exception const& error) {
+            return QStringLiteral("Unable to create GUI element %1: %2")
+                .arg(entt::to_integral(e))
+                .arg(QString::fromStdString(error.what()));
+        }
+        return { };
+    };
+
+    std::unordered_set<SD::element_id> saved_ids;
+    {
+        auto view = m_registry.view<const ElementComponent>();
+        for (auto const& [e, component] : view.each()) {
+            (void)e;
+            if (!component.id) continue;
+            if (!saved_ids.insert(*component.id).second) {
+                return QStringLiteral(
+                           "Multiple GUI elements have the same SolTrace "
+                           "element ID: %1.")
+                    .arg(*component.id);
+            }
+        }
+    }
 
     {
         auto view = m_registry.view<const ElementComponent>();
-        for (auto const& [e] : view.each()) {
-            SD::element_ptr ptr;
-
-            if (children_of(e).size()) {
-                auto n = std::make_shared<SD::CompositeElement>();
-                ptr    = n;
-            } else if (m_registry.all_of<VirtualTagComponent>(e)) {
-                auto n = std::make_shared<SD::VirtualElement>();
-                ptr    = n;
-            } else {
-                auto n = std::make_shared<SD::SingleElement>();
-                ptr    = n;
+        for (auto const& [e, component] : view.each()) {
+            if (!component.id) continue;
+            if (auto error = add_element(e, true); !error.isEmpty()) {
+                return error;
             }
+        }
 
-            ptr->set_name(name_of(e).toStdString());
-
-            entity_element_map[e] = ptr;
+        for (auto const& [e, component] : view.each()) {
+            if (component.id) continue;
+            if (auto error = add_element(e, false); !error.isEmpty()) {
+                return error;
+            }
         }
     }
 
@@ -109,7 +179,8 @@ Database::export_to_simdata() {
     {
         auto view =
             m_registry.view<const ElementComponent, const IdentityComponent>();
-        for (auto const& [e, ident] : view.each()) {
+        for (auto const& [e, element_component, ident] : view.each()) {
+            (void)element_component;
             entity_element_map.at(e)->set_name(ident.name.toStdString());
         }
     }
@@ -121,7 +192,7 @@ Database::export_to_simdata() {
         }
     }
 
-    std::unordered_map<entt::entity, SD::OpticalPropertySetReference> prop_map;
+    std::unordered_map<entt::entity, SD::OpticsRef> prop_map;
 
     {
         auto view =
@@ -134,6 +205,8 @@ Database::export_to_simdata() {
             prop_map.try_emplace(e, ref);
         }
     }
+
+    std::unordered_map<SD::element_id, entt::entity> proxy_entity_map;
 
     {
         auto view = m_registry.view<const MaterialGroupMemberComponent,
@@ -156,9 +229,13 @@ Database::export_to_simdata() {
                         dynamic_cast<SD::CompositeElement*>(element.get());
                     Q_ASSERT(composite);
 
-                    auto n = std::make_shared<SD::SingleElement>();
-                    composite->add_element(n);
-                    install_group(n, mat_group, geom_group);
+                    auto n = composite->create_child<SD::SingleElement>();
+                    install_group(n,
+                                  mat_group,
+                                  geom_group,
+                                  name_of(geom.group).toStdString(),
+                                  ret);
+                    proxy_entity_map.emplace(n->get_id(), e);
 
                     continue;
                 }
@@ -166,7 +243,11 @@ Database::export_to_simdata() {
 
             // has no children
 
-            install_group(element, mat_group, geom_group);
+            install_group(element,
+                          mat_group,
+                          geom_group,
+                          name_of(geom.group).toStdString(),
+                          ret);
         }
     }
 
@@ -174,28 +255,61 @@ Database::export_to_simdata() {
         auto view = m_registry.view<const ChildrenComponent>();
         for (auto const& [e, children] : view.each()) {
 
-            auto composite = dynamic_cast<SD::CompositeElement*>(
-                entity_element_map.at(e).get());
-            Q_ASSERT(composite);
+            if (children.children.empty()) continue;
 
-            for (auto child : children.children) {
+            const auto parent_iter = entity_element_map.find(e);
+            auto*      composite =
+                parent_iter == entity_element_map.end()
+                         ? nullptr
+                         : dynamic_cast<SD::CompositeElement*>(
+                          parent_iter->second.get());
+            if (!composite) {
+                return QStringLiteral(
+                           "Internal error: element %1 (%2) has children but "
+                           "is not a composite element.")
+                    .arg(entt::to_integral(e))
+                    .arg(name_of(e));
+            }
+
+            for (Entity const child : children.children) {
+                const auto child_id = entt::to_integral(child.value);
 
                 auto iter = entity_element_map.find(child);
-
                 if (iter == entity_element_map.end()) {
-                    qCritical() << "Missing child element";
-                    continue;
+                    return QStringLiteral(
+                               "Internal error: child %1 of element %2 (%3) "
+                               "is not an element.")
+                        .arg(child_id)
+                        .arg(entt::to_integral(e))
+                        .arg(name_of(e));
                 }
 
                 if (iter->second->is_composite()) {
-                    qCritical() << "Composite child under non-stage composite "
-                                   "is not supported";
-                    continue;
+                    return QStringLiteral(
+                               "Element %1 (%2) has children and is a child "
+                               "of element %3 (%4). Nested groups are not "
+                               "supported.")
+                        .arg(child_id)
+                        .arg(name_of(child))
+                        .arg(entt::to_integral(e))
+                        .arg(name_of(e));
                 }
 
-                auto ret = composite->add_element(iter->second);
-
-                if (ret < 0) { qCritical() << "Add failed"; }
+                auto pending_iter = pending.find(child);
+                const auto status =
+                    pending_iter == pending.end()
+                        ? SD::ELEMENT_NULL
+                        : composite->add_child(std::move(pending_iter->second));
+                if (!SD::Element::is_success(status)) {
+                    return QStringLiteral(
+                               "Internal error: unable to add element %1 (%2) "
+                               "to element %3 (%4) (status %5).")
+                        .arg(child_id)
+                        .arg(name_of(child))
+                        .arg(entt::to_integral(e))
+                        .arg(name_of(e))
+                        .arg(status);
+                }
             }
         }
     }
@@ -208,14 +322,18 @@ Database::export_to_simdata() {
         }
         auto const& ptr = iter.second;
         try {
-            ret.add_element(iter.second);
+            pending.at(iter.first).commit();
         } catch (std::exception const& e) {
             qCritical() << "Unable to export element"
                         << entt::to_integral(iter.first)
                         << iter.second->get_name() << e.what();
 
             return QStringLiteral(
-                "Internal error: an element could not be exported.");
+                       "Internal error: element %1 (%2) could not be "
+                       "exported: %3")
+                .arg(entt::to_integral(iter.first))
+                .arg(name_of(iter.first))
+                .arg(QString::fromStdString(e.what()));
         }
     }
 
@@ -224,7 +342,13 @@ Database::export_to_simdata() {
     for (auto iter = entity_element_map.begin();
          iter != entity_element_map.end();
          ++iter) {
-        entity_rev_map[iter->second->get_id()] = iter->first;
+        const auto id = iter->second->get_id();
+        entity_rev_map.emplace(id, iter->first);
+        m_registry.get<ElementComponent>(iter->first).id = id;
+    }
+
+    for (const auto& [proxy_id, owner] : proxy_entity_map) {
+        entity_rev_map.emplace(proxy_id, owner);
     }
 
     auto new_name = QString("%1 v%2")
@@ -244,7 +368,7 @@ Database::export_to_simdata() {
     }
 
     DatabaseExport export_ret;
-    export_ret.data = std::make_shared<SD::SimulationData>(std::move(ret));
+    export_ret.data            = std::move(data);
     export_ret.element_map     = std::move(entity_rev_map);
     export_ret.source_database = std::move(clone_result.database);
 

@@ -19,6 +19,7 @@
 #include <memory>
 
 #include "aperture.hpp"
+#include "geometry.hpp"
 #include "surface.hpp"
 
 namespace SolTrace::Data {
@@ -26,63 +27,35 @@ namespace SolTrace::Data {
 class SingleElement : public ElementBase
 {
 public:
-    SingleElement();
-    SingleElement(const nlohmann::ordered_json& jnode,
-        const OpticalPropertySetResolver& resolve_optics);
+    explicit SingleElement(ElementKey key);
+    SingleElement(ElementKey key,
+        const nlohmann::ordered_json& jnode,
+        const OpticalPropertySetResolver& resolve_optics,
+        const GeometryResolver& resolve_geometry);
     virtual ~SingleElement();
 
     virtual bool is_single() const override { return true; }
 
-    virtual const aperture_ptr get_aperture() const override
-    {
-        return this->aperture;
-    }
-    virtual aperture_ptr get_aperture() override
-    {
-        return this->aperture;
-    }
-    virtual void set_aperture(aperture_ptr ap) override
-    {
-        this->aperture = ap;
-        return;
-    }
-
-    virtual const surface_ptr get_surface() const override
-    {
-        return this->surface;
-    }
-    virtual surface_ptr get_surface() override
-    {
-        return this->surface;
-    }
-    virtual void set_surface(surface_ptr sp) override
-    {
-        this->surface = sp;
-        return;
-    }
-
-
+    GeometryRef get_geometry() const override { return this->geometry; }
+    geometry_id get_geometry_id() const override { return this->geometry.id(); }
+    const_aperture_ptr get_aperture() const override;
+    const_surface_ptr get_surface() const override;
+    void set_geometry(const GeometryRef& geometry) override;
 
     optics_id get_optical_property_set_id() const override
     {
-        return this->opt_id;
+        return this->optics.id();
     }
 
     std::shared_ptr<const OpticalPropertySet> get_optical_property_set() const override
     {
-        return this->optical_property_set.lock();
+        return this->optics.get();
     }
 
-    /*OpticalProperties *get_front_optical_properties() override
-    {
-        return &(this->optics_front);
-    }*/
-    void set_optical_property_set(const OpticalPropertySetReference& optics) override
-    {
-        this->opt_id = optics.id;
-        this->optical_property_set = optics.optical_property_set;
-        return;
-    }
+    // Throws std::invalid_argument if `optics` belongs to another model, or
+    // to this model before it was cleared. An unassigned reference removes
+    // the element's optics.
+    void set_optical_property_set(const OpticsRef& optics) override;
 
     /*const OpticalProperties *get_back_optical_properties() const override
     {
@@ -104,11 +77,9 @@ public:
     virtual void write_json(nlohmann::ordered_json& jnode) const override;
 
 protected:
-    aperture_ptr aperture;
-    surface_ptr surface;
+    GeometryRef geometry;
 
-    optics_id opt_id = OPTICS_ID_UNASSIGNED;
-    std::weak_ptr<const OpticalPropertySet> optical_property_set;
+    OpticsRef optics;
 
     // group number of element. 
     // -2 is an element that does not interact with the trace, ie stage or composite elements. 
