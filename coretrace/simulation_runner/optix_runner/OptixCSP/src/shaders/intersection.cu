@@ -106,9 +106,20 @@ extern "C" __device__ __inline__ int parabolic_solve(
         if (discr >= 0.0f)
         {
             const float sq = sqrtf(discr);
-            // A > 0 (physical curvature), so ta <= tb is guaranteed.
-            const float ta = -0.5f * (B + sq) / A;
-            const float tb = -0.5f * (B - sq) / A;
+            // Numerically stable roots: the textbook -(B -/+ sq)/(2A) form
+            // cancels catastrophically in float when |A*C| << B^2 (e.g. sun
+            // rays a few mrad off the surface normal), giving badly wrong t.
+            const float q = -0.5f * (B + copysignf(sq, B));
+            if (q == 0.0f)
+                return 0; // B == 0 and C == 0: degenerate, t = 0 < ray_tmin
+            float ta = q / A;
+            float tb = C / q;
+            if (ta > tb)
+            {
+                const float tmp = ta;
+                ta = tb;
+                tb = tmp;
+            }
             if (ta >= ray_tmin && ta <= ray_tmax)
             {
                 t_out[count] = ta;
