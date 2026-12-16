@@ -132,6 +132,8 @@ void AppSettings::load_session(AppData& app) {
         SolTrace::GUI::Data::ColorMapModel::normalized_id(
             s.value("flux_color_map", QStringLiteral("classic")).toString()));
     sim->set_show_grid(s.value("sim_show_grid", true).toBool());
+    sim->set_grid_spacing(
+        s.value("sim_grid_spacing", sim->grid_spacing()).toDouble());
     s.endGroup();
 
     s.beginGroup("Sun");
@@ -218,6 +220,7 @@ void AppSettings::save_session(AppData const& app) {
     s.setValue("flux_color_map",
                app.flux()->pending_flux_maps()->color_map_id());
     s.setValue("sim_show_grid", sim->show_grid());
+    s.setValue("sim_grid_spacing", sim->grid_spacing());
     s.endGroup();
 
     s.beginGroup("Sun");

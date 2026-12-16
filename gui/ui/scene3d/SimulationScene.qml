@@ -338,7 +338,7 @@ Item {
             InfiniteGrid {
                 id: infiniteGrid
                 visible: App.view.sim.show_grid
-                gridInterval: 50
+                gridInterval: App.view.sim.grid_spacing
             }
         }
 

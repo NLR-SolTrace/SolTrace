@@ -167,16 +167,16 @@ ColumnLayout {
     }
 
     STIconButton {
-        id: background_button
+        id: appearance_button
         icon: "\uf6c4"
-        toolTip: qsTr("Scene Background")
+        toolTip: qsTr("Scene Appearance")
 
-        onClicked: background_popup.open()
+        onClicked: appearance_popup.open()
 
         SceneViewPopup {
-            id: background_popup
-            title: qsTr("Scene Background")
-            icon: background_button.icon
+            id: appearance_popup
+            title: qsTr("Scene Appearance")
+            icon: appearance_button.icon
 
             GridLayout {
                 Layout.fillWidth: true
@@ -236,6 +236,27 @@ ColumnLayout {
                     wrapMode: Text.WordWrap
                     opacity: 0.7
                 }
+
+                STSwitch {
+                    Layout.fillWidth: true
+                    Layout.columnSpan: 2
+                    text: qsTr("Show Grid")
+                    checked: App.view.sim.show_grid
+                    onToggled: App.view.sim.show_grid = checked
+                }
+
+                STPropertyLabel {
+                    text: qsTr("Grid Spacing")
+                }
+
+                STDoubleSpinBox {
+                    Layout.fillWidth: true
+                    from: 0.01
+                    to: 1000000
+                    decimals: 2
+                    value: App.view.sim.grid_spacing
+                    onValueModified: App.view.sim.grid_spacing = value
+                }
             }
         }
     }
@@ -282,14 +303,6 @@ ColumnLayout {
                     onValueModified: {
                         App.view.sim.geometry_subdivision_scale = value
                     }
-                }
-
-                STSwitch {
-                    Layout.fillWidth: true
-                    Layout.columnSpan: 2
-                    text: qsTr("Show Grid")
-                    checked: App.view.sim.show_grid
-                    onToggled: App.view.sim.show_grid = checked
                 }
             }
         }

@@ -34,6 +34,8 @@ public slots:
 class SimulationViewState : public QObject {
     Q_OBJECT
     QML_ELEMENT
+    Q_PROPERTY(double grid_spacing READ grid_spacing WRITE set_grid_spacing
+                   NOTIFY grid_spacing_changed)
 
 public:
     enum class Camera { WASD = 0, Orbital = 1 };
@@ -73,6 +75,15 @@ public:
     Q_WRITABLE_PROPERTY(unsigned, geometry_subdivision_scale, 2)
 
     Q_WRITABLE_PROPERTY(int, fps_walk_speed, 10)
+
+    double grid_spacing() const { return m_grid_spacing; }
+    void set_grid_spacing(double spacing);
+
+Q_SIGNALS:
+    void grid_spacing_changed();
+
+private:
+    double m_grid_spacing = 50.0;
 };
 
 /// Top-level QML-facing state machine for panels, workflow sections, and view

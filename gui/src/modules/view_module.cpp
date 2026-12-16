@@ -1,6 +1,17 @@
 #include "view_module.h"
 
+#include <cmath>
+
 namespace SolTrace::GUI::App {
+
+void SimulationViewState::set_grid_spacing(double spacing) {
+    if (!std::isfinite(spacing) || spacing < 0.01 || spacing > 1000000.0 ||
+        spacing == m_grid_spacing) {
+        return;
+    }
+    m_grid_spacing = spacing;
+    Q_EMIT grid_spacing_changed();
+}
 
 ViewModule::ViewModule(QObject* parent)
     : QObject { parent },
