@@ -21,16 +21,17 @@ TEST(OpticalProperties, OutputOperator)
 TEST(Element, ConstructionSmokeTest)
 {
     // Smoke tests
-    auto elem = SolTrace::Data::make_element<SingleElement>();
-    auto comp = SolTrace::Data::make_element<CompositeElement>();
-    // auto ve = SolTrace::Data::make_element<VirtualElement>();
-    // auto vp = SolTrace::Data::make_element<VirtualPlane>(10.0, 10.0);
-    auto st = SolTrace::Data::make_stage(1);
+    SimulationData sd;
+    auto elem = new_element<SingleElement>(sd);
+    auto comp = new_element<CompositeElement>(sd);
+    auto st = new_stage(sd, 1);
 }
 
 TEST(Element, SingleElementAccessors)
 {
-    SingleElement ref;
+    SimulationData sd;
+    auto ref_ptr = new_element<SingleElement>(sd);
+    SingleElement &ref = *ref_ptr;
     glm::dvec3 zero(0.0, 0.0, 0.0);
     glm::dvec3 khat(0.0, 0.0, 1.0);
     EXPECT_TRUE(is_identical(ref.get_origin_ref(), zero));
@@ -76,31 +77,39 @@ TEST(Element, SingleElementAccessors)
 
     const double D = 1.0;
     auto ap = SolTrace::Data::make_aperture<SolTrace::Data::Circle>(D);
-    ref.set_aperture(ap);
-    auto rap = std::dynamic_pointer_cast<SolTrace::Data::Circle>(ref.get_aperture());
+    auto surf = SolTrace::Data::make_surface<SolTrace::Data::Cone>(0.25);
+    ref.set_geometry(sd.find_or_add_geometry(
+        Geometry("Element test", ap, surf)));
+    auto rap = std::dynamic_pointer_cast<const SolTrace::Data::Circle>(
+        ref.get_aperture());
     EXPECT_NE(rap, nullptr);
     EXPECT_EQ(rap->diameter, D);
 
     const double HA = 0.25;
-    auto sp = SolTrace::Data::make_surface<SolTrace::Data::Cone>(HA);
-    ref.set_surface(sp);
-    auto rsp = std::dynamic_pointer_cast<SolTrace::Data::Cone>(ref.get_surface());
+    auto rsp = std::dynamic_pointer_cast<const SolTrace::Data::Cone>(
+        ref.get_surface());
     EXPECT_NE(rsp, nullptr);
     EXPECT_EQ(rsp->half_angle, HA);
 }
 
 TEST(Element, VirtualElement)
 {
-    VirtualElement ve;
+    SimulationData sd;
+    auto ve_ptr = new_element<VirtualElement>(sd);
+    VirtualElement &ve = *ve_ptr;
 
     EXPECT_TRUE(ve.is_virtual());
 
     const double LX = 1.0;
     const double LY = 2.0;
-    ve.set_aperture(make_aperture<Rectangle>(LX, LY));
+    auto ve_geometry = sd.find_or_add_geometry(
+        Geometry("Virtual element test",
+                 make_aperture<Rectangle>(LX, LY),
+                 make_surface<Flat>()));
+    ve.set_geometry(ve_geometry);
     auto aptr = ve.get_aperture();
     EXPECT_EQ(aptr->get_type(), ApertureType::RECTANGLE);
-    auto rptr = std::dynamic_pointer_cast<Rectangle>(aptr);
+    auto rptr = std::dynamic_pointer_cast<const Rectangle>(aptr);
     EXPECT_NE(rptr, nullptr);
     if (rptr != nullptr)
     {
@@ -108,10 +117,9 @@ TEST(Element, VirtualElement)
         EXPECT_EQ(rptr->y_length(), LY);
     }
 
-    ve.set_surface(make_surface<Flat>());
     auto sptr = ve.get_surface();
     EXPECT_EQ(sptr->get_type(), SurfaceType::FLAT);
-    auto fptr = std::dynamic_pointer_cast<Flat>(sptr);
+    auto fptr = std::dynamic_pointer_cast<const Flat>(sptr);
     EXPECT_NE(fptr, nullptr);
 
     EXPECT_TRUE(ve.is_virtual());
@@ -125,13 +133,15 @@ TEST(Element, VirtualPlane)
 {
     const double LX = 5.0;
     const double LY = 2.5;
-    VirtualPlane vp(LX, LY);
+    SimulationData sd;
+    auto vp_ptr = new_element<VirtualPlane>(sd, LX, LY);
+    VirtualPlane &vp = *vp_ptr;
 
     EXPECT_TRUE(vp.is_virtual());
     EXPECT_EQ(vp.get_aperture()->get_type(), ApertureType::RECTANGLE);
     EXPECT_EQ(vp.get_surface()->get_type(), SurfaceType::FLAT);
 
-    auto rptr = std::dynamic_pointer_cast<Rectangle>(vp.get_aperture());
+    auto rptr = std::dynamic_pointer_cast<const Rectangle>(vp.get_aperture());
     EXPECT_NE(rptr, nullptr);
     if (rptr != nullptr)
     {
@@ -139,19 +149,38 @@ TEST(Element, VirtualPlane)
         EXPECT_EQ(rptr->y_length(), LY);
     }
 
-    // These functions should have no effects
-    vp.set_aperture(make_aperture<Circle>(2.0));
-    EXPECT_EQ(vp.get_aperture()->get_type(), ApertureType::RECTANGLE);
-    vp.set_surface(make_surface<Parabola>(1.0, 1.0));
-    EXPECT_EQ(vp.get_surface()->get_type(), SurfaceType::FLAT);
-
     return;
+}
+
+TEST(Element, UnsupportedSettersThrow)
+{
+    SimulationData sd;
+    auto geometry = sd.find_or_add_geometry(
+        Geometry("Unsupported setter test",
+                 make_aperture<Rectangle>(1.0, 1.0),
+                 make_surface<Flat>()));
+    OpticalPropertySet optics;
+    optics.set_ideal_reflection(OpticalSide::Both);
+    auto optics_ref = sd.add_optical_property_set(optics);
+
+    auto cmp = new_element<CompositeElement>(sd);
+    Element &composite = *cmp;
+    EXPECT_THROW(composite.set_geometry(geometry), std::logic_error);
+    EXPECT_THROW(composite.set_optical_property_set(optics_ref),
+                 std::logic_error);
+
+    auto vp = new_element<VirtualPlane>(sd, 5.0, 2.5);
+    Element &plane = *vp;
+    EXPECT_THROW(plane.set_geometry(geometry), std::logic_error);
+    auto rptr = std::dynamic_pointer_cast<const Rectangle>(vp->get_aperture());
+    ASSERT_NE(rptr, nullptr);
+    EXPECT_EQ(rptr->x_length(), 5.0);
 }
 
 TEST(Element, CompositeElementAccessors)
 {
     SimulationData sd;
-    auto cmp = SolTrace::Data::make_element<CompositeElement>();
+    auto cmp = new_element<CompositeElement>(sd);
     EXPECT_TRUE(cmp->is_composite());
 
     // Things that should be empty...
@@ -159,36 +188,45 @@ TEST(Element, CompositeElementAccessors)
     EXPECT_EQ(cmp->get_surface(), nullptr);
     EXPECT_EQ(cmp->get_optical_property_set_id(), SolTrace::Data::OPTICS_ID_UNASSIGNED);
     EXPECT_EQ(cmp->get_optical_property_set(), nullptr);
-    const aperture_ptr ap = cmp->get_aperture();
+    const SolTrace::Data::const_aperture_ptr ap = cmp->get_aperture();
     EXPECT_EQ(ap, nullptr);
-    const surface_ptr sp = cmp->get_surface();
+    const SolTrace::Data::const_surface_ptr sp = cmp->get_surface();
     EXPECT_EQ(sp, nullptr);
 
-    // Add/remove/change elements
+    // Add/remove/change elements. Children are keyed by their element IDs.
     const int NUM_ELEMENTS = 4;
+    element_id first_id = -1;
     for (int i = 0; i < NUM_ELEMENTS; ++i)
     {
         auto elem = make_configured_element(sd);
-        cmp->add_element(elem);
+        auto key = attach_child(cmp, elem);
+        EXPECT_EQ(key, elem->get_id());
+        if (i == 0)
+        {
+            first_id = key;
+        }
         // EXPECT_EQ(elem->get_stage(), STAGE);
     }
     EXPECT_EQ(cmp->get_number_of_elements(), NUM_ELEMENTS);
 
-    cmp->remove_element(0);
+    cmp->remove_element(first_id);
     EXPECT_EQ(cmp->get_number_of_elements(), NUM_ELEMENTS - 1);
-    EXPECT_EQ(cmp->get_element(0), nullptr);
+    EXPECT_EQ(cmp->get_element(first_id), nullptr);
     auto elem = make_configured_element(sd);
-    auto id = cmp->add_element(elem);
+    auto id = attach_child(cmp, elem);
     EXPECT_EQ(cmp->get_element(id).get(), elem.get());
 
+    // Removing an element and adding another one in its place
+    EXPECT_EQ(cmp->remove_element(id), 1);
+    EXPECT_EQ(cmp->get_element(id), nullptr);
     auto elem2 = make_configured_element(sd);
     EXPECT_NE(elem.get(), elem2.get());
-    cmp->replace_element(id, elem2);
-    EXPECT_EQ(cmp->get_element(id).get(), elem2.get());
+    auto id2 = attach_child(cmp, elem2);
+    EXPECT_EQ(cmp->get_element(id2).get(), elem2.get());
 
     // Recursive CompositeElements -- this is disallowed!
-    auto cmp2 = SolTrace::Data::make_element<CompositeElement>();
-    auto cid = cmp->add_element(cmp2);
+    auto cmp2 = new_element<CompositeElement>(sd);
+    auto cid = attach_child(cmp, cmp2);
     EXPECT_FALSE(SolTrace::Data::Element::is_success(cid));
     EXPECT_EQ(cid, SolTrace::Data::ELEMENT_INVALID_SETUP);
     EXPECT_EQ(cmp->get_number_of_elements(), NUM_ELEMENTS);
@@ -213,7 +251,7 @@ TEST(Element, CompositeElementAccessors)
     cmp->mark_virtual();
     auto elem3 = make_configured_element(sd);
     EXPECT_FALSE(elem3->is_virtual());
-    cmp->add_element(elem3);
+    attach_child(cmp, elem3);
     EXPECT_TRUE(elem3->is_virtual());
     cmp->unmark_virtual();
     EXPECT_FALSE(elem3->is_virtual());
@@ -239,19 +277,19 @@ TEST(Element, StageElementAccessors)
     SimulationData sd;
     const int_fast64_t STAGE = 10;
     const int_fast64_t RESET_STAGE = 20;
-    auto st1 = SolTrace::Data::make_stage(10);
+    auto st1 = new_stage(sd, 10);
 
     auto el1 = make_configured_element(sd);
-    auto cmp1 = SolTrace::Data::make_element<CompositeElement>();
+    auto cmp1 = new_element<CompositeElement>(sd);
     auto sub1 = make_configured_element(sd);
     auto sub2 = make_configured_element(sd);
     auto sub3 = make_configured_element(sd);
-    EXPECT_TRUE(SolTrace::Data::Element::is_success(cmp1->add_element(sub1)));
-    EXPECT_TRUE(SolTrace::Data::Element::is_success(cmp1->add_element(sub2)));
-    EXPECT_TRUE(SolTrace::Data::Element::is_success(cmp1->add_element(sub3)));
+    EXPECT_TRUE(SolTrace::Data::Element::is_success(attach_child(cmp1, sub1)));
+    EXPECT_TRUE(SolTrace::Data::Element::is_success(attach_child(cmp1, sub2)));
+    EXPECT_TRUE(SolTrace::Data::Element::is_success(attach_child(cmp1, sub3)));
 
-    EXPECT_TRUE(SolTrace::Data::Element::is_success(st1->add_element(el1)));
-    EXPECT_TRUE(SolTrace::Data::Element::is_success(st1->add_element(cmp1)));
+    EXPECT_TRUE(SolTrace::Data::Element::is_success(attach_child(st1, el1)));
+    EXPECT_TRUE(SolTrace::Data::Element::is_success(attach_child(st1, cmp1)));
 
     EXPECT_EQ(st1->get_number_of_elements(), 4);
     EXPECT_EQ(st1->get_stage(), STAGE);
@@ -270,7 +308,7 @@ TEST(Element, CoordinateComputationsIdentity)
 {
     SimulationData sd;
     auto el = make_configured_element(sd);
-    auto st = SolTrace::Data::make_stage(0);
+    auto st = new_stage(sd, 0);
     glm::dvec3 origin(0.0, 0.0, 0.0);
     glm::dvec3 aim(0.0, 0.0, 1.0);
     glm::dvec3 local(1.0, 1.0, 1.0);
@@ -303,7 +341,7 @@ TEST(Element, CoordinateComputationsIdentity)
     EXPECT_TRUE(is_identical(ref, result));
     result = glm::dvec3(0.0);
 
-    st->add_element(el);
+    attach_child(st, el);
     el->convert_local_to_global(result, local);
     EXPECT_TRUE(is_identical(ref, result));
     result = glm::dvec3(0.0);
@@ -406,9 +444,9 @@ TEST(Element, CoordinateComputationsRotations)
     auto el = make_configured_element(sd);
     el->set_reference_frame_geometry(Origin, aim1, zrot1);
 
-    auto st = SolTrace::Data::make_stage(0);
+    auto st = new_stage(sd, 0);
     st->set_reference_frame_geometry(Origin, aim2, zrot2);
-    st->add_element(el);
+    attach_child(st, el);
 
     // **** Tests **** //
     const double TOL = 1e-12;
@@ -488,9 +526,9 @@ TEST(Element, CoordinateComputationsTranslations)
     auto el = make_configured_element(sd);
     el->set_reference_frame_geometry(Origin1, aim1, zrot);
 
-    auto st = SolTrace::Data::make_stage(0);
+    auto st = new_stage(sd, 0);
     st->set_reference_frame_geometry(Origin2, aim2, zrot);
-    st->add_element(el);
+    attach_child(st, el);
 
     // **** Tests **** //
     const double TOL = 1e-12;
@@ -608,9 +646,9 @@ TEST(Element, CoordinateComputations)
     auto el = make_configured_element(sd);
     el->set_reference_frame_geometry(Origin1, aim1, zrot1);
 
-    auto st = SolTrace::Data::make_stage(0);
+    auto st = new_stage(sd, 0);
     st->set_reference_frame_geometry(Origin2, aim2, zrot2);
-    st->add_element(el);
+    attach_child(st, el);
 
     // **** Tests **** //
     const double TOL = 1e-12;
@@ -755,9 +793,9 @@ TEST(Element, VectorCoordinateComputations)
     auto el = make_configured_element(sd);
     el->set_reference_frame_geometry(Origin1, aim1, zrot1);
 
-    auto st = SolTrace::Data::make_stage(0);
+    auto st = new_stage(sd, 0);
     st->set_reference_frame_geometry(Origin2, aim2, zrot2);
-    st->add_element(el);
+    attach_child(st, el);
 
     // **** Tests **** //
     const double TOL = 1e-12;
@@ -830,40 +868,43 @@ TEST(Element, SingleElementEnforceUserFieldsSet)
         0.75, 0.25, 0.1, 0.001);
     auto optics_ref = sd.add_optical_property_set(opt_set);
 
-    auto elem = SolTrace::Data::make_element<SingleElement>();
+    auto elem = new_element<SingleElement>(sd);
     elem->set_optical_property_set(optics_ref);
 
     // SingleElement requires aperture and surface to be set
     // Test that it throws when aperture is missing
     EXPECT_THROW(elem->enforce_user_fields_set(), std::invalid_argument);
 
-    // Set aperture but not surface - should still throw
-    elem->set_aperture(SolTrace::Data::make_aperture<SolTrace::Data::Circle>(1.0));
-    EXPECT_THROW(elem->enforce_user_fields_set(), std::invalid_argument);
-
-    // Set both aperture and surface - should not throw
-    elem->set_surface(SolTrace::Data::make_surface<SolTrace::Data::Flat>());
+    elem->set_geometry(sd.find_or_add_geometry(
+        Geometry("Enforcement test",
+                 SolTrace::Data::make_aperture<SolTrace::Data::Circle>(1.0),
+                 SolTrace::Data::make_surface<SolTrace::Data::Flat>())));
     EXPECT_NO_THROW(elem->enforce_user_fields_set());
 }
 
 TEST(Element, CompositeElementEnforceUserFieldsSet)
 {
     SimulationData sd;
-    auto comp = SolTrace::Data::make_element<CompositeElement>();
+    auto comp = new_element<CompositeElement>(sd);
 
     // CompositeElement requires at least one subelement
     // Test that it throws when no subelements are present
     EXPECT_THROW(comp->enforce_user_fields_set(), std::invalid_argument);
 
-    // Add a child element that is not properly configured
-    auto elem1 = SolTrace::Data::make_element<SingleElement>();
-    EXPECT_THROW(comp->add_element(elem1), std::invalid_argument);
+    // An unconfigured child can be attached, since the child is configured
+    // after it is created, but the composite is not valid until it is
+    auto elem1 = new_element<SingleElement>(sd);
+    auto key1 = attach_child(comp, elem1);
+    EXPECT_TRUE(SolTrace::Data::Element::is_success(key1));
+    EXPECT_THROW(comp->enforce_user_fields_set(), std::invalid_argument);
+    EXPECT_EQ(comp->remove_element(key1), 1);
 
     // Add properly configured child elements
     auto elem2 = make_configured_element(sd);
-    elem2->set_aperture(SolTrace::Data::make_aperture<SolTrace::Data::Rectangle>(2.0, 3.0));
-    elem2->set_surface(SolTrace::Data::make_surface<SolTrace::Data::Parabola>(1.0, 2.0));
-    EXPECT_NO_THROW(comp->add_element(elem2));
+    set_element_shape(sd, elem2,
+        SolTrace::Data::make_aperture<SolTrace::Data::Rectangle>(2.0, 3.0),
+        SolTrace::Data::make_surface<SolTrace::Data::Parabola>(1.0, 2.0));
+    EXPECT_NO_THROW(attach_child(comp, elem2));
 
     // Should still not throw for the CompositeElement
     EXPECT_NO_THROW(comp->enforce_user_fields_set());

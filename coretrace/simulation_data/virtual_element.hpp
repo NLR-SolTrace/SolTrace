@@ -11,6 +11,8 @@
 #ifndef SOLTRACE_VIRTUAL_ELEMENT_H
 #define SOLTRACE_VIRTUAL_ELEMENT_H
 
+#include <stdexcept>
+
 #include "single_element.hpp"
 
 namespace SolTrace::Data {
@@ -18,9 +20,11 @@ namespace SolTrace::Data {
 class VirtualElement : public SingleElement
 {
 public:
-    VirtualElement();
-    VirtualElement(const nlohmann::ordered_json& jnode,
-        const OpticalPropertySetResolver& resolve_optics);
+    explicit VirtualElement(ElementKey key);
+    VirtualElement(ElementKey key,
+        const nlohmann::ordered_json& jnode,
+        const OpticalPropertySetResolver& resolve_optics,
+        const GeometryResolver& resolve_geometry);
     virtual ~VirtualElement();
 
     virtual bool is_virtual() const override { return true; }
@@ -30,20 +34,20 @@ public:
     //{
     //    return opt_id;  // TODO: return identifier saying it's permanent/virtual
     //}
-private:
-    std::shared_ptr<const OpticalPropertySet> owned_optical_property_set;
 };
 
 class VirtualPlane : public VirtualElement
 {
 public:
-    VirtualPlane(double x_len, double y_len);
+    VirtualPlane(ElementKey key, double x_len, double y_len);
     virtual ~VirtualPlane();
 
-    void set_aperture(aperture_ptr ap) override {}
-    void set_surface(surface_ptr sp) override {}
-
 private:
+    // The plane's geometry is fixed by the constructor.
+    void set_geometry(const GeometryRef&) override
+    {
+        throw std::logic_error("VirtualPlane geometry cannot be changed");
+    }
 };
 
 } // namespace SolTrace::Data

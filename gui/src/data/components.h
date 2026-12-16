@@ -8,7 +8,10 @@
 #include <entt/entt.hpp>
 #include <glm/gtc/quaternion.hpp>
 
+#include <optional>
+
 #include "aperture.hpp"
+#include "element_id.hpp"
 #include "entity.h"
 #include "optical_properties.hpp"
 #include "ray_source.hpp"
@@ -32,7 +35,9 @@ struct IdentityComponent {
 };
 
 /// The entity represents an element in the world
-struct ElementComponent { };
+struct ElementComponent {
+    std::optional<SD::element_id> id;
+};
 
 /// The entity is virtual, or a non-interacting probe element
 struct VirtualTagComponent { };

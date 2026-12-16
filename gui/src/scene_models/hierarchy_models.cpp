@@ -126,7 +126,7 @@ void ElementTreeModel::rebuild() {
         auto view = m_host->as_registry().view<ElementComponent>(
             entt::exclude<ChildOfComponent>);
         m_roots.reserve(static_cast<qsizetype>(view.size_hint()));
-        for (auto [entity] : view.each())
+        for (auto entity : view)
             m_roots.push_back(Entity(entity));
     }
     endResetModel();

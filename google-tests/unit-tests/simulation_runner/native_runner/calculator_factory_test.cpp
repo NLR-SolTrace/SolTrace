@@ -52,6 +52,10 @@ struct UnknownSurface : public Surface
     }
     virtual surface_ptr make_copy() const override { return make_surface<UnknownSurface>(*this); }
     virtual void write_json(nlohmann::ordered_json &json) const override {}
+    bool equals(const Surface &other) const override
+    {
+        return dynamic_cast<const UnknownSurface *>(&other) != nullptr;
+    }
 };
 
 TEST_F(CalculatorFactoryTest, SingletonBehavior)

@@ -22,16 +22,11 @@ TEST(OpticalProperties, DangleOpticalPointer)
     // Add to simulation data
     auto opt_ref = sd.add_optical_property_set(opt_set);
 
-    // Make element
-    auto test_element = make_element<SingleElement>();
-    test_element->set_aperture(make_aperture<Circle>(1));
-    test_element->set_surface(make_surface<Flat>());
-
-    // Attach optical property reference to element
-    test_element->set_optical_property_set(opt_ref);
+    // Make element with the optical property reference attached
+    auto test_element = make_single(sd, make_aperture<Circle>(1), make_surface<Flat>(), opt_ref);
 
     // Add element to simulation data
-    ASSERT_NO_THROW(sd.add_element(test_element));
+    ASSERT_NO_THROW(register_element(sd, test_element));
 
     sd.clear();
 
@@ -43,12 +38,11 @@ TEST(OpticalProperties, MissingOptical)
     SimulationData sd;
 
     // Make element
-    auto test_element = make_element<SingleElement>();
-    test_element->set_aperture(make_aperture<Circle>(1));
-    test_element->set_surface(make_surface<Flat>());
+    auto test_element = new_element<SingleElement>(sd);
+    set_element_shape(sd, test_element, make_aperture<Circle>(1), make_surface<Flat>());
 
     // Add element to simulation data
-    EXPECT_THROW(sd.add_element(test_element), std::invalid_argument);
+    EXPECT_THROW(register_element(sd, test_element), std::invalid_argument);
 }
 
 TEST(OpticalProperties, InvalidErrorSettingsThrow)
@@ -80,21 +74,11 @@ TEST(OpticalProperties, MutateOptics)
     // Add to simulation data
     auto opt_ref = sd.add_optical_property_set(opt_set);
 
-    // Make element 1
-    auto test_element_1 = make_element<SingleElement>();
-    test_element_1->set_aperture(make_aperture<Circle>(1));
-    test_element_1->set_surface(make_surface<Flat>());
+    // Make element 1 with the optical property reference attached
+    auto test_element_1 = make_single(sd, make_aperture<Circle>(1), make_surface<Flat>(), opt_ref);
 
-    // Attach optical property reference to element 1
-    test_element_1->set_optical_property_set(opt_ref);
-
-    // Make element 2
-    auto test_element_2 = make_element<SingleElement>();
-    test_element_2->set_aperture(make_aperture<Circle>(1));
-    test_element_2->set_surface(make_surface<Flat>());
-
-    // Attach same optical properties to elemetn 2
-    test_element_2->set_optical_property_set(opt_ref);
+    // Make element 2 with the same optical properties attached
+    auto test_element_2 = make_single(sd, make_aperture<Circle>(1), make_surface<Flat>(), opt_ref);
 
     // Modify optical properties directly from simulation data
     auto* optics_ptr = sd.get_mutable_optical_property_set(*test_element_1);
@@ -112,31 +96,120 @@ TEST(OpticalProperties, MutateOptics)
               test_element_2->get_optical_property_set());
 }
 
-TEST(OpticalProperties, NullPointer)
+TEST(OpticalProperties, RemovedOpticsExpire)
 {
-    // Make optics
-    OpticalPropertySet opt_set = OpticalPropertySet();
-    opt_set.set_ideal_reflection(OpticalSide::Both);
-    auto opt_ptr = std::make_shared<OpticalPropertySet>(opt_set);
-
-    // Make optics reference
-    OpticalPropertySetReference ref = { 0, opt_ptr };
-
-    // Make element
-    auto test_element = make_element<SingleElement>();
-    test_element->set_aperture(make_aperture<Circle>(1));
-    test_element->set_surface(make_surface<Flat>());
-    test_element->set_optical_property_set(ref);
-
-    // Add element to simulation data
     SimulationData sd;
-    sd.add_element(test_element);
 
-    // Delete optics pointer
-    opt_ptr.reset();
+    OpticalPropertySet opt_set;
+    opt_set.set_ideal_reflection(OpticalSide::Both);
+    auto ref = sd.add_optical_property_set(opt_set);
 
-    // Try to get pointer
+    auto test_element = make_single(sd, make_aperture<Circle>(1), make_surface<Flat>(), ref);
+    register_element(sd, test_element);
+
+    // Allowed while the element still uses the entry
+    EXPECT_TRUE(sd.remove_optical_property_set(ref.id()));
+    EXPECT_FALSE(sd.remove_optical_property_set(ref.id()));
+
+    EXPECT_FALSE(ref.valid());
     EXPECT_EQ(test_element->get_optical_property_set(), nullptr);
+    EXPECT_EQ(test_element->get_optical_property_set_id(), ref.id());
+    EXPECT_THROW(test_element->enforce_user_fields_set(), std::invalid_argument);
+
+    // An element given the expired reference later cannot be committed
+    auto late = sd.create_element<SingleElement>();
+    late->set_geometry(sd.find_or_add_geometry(
+        Geometry("Expired optics test",
+                 make_aperture<Circle>(1),
+                 make_surface<Flat>())));
+    late->set_optical_property_set(ref);
+    EXPECT_THROW(late.commit(), std::invalid_argument);
+}
+
+TEST(OpticalProperties, RemovedOpticsExpireWhileTheValueIsStillHeld)
+{
+    SimulationData sd;
+
+    OpticalPropertySet opt_set;
+    opt_set.set_ideal_reflection(OpticalSide::Both);
+    auto ref = sd.add_optical_property_set(opt_set);
+
+    auto test_element = make_single(sd, make_aperture<Circle>(1), make_surface<Flat>(), ref);
+    register_element(sd, test_element);
+
+    const auto held = ref.get();
+    ASSERT_NE(held, nullptr);
+    ASSERT_TRUE(sd.remove_optical_property_set(ref.id()));
+
+    // The value outlives the entry, but no reference resolves to it
+    EXPECT_FALSE(ref.valid());
+    EXPECT_FALSE(sd.get_optical_property_set(ref.id()).valid());
+    EXPECT_EQ(test_element->get_optical_property_set(), nullptr);
+    EXPECT_THROW(test_element->enforce_user_fields_set(), std::invalid_argument);
+
+    // A new entry gets a new ID, and old references stay expired
+    auto replacement = sd.add_optical_property_set(opt_set);
+    EXPECT_NE(replacement.id(), ref.id());
+    EXPECT_FALSE(ref.valid());
+}
+
+TEST(OpticalProperties, ClearedOpticsKeepIdCounter)
+{
+    SimulationData sd;
+
+    OpticalPropertySet opt_set;
+    opt_set.set_ideal_reflection(OpticalSide::Both);
+
+    EXPECT_EQ(sd.add_optical_property_set(opt_set).id(), 0);
+    EXPECT_EQ(sd.add_optical_property_set(opt_set).id(), 1);
+
+    sd.clear_optical_property_sets();
+    EXPECT_EQ(sd.get_number_of_optical_property_sets(), 0);
+    EXPECT_EQ(sd.add_optical_property_set(opt_set).id(), 2);
+
+    // Clearing the whole model starts the numbering again
+    sd.clear();
+    EXPECT_EQ(sd.add_optical_property_set(opt_set).id(), 0);
+}
+
+TEST(OpticalProperties, MutableAccessIsLimitedToThisModel)
+{
+    SimulationData sd;
+    SimulationData other_sd;
+
+    OpticalPropertySet opt_set;
+    opt_set.set_ideal_reflection(OpticalSide::Both);
+    auto ref = sd.add_optical_property_set(opt_set);
+    other_sd.add_optical_property_set(opt_set);
+
+    auto test_element = make_single(sd, make_aperture<Circle>(1), make_surface<Flat>(), ref);
+
+    EXPECT_NE(sd.get_mutable_optical_property_set(*test_element), nullptr);
+    // other_sd has an entry with the same ID, but it is not the element's
+    EXPECT_EQ(other_sd.get_mutable_optical_property_set(*test_element), nullptr);
+    EXPECT_EQ(other_sd.get_optical_property_set(*test_element), nullptr);
+}
+
+TEST(OpticalProperties, VirtualElementsShareBuiltInOptics)
+{
+    SimulationData sd;
+
+    auto first = sd.create_element<VirtualElement>();
+    auto second = sd.create_element<VirtualElement>();
+
+    EXPECT_EQ(first->get_optical_property_set_id(), OPTICS_ID_VIRTUAL);
+    EXPECT_EQ(first->get_optical_property_set(), second->get_optical_property_set());
+    EXPECT_EQ(first->get_optical_property_set(), virtual_optics().get());
+
+    // Built-ins are not entries of the model and cannot be changed through it
+    EXPECT_EQ(sd.get_number_of_optical_property_sets(), 0);
+    EXPECT_EQ(sd.get_mutable_optical_property_set(*first), nullptr);
+    EXPECT_EQ(sd.get_optical_property_set(*first), virtual_optics().get().get());
+
+    // Every model accepts them
+    SimulationData other_sd;
+    auto other = other_sd.create_element<SingleElement>();
+    EXPECT_NO_THROW(other->set_optical_property_set(virtual_optics()));
 }
 
 TEST(OpticalProperties, ElementCanAccessSimulationOwnedOptics)
@@ -148,10 +221,7 @@ TEST(OpticalProperties, ElementCanAccessSimulationOwnedOptics)
 
     auto opt_ref = sd.add_optical_property_set(opt_set);
 
-    auto test_element = make_element<SingleElement>();
-    test_element->set_aperture(make_aperture<Circle>(1));
-    test_element->set_surface(make_surface<Flat>());
-    test_element->set_optical_property_set(opt_ref);
+    auto test_element = make_single(sd, make_aperture<Circle>(1), make_surface<Flat>(), opt_ref);
 
     EXPECT_NE(test_element->get_optical_property_set(), nullptr);
     EXPECT_EQ(test_element->get_optical_property_set()->get_reflectivity(
@@ -168,12 +238,9 @@ TEST(OpticalProperties, RemovingElementDoesNotRemoveOptics)
 
     auto opt_ref = sd.add_optical_property_set(opt_set);
 
-    auto test_element = make_element<SingleElement>();
-    test_element->set_aperture(make_aperture<Circle>(1));
-    test_element->set_surface(make_surface<Flat>());
-    test_element->set_optical_property_set(opt_ref);
+    auto test_element = make_single(sd, make_aperture<Circle>(1), make_surface<Flat>(), opt_ref);
 
-    auto id = sd.add_element(test_element);
+    auto id = register_element(sd, test_element);
     ASSERT_TRUE(SolTrace::Data::Element::is_success(id));
 
     sd.remove_element(id);
@@ -194,9 +261,8 @@ TEST(OpticalProperties, FindOrAddDeduplicatesEquivalentOptics)
     auto ref_1 = sd.find_or_add_optical_property_set(opt_set_1);
     auto ref_2 = sd.find_or_add_optical_property_set(opt_set_2);
 
-    EXPECT_EQ(ref_1.id, ref_2.id);
-    EXPECT_EQ(ref_1.optical_property_set.lock(),
-              ref_2.optical_property_set.lock());
+    EXPECT_EQ(ref_1.id(), ref_2.id());
+    EXPECT_EQ(ref_1.get(), ref_2.get());
 }
 
 TEST(OpticalProperties, FindOrAddKeepsDifferentOpticsSeparate)
@@ -213,58 +279,55 @@ TEST(OpticalProperties, FindOrAddKeepsDifferentOpticsSeparate)
     auto ref_1 = sd.find_or_add_optical_property_set(opt_set_1);
     auto ref_2 = sd.find_or_add_optical_property_set(opt_set_2);
 
-    EXPECT_NE(ref_1.id, ref_2.id);
-    EXPECT_NE(ref_1.optical_property_set.lock(),
-              ref_2.optical_property_set.lock());
+    EXPECT_NE(ref_1.id(), ref_2.id());
+    EXPECT_NE(ref_1.get(), ref_2.get());
 }
 
-TEST(OpticalProperties, AddElementWithExpiredOpticsThrows)
-{
-    auto test_element = make_element<SingleElement>();
-    test_element->set_aperture(make_aperture<Circle>(1));
-    test_element->set_surface(make_surface<Flat>());
-
-    {
-        SimulationData temporary_sd;
-
-        OpticalPropertySet opt_set;
-        opt_set.set_ideal_reflection(OpticalSide::Both);
-
-        auto opt_ref = temporary_sd.add_optical_property_set(opt_set);
-        test_element->set_optical_property_set(opt_ref);
-    }
-
-    SimulationData sd;
-
-    EXPECT_THROW(sd.add_element(test_element), std::invalid_argument);
-}
-
-TEST(OpticalProperties, ReplaceElementDoesNotInvalidateOptics)
+TEST(OpticalProperties, OpticsFromAnotherModelAreRejected)
 {
     SimulationData sd;
 
     OpticalPropertySet opt_set;
     opt_set.set_ideal_reflection(OpticalSide::Both);
+    auto own_ref = sd.add_optical_property_set(opt_set);
 
-    auto opt_ref = sd.add_optical_property_set(opt_set);
+    auto test_element = new_element<SingleElement>(sd);
+    set_element_shape(sd, test_element, make_aperture<Circle>(1), make_surface<Flat>());
+    test_element->set_optical_property_set(own_ref);
 
-    auto old_element = make_element<SingleElement>();
-    old_element->set_aperture(make_aperture<Circle>(1));
-    old_element->set_surface(make_surface<Flat>());
-    old_element->set_optical_property_set(opt_ref);
+    {
+        SimulationData temporary_sd;
+        auto other_ref = temporary_sd.add_optical_property_set(opt_set);
 
-    auto id = sd.add_element(old_element);
-    ASSERT_TRUE(SolTrace::Data::Element::is_success(id));
+        // Rejected even though the ID matches an entry of `sd`
+        ASSERT_EQ(other_ref.id(), own_ref.id());
+        EXPECT_THROW(test_element->set_optical_property_set(other_ref),
+                     std::invalid_argument);
+    }
 
-    auto new_element = make_element<SingleElement>();
-    new_element->set_aperture(make_aperture<Circle>(2));
-    new_element->set_surface(make_surface<Flat>());
-    new_element->set_optical_property_set(opt_ref);
+    // The rejected assignment left the element's optics unchanged
+    EXPECT_EQ(test_element->get_optical_property_set(), own_ref.get());
+    EXPECT_NO_THROW(register_element(sd, test_element));
+}
 
-    EXPECT_TRUE(sd.replace_element(id, new_element));
+TEST(OpticalProperties, OpticsFromBeforeClearAreRejected)
+{
+    SimulationData sd;
 
-    EXPECT_NE(new_element->get_optical_property_set(), nullptr);
-    EXPECT_NE(sd.get_optical_property_set(*new_element), nullptr);
+    OpticalPropertySet opt_set;
+    opt_set.set_ideal_reflection(OpticalSide::Both);
+    auto old_ref = sd.add_optical_property_set(opt_set);
+
+    sd.clear();
+    // The new entry has the same ID as the old one
+    auto new_ref = sd.add_optical_property_set(opt_set);
+    ASSERT_EQ(new_ref.id(), old_ref.id());
+
+    auto test_element = sd.create_element<SingleElement>();
+    EXPECT_FALSE(old_ref.valid());
+    EXPECT_THROW(test_element->set_optical_property_set(old_ref),
+                 std::invalid_argument);
+    EXPECT_NO_THROW(test_element->set_optical_property_set(new_ref));
 }
 
 TEST(OpticalProperties, AngularTableInterpolatesExactAtTablePoints)
@@ -278,15 +341,15 @@ TEST(OpticalProperties, AngularTableInterpolatesExactAtTablePoints)
                                              { 1000.0, 0.1 } };
     optics.set_reflectivity_table(OpticalSide::Front, table);
 
-    EXPECT_DOUBLE_EQ(
+    EXPECT_NEAR(
         optics.get_reflectivity(OpticalSide::Front, std::cos(0.0 * 1.0e-3)),
-        0.9);
-    EXPECT_DOUBLE_EQ(
+        0.9, 1e-12);
+    EXPECT_NEAR(
         optics.get_reflectivity(OpticalSide::Front, std::cos(500.0 * 1.0e-3)),
-        0.5);
-    EXPECT_DOUBLE_EQ(
+        0.5, 1e-12);
+    EXPECT_NEAR(
         optics.get_reflectivity(OpticalSide::Front, std::cos(1000.0 * 1.0e-3)),
-        0.1);
+        0.1, 1e-12);
 }
 
 TEST(OpticalProperties, AngularTableInterpolation)

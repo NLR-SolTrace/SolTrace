@@ -8,6 +8,7 @@
 
 #include <algorithm>
 #include <functional>
+#include "element_builders.hpp"
 
 using SolTrace::Runner::RunnerStatus;
 using SolTrace::Data::OpticalPropertySet;
@@ -312,17 +313,19 @@ namespace
         sd.clear();
 
         // Make stage
-        auto stage = make_stage(0);
+        auto stage = new_stage(sd, 0);
         stage->set_origin(0, 0, 0);
         stage->set_aim_vector(0, 0, 1);
         stage->set_name("stage");
 
         // Make reflective flat plate
-        plate = make_element<SingleElement>();
+        plate = new_element<SingleElement>(sd);
         plate->set_origin(0, 0, 50);
         plate->set_aim_vector(0, 0, 100);  // Face up towards sun
-        plate->set_surface(make_surface<Flat>());
-        plate->set_aperture(make_aperture<Rectangle>(5, 5));
+        set_element_shape(sd,
+                          plate,
+                          make_aperture<Rectangle>(5, 5),
+                          make_surface<Flat>());
         InteractionType itype = InteractionType::REFLECTION;
         DistributionType dtype = DistributionType::NONE; // No errors
         double transmissivity = 0;
@@ -342,10 +345,10 @@ namespace
         plate->set_name("plate");
 
         // Add element to stage
-        stage->add_element(plate);
+        attach_child(stage, plate);
 
         // Add stage to sd
-        sd.add_stage(stage);
+        register_stage(sd, stage);
 
         // Set parameters
         SimulationParameters& params = sd.get_simulation_parameters();

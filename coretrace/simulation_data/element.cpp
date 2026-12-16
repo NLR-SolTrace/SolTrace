@@ -15,14 +15,16 @@ namespace SolTrace::Data {
 
 // ElementContainer ElementBase::empty_container;
 
-ElementBase::ElementBase() : Element(),
-                             coordinates_initialized(true),
-                             active(true),
-                             virtual_flag(false),
-                             my_id(ELEMENT_ID_UNASSIGNED),
-                             stage(-1),
-                             zrot(0.0),
-                             reference_element(nullptr)
+ElementBase::ElementBase(ElementKey key) : Element(),
+                                           active(true),
+                                           virtual_flag(false),
+                                           my_id(key.id()),
+                                           model_context(key.context()),
+                                           model_token(key.token()),
+                                           coordinates_initialized(true),
+                                           stage(-1),
+                                           zrot(0.0),
+                                           reference_element(nullptr)
 {
     // Default local coordinates to match with the reference coordinates
     this->aim = {0.0, 0.0, 1.0};
@@ -35,7 +37,8 @@ ElementBase::ElementBase() : Element(),
     return;
 }
 
-ElementBase::ElementBase(const nlohmann::ordered_json& jnode) : ElementBase()
+ElementBase::ElementBase(ElementKey key, const nlohmann::ordered_json& jnode)
+    : ElementBase(key)
 {
     if (jnode.at("active").get<bool>())
         this->enable();
@@ -47,8 +50,6 @@ ElementBase::ElementBase(const nlohmann::ordered_json& jnode) : ElementBase()
     else
         this->unmark_virtual();
 
-    //this->set_id(jnode["my_id"]);
-    this->set_id(ELEMENT_ID_UNASSIGNED);
     this->set_stage(jnode.at("stage"));
     this->set_name(jnode.at("my_name"));
 
@@ -70,6 +71,23 @@ ElementBase::~ElementBase()
 {
     this->reference_element = nullptr;
     return;
+}
+
+std::string ElementBase::make_geometry_name(const std::string &template_type,
+                                            const std::string &part) const
+{
+    const std::string &template_name = this->get_name();
+    return (template_name.empty() ? template_type : template_name) + " " +
+           part;
+}
+
+GeometryRef ElementBase::create_shared_geometry(const std::string &name,
+                                                aperture_ptr aperture,
+                                                surface_ptr surface) const
+{
+    Geometry geometry(name, std::move(aperture), std::move(surface));
+    return this->model_context.find_or_add_geometry(geometry,
+                                                     this->model_token);
 }
 
 // ElementContainer::iterator ElementBase::get_iterator()
@@ -534,7 +552,7 @@ void ElementBase::enforce_user_fields_set() const
 void ElementBase::write_common_json(nlohmann::ordered_json& jnode) const
 {
     jnode["active"] = this->active;
-    jnode["virtual_flag"] = this->virtual_flag;
+    jnode["virtual_flag"] = this->is_virtual();
     jnode["my_id"] = this->my_id;
     jnode["stage"] = this->stage;
     jnode["my_name"] = this->my_name;

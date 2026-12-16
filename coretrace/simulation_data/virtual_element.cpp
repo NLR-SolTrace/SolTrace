@@ -4,62 +4,33 @@
 namespace SolTrace::Data {
 
 
-VirtualElement::VirtualElement() 
-    : SingleElement()
+VirtualElement::VirtualElement(ElementKey key)
+    : SingleElement(key)
 {
-    auto optics = std::make_shared<OpticalPropertySet>(
-        InteractionType::REFRACTION,
-        1.0,
-        1.0,
-        "VirtualProp");
-
-    optics->set_properties(
-        OpticalSide::Both,
-        DistributionType::NONE,
-        1.0,
-        0.0,
-        0.0,
-        0.0);
-
-    this->owned_optical_property_set = optics;
-    OpticalPropertySetReference optics_ref = { OPTICS_ID_VIRTUAL, 
-        this->owned_optical_property_set };
-
-    this->set_optical_property_set(optics_ref);
+    this->set_optical_property_set(virtual_optics());
 }
 
-VirtualElement::VirtualElement(const nlohmann::ordered_json& jnode,
-    const OpticalPropertySetResolver& resolve_optics) : SingleElement(jnode, resolve_optics)
+VirtualElement::VirtualElement(ElementKey key,
+    const nlohmann::ordered_json& jnode,
+    const OpticalPropertySetResolver& resolve_optics,
+    const GeometryResolver& resolve_geometry)
+    : SingleElement(key, jnode, resolve_optics, resolve_geometry)
 {
-    auto optics = std::make_shared<OpticalPropertySet>(
-        InteractionType::REFRACTION,
-        1.0,
-        1.0,
-        "VirtualProp");
-
-    optics->set_properties(
-        OpticalSide::Both,
-        DistributionType::NONE,
-        1.0,
-        0.0,
-        0.0,
-        0.0);
-
-    this->owned_optical_property_set = optics;
-    OpticalPropertySetReference optics_ref = { OPTICS_ID_VIRTUAL,
-        this->owned_optical_property_set };
-
-    this->set_optical_property_set(optics_ref);
+    this->set_optical_property_set(virtual_optics());
 }
 
 VirtualElement::~VirtualElement()
 {
 }
 
-VirtualPlane::VirtualPlane(double x_len, double y_len) : VirtualElement()
+VirtualPlane::VirtualPlane(ElementKey key, double x_len, double y_len)
+    : VirtualElement(key)
 {
-    this->aperture = make_aperture<Rectangle>(x_len, y_len);
-    this->surface = make_surface<Flat>();
+    Geometry plane("Virtual plane",
+                   make_aperture<Rectangle>(x_len, y_len),
+                   make_surface<Flat>());
+    this->SingleElement::set_geometry(
+        this->model_context.find_or_add_geometry(plane, this->model_token));
 }
 
 VirtualPlane::~VirtualPlane()

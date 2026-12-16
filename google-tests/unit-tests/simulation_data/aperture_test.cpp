@@ -111,6 +111,12 @@ TEST(Aperture, ApertureBase)
         {
             jnode["my_value"] = my_value;
         }
+        bool equals(const Aperture &other) const override
+        {
+            const auto *typed = dynamic_cast<const TestAperture *>(&other);
+            return typed != nullptr && this->my_value == typed->my_value &&
+                   this->my_type == typed->my_type;
+        }
         virtual std::tuple<std::vector<double>, std::vector<int>> triangulation() const override
         {
             return std::make_tuple(std::vector<double>{}, std::vector<int>{});

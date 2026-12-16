@@ -12,9 +12,39 @@ namespace SolTrace::Data {
 SimulationData::SimulationData() : number_of_elements(0),
                                    my_elements(1),
                                    my_sources(0),
-                                   my_optical_property_sets(0)
+                                   model_state(std::make_shared<ModelState>())
 {
+    this->bind_model_state();
     return;
+}
+
+SimulationData::SimulationData(SimulationData&& other)
+    : number_of_elements(other.number_of_elements),
+      my_groups(std::move(other.my_groups)),
+      my_elements(std::move(other.my_elements)),
+      my_sources(std::move(other.my_sources)),
+      my_parameters(std::move(other.my_parameters)),
+      model_state(std::move(other.model_state))
+{
+    this->bind_model_state();
+    other.reset_after_move();
+}
+
+SimulationData& SimulationData::operator=(SimulationData&& other)
+{
+    if (this != &other)
+    {
+        this->number_of_elements = other.number_of_elements;
+        this->my_groups = std::move(other.my_groups);
+        this->my_elements = std::move(other.my_elements);
+        this->my_sources = std::move(other.my_sources);
+        this->my_parameters = std::move(other.my_parameters);
+        // Contexts made for the model this object had before expire here
+        this->model_state = std::move(other.model_state);
+        this->bind_model_state();
+        other.reset_after_move();
+    }
+    return *this;
 }
 
 SimulationData::~SimulationData()
@@ -23,135 +53,156 @@ SimulationData::~SimulationData()
     return;
 }
 
-element_id SimulationData::add_element(element_ptr el)
+ModelContext SimulationData::context()
 {
-    element_id id = ELEMENT_ERROR;
+    return ModelContext(this->model_state);
+}
 
-    if (el->get_id() != ELEMENT_ID_UNASSIGNED)
+void SimulationData::bind_model_state()
+{
+    this->model_state->registrar = [this](std::shared_ptr<Element> el)
     {
-        id = ELEMENT_ALREADY_REGISTERED;
+        return this->register_element(el);
+    };
+    this->model_state->is_registered = [this](element_id id)
+    {
+        return this->my_elements.get_item(id) != nullptr;
+    };
+}
+
+void SimulationData::reset_after_move()
+{
+    this->model_state = std::make_shared<ModelState>();
+    this->bind_model_state();
+    this->clear(true);
+}
+
+namespace {
+
+bool none_registered(const ElementContainer &registry, const element_ptr &el)
+{
+    if (registry.get_item(el->get_id()) != nullptr)
+    {
+        return false;
+    }
+    auto comp = std::dynamic_pointer_cast<CompositeElement>(el);
+    if (comp != nullptr)
+    {
+        for (auto iter = comp->get_const_iterator();
+             !comp->is_at_end(iter);
+             ++iter)
+        {
+            if (!none_registered(registry, iter->second))
+            {
+                return false;
+            }
+        }
+    }
+    return true;
+}
+
+// A parent is computed before its children, which read its frame
+void compute_rotations(const element_ptr &el)
+{
+    el->compute_coordinate_rotations();
+    auto comp = std::dynamic_pointer_cast<CompositeElement>(el);
+    if (comp != nullptr)
+    {
+        for (auto iter = comp->get_const_iterator();
+             !comp->is_at_end(iter);
+             ++iter)
+        {
+            compute_rotations(iter->second);
+        }
+    }
+}
+
+} // namespace
+
+element_id SimulationData::register_element(const element_ptr &el)
+{
+    if (el == nullptr)
+    {
+        throw std::invalid_argument("Cannot register a null element");
+    }
+    if (!none_registered(this->my_elements, el))
+    {
+        throw std::invalid_argument(
+            "The element or one of its subelements is already registered");
+    }
+    if (el->is_stage())
+    {
+        // Scan the registry and keep no index, because a registered stage's
+        // number can still be changed with set_stage
+        for (auto iter = this->my_elements.get_const_iterator();
+             !this->my_elements.is_at_end(iter);
+             ++iter)
+        {
+            if (iter->second->is_stage() &&
+                iter->second->get_stage() == el->get_stage())
+            {
+                std::stringstream ss;
+                ss << "Stage number " << el->get_stage()
+                   << " is already used by stage " << iter->first;
+                throw std::invalid_argument(ss.str());
+            }
+        }
+    }
+
+    // Nothing is registered if either of these throws
+    // Check that all fields required from the user have been specified
+    el->enforce_user_fields_set();
+    // Make sure coordinate stuff has been computed
+    compute_rotations(el);
+
+    this->insert_element(el);
+    return el->get_id();
+}
+
+void SimulationData::insert_element(const element_ptr &el)
+{
+    const element_id id = el->get_id();
+    const bool inserted = this->my_elements.insert_item(id, el);
+    assert(inserted);
+    (void)inserted;
+
+    if (el->is_composite())
+    {
+        // The CompositeElement itself does not count toward the
+        // number of elements since it does not impact the ray
+        // tracing computation. So we do not increment the
+        // number of elements here.
+        auto cptr = std::dynamic_pointer_cast<CompositeElement>(el);
+        assert(cptr != nullptr);
+        for (auto iter = cptr->get_const_iterator();
+             !cptr->is_at_end(iter);
+             ++iter)
+        {
+            this->insert_element(iter->second);
+        }
     }
     else
     {
-        id = this->my_elements.add_item(el);
-        if (Element::is_success(id))
+        this->number_of_elements++;
+
+        // only check groups on single elements
+        int32_t group = el->get_group();
+
+        if (group > -1)
         {
-            // Check that all fields required from the user have been specified
-            el->enforce_user_fields_set();
-            // Make sure coordinate stuff has been computed
-            el->compute_coordinate_rotations();
-            el->set_id(id);
-            if (el->is_composite())
+            // ensure that group index exists by adding empty groups if necessary
+            size_t my_groups_size = this->my_groups.size();
+            if (group >= my_groups_size)
             {
-                // The CompositeElement itself does not count toward the
-                // number of elements since it does not impact the ray
-                // tracing computation. So we do not increment the
-                // number of elements here.
-                uint_fast64_t n = this->add_subelements(el);
-                assert(n == el->get_number_of_elements());
-            }
-            else
-            {
-                this->number_of_elements++;
-
-                // only check groups on single elements
-                int32_t group = el->get_group();
-
-                if (group > -1)
+                for (size_t i = my_groups_size; i <= (size_t)group; ++i)
                 {
-                    // ensure that group index exists by adding empty groups if necessary
-                    size_t my_groups_size = this->my_groups.size();
-                    if (group >= my_groups_size)
-                    {        
-                        for (size_t i = my_groups_size; i <= (size_t)group; ++i)
-                        {
-                            this->my_groups.push_back(std::set<uint_fast64_t>());
-                        }
-                    }
-                    
-                    this->my_groups[group].insert(id);
+                    this->my_groups.push_back(std::set<uint_fast64_t>());
                 }
             }
-        }
-        else
-        {
-            // TODO: Throw an error here
+
+            this->my_groups[group].insert(id);
         }
     }
-
-    return id;
-}
-
-// void SimulationData::add_single_element(element_id key,
-//                                         element_ptr el)
-// {
-//     SingleElementMap::value_type to_insert(key, el);
-//     auto result = this->my_elements.insert(to_insert);
-//     assert(result.second);
-//     return;
-// }
-
-uint_fast64_t SimulationData::add_subelements(element_ptr el)
-{
-    // CompositeElementMap::value_type to_insert(key, el);
-    // auto result = this->composite_elements.insert(to_insert);
-    // assert(result.second);
-
-    composite_element_ptr cptr =
-        std::dynamic_pointer_cast<CompositeElement>(el);
-    assert(cptr != nullptr);
-
-    uint_fast64_t nadded = cptr->get_number_of_elements();
-
-    auto iter = cptr->get_const_iterator();
-    while (!cptr->is_at_end(iter))
-    {
-        auto id = this->add_element(iter->second);
-        assert(Element::is_success(id));
-        // // Make sure coordinate stuff has been computed
-        // iter->second->compute_coordinate_rotations();
-        ++iter;
-    }
-
-    return nadded;
-}
-
-bool SimulationData::replace_element(element_id id, element_ptr el)
-{
-    bool success = false;
-    assert(el->get_id() == ELEMENT_ID_UNASSIGNED);
-    element_ptr old_el = this->get_element(id);
-    if (old_el != nullptr)
-    {
-        success = this->my_elements.replace_item(id, el);
-        if (success)
-        {
-            old_el->set_id(ELEMENT_ID_UNASSIGNED);
-            if (old_el->is_composite())
-            {
-                this->remove_subelements(old_el);
-            }
-            else
-            {
-                this->number_of_elements--;
-            }
-            // Make sure coordinate stuff has been computed
-            el->compute_coordinate_rotations();
-            el->set_id(id);
-            if (el->is_composite())
-            {
-                this->add_subelements(el);
-            }
-            else
-            {
-                this->number_of_elements++;
-            }
-            // this->number_of_elements -= old_el->get_number_of_elements();
-            // this->number_of_elements += el->get_number_of_elements();
-        }
-    }
-
-    return success;
 }
 
 element_ptr SimulationData::get_element(element_id id) const
@@ -184,7 +235,6 @@ uint_fast64_t SimulationData::remove_element(element_id id)
     if (el != nullptr)
     {
         this->my_elements.remove_item(id);
-        el->set_id(ELEMENT_ID_UNASSIGNED);
         if (el->is_composite())
         {
             // The CompositeElement itself does not count toward the number
@@ -196,6 +246,11 @@ uint_fast64_t SimulationData::remove_element(element_id id)
         else
         {
             this->number_of_elements--;
+            const int32_t group = el->get_group();
+            if (group > -1 && static_cast<size_t>(group) < this->my_groups.size())
+            {
+                this->my_groups[group].erase(id);
+            }
             nremoved = 1;
         }
     }
@@ -254,52 +309,138 @@ uint_fast64_t SimulationData::remove_subelements(element_ptr el)
     return retval;
 }
 
-OpticalPropertySetReference SimulationData::add_optical_property_set(const OpticalPropertySet& opt_set)
+OpticsRef SimulationData::add_optical_property_set(const OpticalPropertySet& opt_set)
 {
-    std::shared_ptr<OpticalPropertySet> ptr = std::make_shared<OpticalPropertySet>(opt_set);
-    const optics_id id = this->my_optical_property_sets.add_item(ptr);
-    return { id, ptr };
+    return this->model_state->optics.add(opt_set);
 }
 
-OpticalPropertySetReference SimulationData::find_or_add_optical_property_set(const OpticalPropertySet& opt_set)
+OpticsRef SimulationData::find_or_add_optical_property_set(const OpticalPropertySet& opt_set)
 {
-    // Check if set already exists
-    for (auto it = this->get_optics_iterator(); !this->is_optics_at_end(it); ++it)
+    return this->model_state->optics.find_or_add(opt_set);
+}
+
+OpticsRef SimulationData::get_optical_property_set(optics_id id) const
+{
+    if (id == OPTICS_ID_VIRTUAL)
     {
-        const OpticalPropertySet& existing = *it->second;
-        if (existing == opt_set)
-        {
-            const optics_id id = it->first;
-            auto ptr = it->second;
-            return { id, ptr };
-
-        }
+        return virtual_optics();
     }
-
-    // Add if it doesn't exist
-    return add_optical_property_set(opt_set);
+    return this->model_state->optics.get(id);
 }
 
 const OpticalPropertySet* SimulationData::get_optical_property_set(const Element& el) const
 {
-    return get_optical_property_set(el.get_optical_property_set_id());
+    // Compared by address, so that the entry with the same ID in another
+    // model is not returned
+    const auto optics = el.get_optical_property_set();
+    const auto entry =
+        this->get_optical_property_set(el.get_optical_property_set_id()).get();
+    return optics != nullptr && optics == entry ? optics.get() : nullptr;
+}
+
+OpticalPropertySet* SimulationData::get_mutable_optical_property_set(optics_id id)
+{
+    return this->model_state->optics.get_mutable(id);
 }
 
 OpticalPropertySet* SimulationData::get_mutable_optical_property_set(const Element& el)
 {
-    return this->get_optical_property_set(el.get_optical_property_set_id());
+    const auto optics = el.get_optical_property_set();
+    OpticalPropertySet* entry =
+        this->get_mutable_optical_property_set(el.get_optical_property_set_id());
+    return optics != nullptr && optics.get() == entry ? entry : nullptr;
 }
 
-const OpticalPropertySet* SimulationData::get_optical_property_set(optics_id id) const
+bool SimulationData::remove_optical_property_set(optics_id id)
 {
-    auto ptr = this->my_optical_property_sets.get_item(id);
-    return ptr == nullptr ? nullptr : ptr.get();
+    return this->model_state->optics.remove(id);
 }
 
-OpticalPropertySet* SimulationData::get_optical_property_set(optics_id id)
+void SimulationData::clear_optical_property_sets()
 {
-    auto ptr = this->my_optical_property_sets.get_item(id);
-    return ptr == nullptr ? nullptr : ptr.get();
+    this->model_state->optics.clear();
+}
+
+std::size_t SimulationData::prune_optical_property_sets()
+{
+    std::set<optics_id> in_use;
+    for (auto iter = this->my_elements.get_const_iterator();
+         !this->my_elements.is_at_end(iter);
+         ++iter)
+    {
+        const optics_id id = iter->second->get_optical_property_set_id();
+        if (id >= 0)
+        {
+            in_use.insert(id);
+        }
+    }
+    return this->model_state->optics.prune(in_use);
+}
+
+OpticsRef SimulationData::restore_optical_property_set(optics_id id,
+                                                       const OpticalPropertySet& opt_set)
+{
+    return this->model_state->optics.restore(id, opt_set);
+}
+
+GeometryRef SimulationData::add_geometry(const Geometry &geometry)
+{
+    geometry.validate();
+    return this->model_state->geometries.add(geometry);
+}
+
+GeometryRef SimulationData::find_or_add_geometry(const Geometry &geometry)
+{
+    geometry.validate();
+    return this->model_state->geometries.find_or_add(geometry);
+}
+
+GeometryRef SimulationData::get_geometry(geometry_id id) const
+{
+    return this->model_state->geometries.get(id);
+}
+
+Geometry *SimulationData::get_mutable_geometry(geometry_id id)
+{
+    return this->model_state->geometries.get_mutable(id);
+}
+
+bool SimulationData::remove_geometry(geometry_id id)
+{
+    return this->model_state->geometries.remove(id);
+}
+
+void SimulationData::clear_geometries()
+{
+    this->model_state->geometries.clear();
+}
+
+std::size_t SimulationData::prune_geometries()
+{
+    std::set<geometry_id> in_use;
+    for (auto iter = this->my_elements.get_const_iterator();
+         !this->my_elements.is_at_end(iter);
+         ++iter)
+    {
+        const geometry_id id = iter->second->get_geometry_id();
+        if (id >= 0)
+        {
+            in_use.insert(id);
+        }
+    }
+    return this->model_state->geometries.prune(in_use);
+}
+
+std::size_t SimulationData::prune_unused_resources()
+{
+    return this->prune_optical_property_sets() + this->prune_geometries();
+}
+
+GeometryRef SimulationData::restore_geometry(geometry_id id,
+                                             const Geometry &geometry)
+{
+    geometry.validate();
+    return this->model_state->geometries.restore(id, geometry);
 }
 
 int SimulationData::update_simulation_positions()
@@ -307,24 +448,6 @@ int SimulationData::update_simulation_positions()
     int sts = 0;
     // TODO: Implement this
     return sts;
-}
-
-int SimulationData::update_simulation_positions(const Time &t)
-{
-    this->my_parameters.sim_dt.my_time = t;
-    return this->update_simulation_positions();
-}
-
-int SimulationData::update_simulation_positions(const Date &d)
-{
-    this->my_parameters.sim_dt.my_date = d;
-    return this->update_simulation_positions();
-}
-
-int SimulationData::update_simulation_positions(const DateTime &dt)
-{
-    this->my_parameters.sim_dt.set(dt);
-    return this->update_simulation_positions();
 }
 
 bool SimulationData::import_from_file(const char *file_name)
@@ -354,7 +477,12 @@ void SimulationData::clear(bool reset_parameters)
     this->my_groups.clear();
     this->number_of_elements = 0;
 
-    this->my_optical_property_sets.reset(0);
+    // Everything created for the model before this point no longer belongs to
+    // it, and the resource registries are replaced with empty ones
+    if (this->model_state != nullptr)
+    {
+        this->model_state->reset();
+    }
 
     if (reset_parameters)
         this->my_parameters = SimulationParameters();   // Reset
