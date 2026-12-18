@@ -1,8 +1,0 @@
-# SolTrace follow-up after PR #215
-
-Recheck these items on the next update that includes [PR #215](https://github.com/NLR-SolTrace/SolTrace/pull/215). The first three checks reproduced issues on the reviewed commit `2e6cbb96`. The fourth tracks a mismatch between the PR description and existing GUI behavior.
-
-- [ ] **P1 · Preserve assigned optics on nested virtual elements.** Save and reload a composite with a virtual child assigned ideal reflective optics. Verify the child keeps its element ID and its assigned optics. On the reviewed commit, reload replaced the saved optics with built-in transmissive optics (`-3`).
-- [ ] **P1 · Report invalid geometry through the GUI.** Try Save and Run with a scripted geometry group that pairs a circular aperture with a cylindrical surface. Both should show a validation error. On the reviewed commit, the exception escaped `export_to_simdata()` before it could return an error.
-- [ ] **P2 · Keep separate geometry groups independently editable.** Import a scene with two geometry IDs that have the same name and shape, each assigned to a different element. Verify that editing one group affects only its assigned element and that both groups survive a save and reload. The reviewed import and export paths deduplicate by geometry value.
-- [ ] **Confirm the intended GUI behavior for stages.** Import and export a scene with a translated or rotated stage. If stage round-tripping is intended, verify that the stage ID, transform, and membership survive. If flattening is intended, verify that world-space placement is preserved and that the documented behavior matches. The reviewed code flattens stages even though the PR description says export reconstructs them.
