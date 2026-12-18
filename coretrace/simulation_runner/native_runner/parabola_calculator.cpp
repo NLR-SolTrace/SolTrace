@@ -6,6 +6,7 @@
 #include <memory>
 #include <stdexcept>
 #include <sstream>
+#include <utility>
 
 #include "simulation_data_export.hpp"
 #include "surface.hpp"
@@ -125,10 +126,21 @@ namespace SolTrace::NativeRunner
                 // this check here?
 
                 scratch = sqrt(scratch);
-                // Negative root
-                t1 = -0.5 * (b + scratch) / a;
-                // Positive root
-                t2 = -0.5 * (b - scratch) / a;
+                // Numerically stable roots: avoids cancellation in
+                // -(b - scratch)/(2a) when |a*c| << b^2 (near-axis rays).
+                // Mirrors parabolic_solve() in the OptiX intersection shader.
+                const double q = -0.5 * (b + std::copysign(scratch, b));
+                if (q == 0.0)
+                {
+                    // b == 0 and c == 0: degenerate, t = 0 is not a valid hit
+                    sts = 1;
+                    *PathLength = 0.0;
+                    return sts;
+                }
+                t1 = q / a;
+                t2 = c / q;
+                if (t1 > t2)
+                    std::swap(t1, t2);
 
                 p1 = PosLoc + t1 * CosLoc;
                 p2 = PosLoc + t2 * CosLoc;

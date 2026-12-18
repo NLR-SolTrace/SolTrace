@@ -344,6 +344,64 @@ TEST(OptixRunner, ParabolaRectangle)
     run_parabolic_geometry_intersection_test(surf, aper, ROT_DEG);
 }
 
+// Sun shape makes incoming rays a few mrad off the parabola axis, so the
+// ray-paraboloid quadratic has a tiny but nonzero leading coefficient. A
+// naively evaluated quadratic formula loses most of its precision in float
+// here, placing hit points centimeters off the surface (or missing it).
+TEST(OptixRunner, ParabolaRectangle_SunShapeHitsOnSurface)
+{
+    constexpr double CX = 0.292398; // LS-3 trough
+    constexpr double SURF_TOL = 1e-4;
+
+    SimulationData sd;
+
+    auto sun = make_ray_source<Sun>();
+    sun->set_position(0, 0, 100);
+    sun->set_shape(SolTrace::Data::SunShape::PILLBOX, 0.0, 4.65, 0.0);
+    sd.add_ray_source(sun);
+
+    auto aper = make_aperture<Rectangle>(5.774, 10.0);
+    element_ptr el = make_element<SingleElement>();
+    el->set_origin(0, 0, 0);
+    el->set_aim_vector(0, 0, 1);
+    el->set_surface(make_surface<Parabola>(CX, 0.0));
+    el->set_aperture(aper);
+
+    OpticalPropertySet optics(InteractionType::REFLECTION, 0, 0);
+    optics.set_ideal_absorption(OpticalSide::Both);
+    el->set_optical_property_set(sd.add_optical_property_set(optics));
+    element_id elid = sd.add_element(el);
+
+    SimulationParameters &params = sd.get_simulation_parameters();
+    params.number_of_rays = NRAYS;
+    params.max_number_of_rays = NRAYS * 100;
+    params.include_optical_errors = false;
+    params.include_sun_shape_errors = true;
+    params.seed = 123;
+
+    OptixRunner runner;
+    ASSERT_EQ(runner.initialize(), RunnerStatus::SUCCESS);
+    ASSERT_EQ(runner.setup_simulation(&sd), RunnerStatus::SUCCESS);
+    ASSERT_EQ(runner.run_simulation(), RunnerStatus::SUCCESS);
+    SimulationResult result;
+    ASSERT_EQ(runner.report_simulation(&result, 0), RunnerStatus::SUCCESS);
+    ASSERT_EQ(result.get_number_of_records(), NRAYS);
+
+    uint_fast64_t off_surface = 0;
+    for (int i = 0; i < (int)result.get_number_of_records(); ++i)
+    {
+        auto rr = result[i];
+        ASSERT_GE(rr->get_number_of_interactions(), 2);
+        ASSERT_EQ(rr->get_element(1), elid) << "ray " << i;
+        glm::dvec3 p1;
+        rr->get_position(1, p1);
+        EXPECT_TRUE(aper->is_in(p1[0], p1[1])) << "ray " << i;
+        if (fabs(p1[2] - 0.5 * CX * p1[0] * p1[0]) > SURF_TOL)
+            ++off_surface;
+    }
+    EXPECT_EQ(off_surface, 0u);
+}
+
 TEST(OptixRunner, Cylinder)
 {
     const double R = 5.0;
