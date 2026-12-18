@@ -105,7 +105,8 @@ public:
         EditElement            = 4,
         PickRay                = 5,
         SelectRayFilterElement = 6,
-        EditPosition           = 7
+        EditPosition           = 7,
+        SelectFluxUpstreamElement = 8
     };
 
     Q_ENUM(MouseMode)

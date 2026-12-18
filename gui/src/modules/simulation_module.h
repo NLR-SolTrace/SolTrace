@@ -36,6 +36,10 @@ class SimulationModule : public QObject {
     QPointer<Jobs::RunningJob> m_running;
 
     Data::SimulationResultPtr m_current_result;
+    QString m_last_run_status = "idle";
+    QString m_last_run_error;
+    QString m_last_run_result_id;
+    int m_last_run_runner = -1;
 
     QVector<std::shared_ptr<Data::SimulationResult>> m_completed_sims;
 
@@ -56,6 +60,11 @@ private:
 public:
     explicit SimulationModule(QObject* parent = nullptr);
     ~SimulationModule();
+    Data::SimulationResultPtr current_result() const { return m_current_result; }
+    QString last_run_status() const { return m_last_run_status; }
+    QString last_run_error() const { return m_last_run_error; }
+    QString last_run_result_id() const { return m_last_run_result_id; }
+    int last_run_runner() const { return m_last_run_runner; }
 
     QOBJECT_WRITABLE_PROPERTY(Data::Database, current_database)
     QOBJECT_READONLY_PROPERTY(SimulationRunnerModel, runners);

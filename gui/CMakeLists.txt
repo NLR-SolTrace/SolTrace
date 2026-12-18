@@ -78,10 +78,11 @@ configure_file(
 )
 
 find_package(Qt6 6.11 REQUIRED COMPONENTS
-    Core Gui Qml Quick Quick3D Widgets Graphs Concurrent LinguistTools
+    Core Gui Qml Quick Quick3D Widgets Graphs Concurrent Network LinguistTools
 )
 find_package(Python3 REQUIRED COMPONENTS Interpreter)
 
+# May not be required anymore. Check on this.
 set(QT_QML_GENERATE_QMLLS_INI ON)
 
 qt_standard_project_setup(REQUIRES 6.11)
@@ -349,6 +350,7 @@ target_include_directories(SolTrace
         ${CMAKE_CURRENT_SOURCE_DIR}/src/data
         ${CMAKE_CURRENT_SOURCE_DIR}/src/modules
         ${CMAKE_CURRENT_SOURCE_DIR}/src/modules/sun
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/scripting
         ${CMAKE_CURRENT_BINARY_DIR}/generated
         ../coretrace/simulation_data
         ../coretrace/simulation_results
@@ -385,6 +387,7 @@ target_link_libraries(SolTrace
         Qt6::Widgets
         Qt6::Graphs
         Qt6::Concurrent
+        Qt6::Network
         simdata
         simresult
         native_runner
@@ -401,6 +404,30 @@ if(SOLTRACE_EMSCRIPTEN_PTHREADS)
 endif()
 
 include(GNUInstallDirs)
+if(SOLTRACE_BUILD_MCP)
+    if(EMSCRIPTEN)
+        message(FATAL_ERROR "The MCP companion requires a native desktop build")
+    endif()
+    find_program(SOLTRACE_CARGO_EXECUTABLE cargo REQUIRED)
+    set(mcp_manifest "${CMAKE_CURRENT_SOURCE_DIR}/../mcp-sidecar/Cargo.toml")
+    set(mcp_target_dir "${CMAKE_CURRENT_BINARY_DIR}/mcp-target")
+    set(mcp_binary "${mcp_target_dir}/release/soltrace-mcp${CMAKE_EXECUTABLE_SUFFIX}")
+    add_custom_target(soltrace_mcp ALL
+        COMMAND "${SOLTRACE_CARGO_EXECUTABLE}" build --release --locked
+                --manifest-path "${mcp_manifest}" --target-dir "${mcp_target_dir}"
+        COMMAND "${CMAKE_COMMAND}" -E make_directory "$<TARGET_FILE_DIR:SolTrace>"
+        COMMAND "${CMAKE_COMMAND}" -E copy_if_different "${mcp_binary}" "$<TARGET_FILE_DIR:SolTrace>"
+        BYPRODUCTS "${mcp_binary}"
+        VERBATIM)
+    add_dependencies(SolTrace soltrace_mcp)
+    target_compile_definitions(SolTrace PRIVATE SOLTRACE_HAS_MCP)
+    if(APPLE)
+        install(PROGRAMS "${mcp_binary}" DESTINATION "SolTrace.app/Contents/MacOS")
+    else()
+        install(PROGRAMS "${mcp_binary}" DESTINATION "${CMAKE_INSTALL_BINDIR}")
+    endif()
+endif()
+
 install(TARGETS SolTrace
     BUNDLE DESTINATION .
     LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}

@@ -4,6 +4,7 @@
 
 #include <gtest/gtest.h>
 
+#include <QDir>
 #include <QEventLoop>
 #include <QFile>
 #include <QFileInfo>
@@ -226,6 +227,54 @@ TEST(DatabaseModuleLoad, FailedLoadKeepsStartupSceneUntilASuccessfulLoad)
     EXPECT_EQ(module.load_status(), QStringLiteral("Scene loaded"));
     EXPECT_EQ(module.current_database()->name(),
               simple_test_case_url().fileName());
+}
+
+TEST(DatabaseModuleLoad, FailureMessagesShowTheFilenameAndCause)
+{
+    App::DatabaseModule module;
+    ANotification notification;
+    QObject::connect(&module, &App::DatabaseModule::notify, &module,
+                     [&notification](ANotification note) { notification = note; });
+
+    QTemporaryDir temp_dir;
+    ASSERT_TRUE(temp_dir.isValid());
+    const auto folder = temp_dir.filePath(QStringLiteral("long-folder/scene-files"));
+    ASSERT_TRUE(QDir().mkpath(folder));
+
+    const struct {
+        const char* name;
+        QByteArray contents;
+        const char* reason;
+    } cases[] = {
+        { "missing.json", {}, "File not found" },
+        { "empty.json", "", "file is empty" },
+        { "bad.json", "{\n  ?\n}", "Invalid JSON at line 2" },
+        { "other.json", "{}", "Missing or invalid SolTrace scene schema version" },
+        { "future.json", R"({"schema_version":"2099.01.01"})",
+          "Unsupported scene schema 2099.01.01" },
+        { "bad.stinput", "not a SolTrace scene\n", "missing or invalid sun data" },
+        { "unknown.txt", "text", "Choose a .json or .stinput scene file" },
+    };
+
+    for (const auto& test : cases) {
+        SCOPED_TRACE(test.name);
+        const auto path = QDir(folder).filePath(QString::fromLatin1(test.name));
+        if (!test.contents.isNull()) {
+            QFile input(path);
+            ASSERT_TRUE(input.open(QIODevice::WriteOnly));
+            ASSERT_EQ(input.write(test.contents), test.contents.size());
+        }
+
+        notification = {};
+        module.load_url(QUrl::fromLocalFile(path));
+        ASSERT_TRUE(wait_for_load(module));
+        EXPECT_EQ(notification.type, ANotification::ERROR);
+        EXPECT_TRUE(notification.message.contains(QString::fromLatin1(test.name)));
+        EXPECT_TRUE(notification.message.contains(QString::fromLatin1(test.reason)))
+            << notification.message.toStdString();
+        EXPECT_FALSE(notification.message.contains(folder));
+        EXPECT_EQ(module.rowCount(), 0);
+    }
 }
 
 TEST(DatabaseModuleLoad, KeepsStartupSceneEditedWhileFileIsLoading)

@@ -50,7 +50,8 @@ Node {
             case 1:
                 return AppData.intersections.show_geometry
             case 2:
-                return flux_repeater.count === 0
+                return App.view.mouse_mode === ViewModule.SelectFluxUpstreamElement
+                        || flux_repeater.count === 0
                         || AppData.flux.show_other_geometry
             default:
                 return true

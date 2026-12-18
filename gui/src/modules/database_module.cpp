@@ -21,6 +21,7 @@
 #include <QtGlobal>
 
 #include <exception>
+#include <nlohmann/json.hpp>
 #include <utility>
 
 namespace SolTrace::GUI::App {
@@ -95,50 +96,59 @@ load_file(Support::TaskControl&          control,
     // Take control of that free pointer...
     std::unique_ptr<SolTrace::GUI::Data::Database> destination(new_db);
 
-    QString stage = DatabaseModule::tr("starting");
+    const auto display_name = QFileInfo(destination->name()).fileName();
+    auto fail = [&](QString const& reason, QString const& diagnostic = QString()) {
+        qWarning() << "Scene load failed" << fname
+                   << (diagnostic.isEmpty() ? reason : diagnostic);
+        auto detail = reason.simplified();
+        constexpr qsizetype detail_limit = 180;
+        if (detail.size() > detail_limit) {
+            detail = detail.left(detail_limit - 1) + QChar(0x2026);
+        }
+        return Support::return_failure(
+            DatabaseModule::tr("Could not load “%1”. %2")
+                .arg(display_name, detail));
+    };
+
+    QString stage = DatabaseModule::tr("opening the file");
 
     try {
-        qDebug() << Q_FUNC_INFO << fname;
-
-        stage = DatabaseModule::tr("reading file");
-
-        auto file = QFileInfo(fname);
-
-        if (!(file.isFile() && file.isReadable())) {
-            return Support::return_failure(
-                DatabaseModule::tr("Could not open the file for reading: %1")
-                    .arg(fname));
+        if (fname.isEmpty()) {
+            return fail(DatabaseModule::tr("Choose a local scene file."));
         }
+        const QFileInfo file(fname);
+        if (!file.exists()) {
+            return fail(DatabaseModule::tr("File not found."));
+        }
+        if (!file.isFile()) {
+            return fail(DatabaseModule::tr("The location is not a file."));
+        }
+        if (!has_supported_file_suffix(file)) {
+            return fail(DatabaseModule::tr("Choose a .json or .stinput scene file."));
+        }
+
+        QFile readable_file(fname);
+        if (!readable_file.open(QIODevice::ReadOnly)) {
+            return fail(readable_file.errorString());
+        }
+        if (readable_file.size() == 0) {
+            return fail(DatabaseModule::tr("The file is empty."));
+        }
+        readable_file.close();
 
         auto new_data = std::make_shared<SD::SimulationData>();
+        stage = DatabaseModule::tr("reading scene data");
 
-        stage = DatabaseModule::tr("parsing file");
-
-        bool legacy_import = false;
-
-        if (file.suffix().compare(QStringLiteral("stinput"),
-                                  Qt::CaseInsensitive) == 0) {
-            legacy_import = true;
-            if (!new_data->import_from_file(fname.toStdString())) {
-                return Support::return_failure(
-                    DatabaseModule::tr("Could not import the file: %1")
-                        .arg(fname));
-            }
-        } else if (file.suffix().compare(QStringLiteral("json"),
-                                         Qt::CaseInsensitive) == 0) {
-            try {
-                new_data->import_json_file(fname.toStdString());
-            } catch (std::exception const& e) {
-                return Support::return_failure(
-                    DatabaseModule::tr("Could not import the file: %1 %2")
-                        .arg(fname)
-                        .arg(e.what()));
+        const bool legacy_import = file.suffix().compare(
+            QStringLiteral("stinput"), Qt::CaseInsensitive) == 0;
+        if (legacy_import) {
+            std::string error;
+            if (!new_data->import_from_file(fname.toStdString(), error)) {
+                return fail(QString::fromStdString(error));
             }
         } else {
-            return Support::return_failure(
-                DatabaseModule::tr("Unknown file type."));
+            new_data->import_json_file(fname.toStdString());
         }
-
 
         ASYNC_TASK_SYNC_POINT(control);
 
@@ -156,14 +166,25 @@ load_file(Support::TaskControl&          control,
             .provenance = fname,
             .ptr        = std::move(destination),
         };
+    } catch (nlohmann::ordered_json::parse_error const& e) {
+        const auto diagnostic = QString::fromUtf8(e.what());
+        static const QRegularExpression location(
+            QStringLiteral(R"(at line (\d+), column (\d+))"));
+        const auto match = location.match(diagnostic);
+        return fail(match.hasMatch()
+                        ? DatabaseModule::tr("Invalid JSON at line %1, column %2.")
+                              .arg(match.captured(1), match.captured(2))
+                        : DatabaseModule::tr("Invalid JSON near byte %1.").arg(e.byte),
+                    diagnostic);
+    } catch (nlohmann::ordered_json::exception const& e) {
+        const auto diagnostic = QString::fromUtf8(e.what());
+        const auto prefix_end = diagnostic.indexOf(QStringLiteral("] "));
+        return fail(prefix_end >= 0 ? diagnostic.mid(prefix_end + 2) : diagnostic,
+                    diagnostic);
     } catch (std::exception const& e) {
-        return Support::return_failure(
-            DatabaseModule::tr("Could not load %1 while %2: %3")
-                .arg(fname, stage, QString::fromUtf8(e.what())));
+        return fail(QString::fromUtf8(e.what()));
     } catch (...) {
-        return Support::return_failure(
-            DatabaseModule::tr("Could not load %1 while %2.")
-                .arg(fname, stage));
+        return fail(DatabaseModule::tr("Unexpected error while %1.").arg(stage));
     }
 }
 

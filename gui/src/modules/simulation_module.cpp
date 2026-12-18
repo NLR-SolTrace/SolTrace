@@ -100,11 +100,14 @@ void SimulationModule::job_done() {
     auto results = from->take();
 
     if (!results) {
-        emit notify(ANotification::error(
-            tr("The simulation completed, but no results were produced.")));
+        m_last_run_status = "failed";
+        m_last_run_error = tr("The simulation completed, but no results were produced.");
+        emit notify(ANotification::error(m_last_run_error));
         return;
     }
 
+    m_last_run_status = "complete";
+    m_last_run_result_id = results->id.toString(QUuid::WithoutBraces);
     publish_completed_result(results);
 }
 
@@ -143,6 +146,8 @@ void SimulationModule::job_failed(QString const& message) {
         return;
     }
 
+    m_last_run_status = "failed";
+    m_last_run_error = message;
     set_is_running(false);
     m_running = nullptr;
     set_progress(0);
@@ -229,11 +234,17 @@ void SimulationModule::run() {
         return;
     }
 
+    m_last_run_status = "starting";
+    m_last_run_error.clear();
+    m_last_run_result_id.clear();
+    m_last_run_runner = static_cast<int>(runner());
     qCDebug(simulationLog) << Q_FUNC_INFO << "Launch";
     auto exported_result = prepare_simulation_data();
 
     if (!exported_result) {
         auto err = exported_result.get_failure();
+        m_last_run_status = "failed";
+        m_last_run_error = err;
 
         emit notify(ANotification::error(
             tr("Could not start the simulation: %1").arg(err)));
@@ -251,6 +262,7 @@ void SimulationModule::run() {
     m_running = new SolTrace::GUI::Jobs::RunningJob(
         sim_data, effective_thread_count(), backend, this);
     connect_running_job(m_running);
+    m_last_run_status = "running";
     set_is_running(true);
 }
 

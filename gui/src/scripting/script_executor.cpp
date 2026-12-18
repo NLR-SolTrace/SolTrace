@@ -45,10 +45,14 @@ void report(ScriptLogHandler const& handler,
 
 ScriptExecutionResult script_error(QString const&          phase,
                                    QJSValue const&         value,
-                                   ScriptLogHandler const& handler) {
+                                   ScriptLogHandler const& handler,
+                                   QStringList const&      evaluation_stack = {}) {
     auto const error_name = value.property("name").toString();
     auto const line       = value.property("lineNumber").toInt();
     auto const detail     = value.toString();
+    auto const stack_value = value.property("stack");
+    auto const stack      = stack_value.isString() ? stack_value.toString()
+                                                   : QString { };
     auto const heading =
         QCoreApplication::translate("ScriptExecutor", "Script %1 exception: %2")
             .arg(phase,
@@ -69,6 +73,8 @@ ScriptExecutionResult script_error(QString const&          phase,
         .success = false,
         .error   = heading + QLatin1Char('\n') + location,
         .line    = line,
+        .stack   = !stack.isEmpty() ? stack
+                       : evaluation_stack.join(QLatin1Char('\n')),
     };
 }
 
@@ -189,6 +195,13 @@ ScriptExecutor::execute(ScriptExecutionRequest const& request,
                                            engine->newQObject(scene_api));
     }
 
+    if (request.flux_api_factory) {
+        auto* flux = request.flux_api_factory(engine.get());
+        if (!flux) return {.success = false, .error = QStringLiteral("Flux API unavailable")};
+        if (!flux->parent()) flux->setParent(engine.get());
+        engine->globalObject().setProperty(QStringLiteral("flux"), engine->newQObject(flux));
+    }
+
     auto console = std::make_unique<ScriptConsole>();
     QObject::connect(
         console.get(),
@@ -206,7 +219,8 @@ ScriptExecutor::execute(ScriptExecutionRequest const& request,
         return script_error(
             QCoreApplication::translate("ScriptExecutor", "evaluation"),
             callable,
-            log_handler);
+            log_handler,
+            stack_trace);
     }
 
     if (!callable.isCallable()) {

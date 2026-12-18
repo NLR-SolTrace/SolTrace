@@ -139,11 +139,15 @@ TEST(ScriptExecutor, ReturnsStructuredEvaluationAndRuntimeErrors) {
 
     auto runtime = ScriptExecutor::execute(request_for(
         database,
-        QStringLiteral("(function() { throw new Error('failure'); })")));
+        QStringLiteral("(function() {\n"
+                       "    function fail() { throw new Error('failure'); }\n"
+                       "    fail();\n"
+                       "})")));
     EXPECT_FALSE(runtime.success);
     EXPECT_TRUE(runtime.error.contains(QStringLiteral("runtime")));
     EXPECT_TRUE(runtime.error.contains(QStringLiteral("failure")));
-    EXPECT_GE(runtime.line, 1);
+    EXPECT_EQ(runtime.line, 2);
+    EXPECT_TRUE(runtime.stack.contains(QStringLiteral("fail")));
 }
 
 } // namespace

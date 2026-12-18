@@ -11,6 +11,7 @@
 #include <entt/entity/fwd.hpp>
 #include <glm/ext/vector_double3.hpp>
 
+#include <map>
 #include <vector>
 
 #include <QDateTime>
@@ -25,7 +26,7 @@ class Database;
 
 /// One authoritative, result-owned flux-map record.
 struct FluxMapRecord {
-    quint64                                  revision = 0;
+    Entity                                   entity;
     SolTrace::GUI::Analysis::BakedFluxMapPtr artifact;
 };
 
@@ -91,7 +92,7 @@ public:
     QUuid id = QUuid::createUuid();
 
     /// Derived flux maps belong to the trace result, not its scene snapshot.
-    std::unordered_map<entt::entity, FluxMapRecord> flux_maps;
+    std::map<quint64, FluxMapRecord> flux_maps;
 
     std::unique_ptr<Database const> database;
 

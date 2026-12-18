@@ -494,3 +494,24 @@ Read a JSON file from the script working directory.
 Input: relative_path is a path relative to the script working directory. Absolute paths and paths that escape the working directory are rejected. Output: parsed JSON object or array, or an empty value if the file cannot be opened or parsed.
 
 Example: const layout = db.get_json_content("inputs/layout.json")
+
+
+---
+get_scene_summary
+Return the active scene name, element, geometry, material and tag counts, and ray source.
+
+---
+get_elements
+Return paginated element summaries (id, name, parent, geometry_id, material_id). Filter object supports name substring, exact tag name, offset and limit (default 100, max 1000). Returns an object with elements, total and offset.
+
+---
+get_element
+Return one element's identity, transform, tags, parent, assigned geometry and material properties.
+
+---
+entity_id
+Convert an entity to a numeric database-scoped ID or null.
+
+---
+entity_from_id
+Resolve a numeric ID to an entity handle in the active scene.

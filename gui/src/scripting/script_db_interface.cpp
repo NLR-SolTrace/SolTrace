@@ -14,6 +14,7 @@
 
 #include "sun.hpp"
 
+#include <algorithm>
 #include <cmath>
 #include <exception>
 #include <optional>
@@ -660,6 +661,85 @@ QVector<SolTrace::GUI::Data::Entity> ScriptDBInterface::get_all_elements() {
     if (!m_database) return { };
     return collect_entities<SolTrace::GUI::Data::ElementComponent>(
         m_database->as_registry());
+}
+
+QJsonValue ScriptDBInterface::entity_id(Data::Entity entity) {
+    return valid(entity) ? QJsonValue(static_cast<qint64>(
+                               entt::to_integral(entity.value)))
+                         : QJsonValue(QJsonValue::Null);
+}
+
+Data::Entity ScriptDBInterface::entity_from_id(QJsonValue id) {
+    const auto number = id.toDouble(-1);
+    if (number < 0 || number > UINT32_MAX || std::trunc(number) != number)
+        return { };
+    Data::Entity entity { static_cast<entt::entity>(
+        static_cast<uint32_t>(number)) };
+    return valid(entity) ? entity : Data::Entity { };
+}
+
+QJsonObject ScriptDBInterface::get_scene_summary() {
+    if (!m_database) return { };
+    return {
+        { "name", m_database->name() },
+        { "element_count", get_all_elements().size() },
+        { "geometry_count", get_all_geometries().size() },
+        { "material_count", get_all_materials().size() },
+        { "tag_count", get_all_tags().size() },
+        { "ray_source", get_ray_source() },
+    };
+}
+
+QJsonObject ScriptDBInterface::get_element(Data::Entity entity) {
+    if (!valid(entity) ||
+        !m_database->as_registry().all_of<Data::ElementComponent>(entity))
+        return { };
+    QJsonArray tags;
+    for (auto tag : get_tags(entity))
+        tags.append(get_identity(tag));
+    const auto geometry = get_geometry_of(entity);
+    const auto material = get_material_of(entity);
+    return {
+        { "id", entity_id(entity) },
+        { "name", get_identity(entity) },
+        { "parent", entity_id(get_parent(entity)) },
+        { "tags", tags },
+        { "invisible", get_invisible(entity) },
+        { "disabled",
+          m_database->as_registry().all_of<Data::DisabledComponent>(entity) },
+        { "transform", get_transform(entity) },
+        { "geometry_id", entity_id(geometry) },
+        { "geometry", get_geometry_properties(geometry) },
+        { "material_id", entity_id(material) },
+        { "material", get_material_properties(material) },
+    };
+}
+
+QJsonObject ScriptDBInterface::get_elements(QJsonObject filter) {
+    const auto name   = filter.value("name").toString();
+    const auto tag    = filter.value("tag").toString();
+    const auto tag_id = find_tag(tag);
+    const int  offset = std::max(0, filter.value("offset").toInt(0));
+    const int  limit  = std::clamp(filter.value("limit").toInt(100), 1, 1000);
+    QJsonArray entries;
+    int        count = 0;
+    for (auto entity : get_all_elements()) {
+        const auto identity = get_identity(entity);
+        if (!name.isEmpty() && !identity.contains(name, Qt::CaseInsensitive))
+            continue;
+        if (!tag.isEmpty() && !get_tags(entity).contains(tag_id)) continue;
+        if (count++ < offset || entries.size() >= limit) continue;
+        entries.append(QJsonObject {
+            { "id", entity_id(entity) },
+            { "name", identity },
+            { "parent", entity_id(get_parent(entity)) },
+            { "geometry_id", entity_id(get_geometry_of(entity)) },
+            { "material_id", entity_id(get_material_of(entity)) },
+        });
+    }
+    return { { "elements", entries },
+             { "total", count },
+             { "offset", offset } };
 }
 
 SolTrace::GUI::Data::Entity ScriptDBInterface::create() {

@@ -130,7 +130,8 @@ MouseArea {
                   || App.view.mouse_mode === ViewModule.SelectMaterial
                   || App.view.mouse_mode === ViewModule.SelectGeometry
                   || App.view.mouse_mode === ViewModule.PickRay
-                  || App.view.mouse_mode === ViewModule.SelectRayFilterElement)
+                  || App.view.mouse_mode === ViewModule.SelectRayFilterElement
+                  || App.view.mouse_mode === ViewModule.SelectFluxUpstreamElement)
                  ? Qt.CrossCursor
                  : Qt.ArrowCursor
 
@@ -160,6 +161,12 @@ MouseArea {
         if (App.view.simulation_content_view
                 && App.view.mouse_mode === ViewModule.SelectRayFilterElement) {
             pickController.selectRayFilterElementFromResultView(mouse.x, mouse.y)
+            return
+        }
+
+        if (App.view.simulation_content_view
+                && App.view.mouse_mode === ViewModule.SelectFluxUpstreamElement) {
+            pickController.toggleFluxUpstreamElementFromResultView(mouse.x, mouse.y)
             return
         }
 

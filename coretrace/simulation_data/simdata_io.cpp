@@ -2,6 +2,7 @@
 #include "simdata_io.hpp"
 
 #include <array>
+#include <cerrno>
 #include <cctype>
 #include <cstring>
 #include <exception>
@@ -9,6 +10,7 @@
 #include <memory>
 #include <sstream>
 #include <string>
+#include <system_error>
 
 #include <nlohmann/json.hpp>
 
@@ -128,12 +130,17 @@ SurfaceType char_to_surface(const char surface_char)
     }
 }
 
-static void read_line(char* buf, int len, FILE* fp)
+static bool read_line(char* buf, int len, FILE* fp)
 {
-    fgets(buf, len, fp);
+    if (!fgets(buf, len, fp))
+    {
+        buf[0] = '\0';
+        return false;
+    }
     int nch = strlen(buf);
     if (nch > 0 && buf[nch - 1] == '\n') buf[nch - 1] = 0;
     if (nch - 1 > 0 && buf[nch - 2] == '\r') buf[nch - 2] = 0;
+    return true;
 }
 
 std::vector<std::string> split(const std::string& str,
@@ -188,19 +195,21 @@ bool process_sun(FILE* fp, SimulationData& sd)
     bool   UseLDHSpec;
 
     read_line(buf, 1023, fp);
-    sscanf(buf,
+    const int sun_fields = sscanf(buf,
            "SUN\tPTSRC\t%d\tSHAPE\t%c\tSIGMA\t%lg\tHALFWIDTH\t%lg",
            &bi,
            &cshape,
            &Sigma,
            &HalfWidth);
+    if (sun_fields != 4) return false;
     PointSource = (bi != 0);
     cshape =
         static_cast<char>(std::tolower(static_cast<unsigned char>(cshape)));
 
     read_line(buf, 1023, fp);
 
-    sscanf(buf,
+    bi = 0;
+    const int position_fields = sscanf(buf,
            "XYZ\t%lg\t%lg\t%lg\tUSELDH\t%d\tLDH\t%lg\t%lg\t%lg",
            &X,
            &Y,
@@ -209,10 +218,13 @@ bool process_sun(FILE* fp, SimulationData& sd)
            &Latitude,
            &Day,
            &Hour);
+    if (position_fields < 3 || (bi != 0 && position_fields != 7))
+        return false;
     UseLDHSpec = (bi != 0);
 
     read_line(buf, 1023, fp);
-    sscanf(buf, "USER SHAPE DATA\t%d", &count);
+    if (sscanf(buf, "USER SHAPE DATA\t%d", &count) != 1 || count < 0)
+        return false;
     std::vector<double> angle_vec;
     std::vector<double> intensity_vec;
     if (count > 0)
@@ -221,7 +233,7 @@ bool process_sun(FILE* fp, SimulationData& sd)
         {
             double x, y;
             read_line(buf, 1023, fp);
-            sscanf(buf, "%lg\t%lg", &x, &y);
+            if (sscanf(buf, "%lg\t%lg", &x, &y) != 2) return false;
             angle_vec.push_back(x);
             intensity_vec.push_back(y);
         }
@@ -358,7 +370,8 @@ bool process_optics(FILE*                                      fp,
     // Read number of optics
     int count = 0;
     read_line(buf, 1023, fp);
-    sscanf(buf, "OPTICS LIST COUNT\t%d", &count);
+    if (sscanf(buf, "OPTICS LIST COUNT\t%d", &count) != 1 || count < 0)
+        return false;
 
     // Define each optics
     for (int i = 0; i < count; i++)
@@ -574,7 +587,8 @@ bool process_stages(FILE*                                      fp,
     // Loop through stages
     int count_stage = 0;
     read_line(buf, 1023, fp);
-    sscanf(buf, "STAGE LIST COUNT\t%d", &count_stage);
+    if (sscanf(buf, "STAGE LIST COUNT\t%d", &count_stage) != 1 ||
+        count_stage < 0) return false;
 
     for (int i_stage = 0; i_stage < count_stage; i_stage++)
     {
@@ -582,7 +596,7 @@ bool process_stages(FILE*                                      fp,
         double X, Y, Z, AX, AY, AZ, ZRot;
 
         read_line(buf, 1023, fp);
-        sscanf(buf,
+        const int stage_fields = sscanf(buf,
                "STAGE\tXYZ\t%lg\t%lg\t%lg\tAIM\t%lg\t%lg\t%lg\tZROT\t%"
                "lg\tVIRTUAL\t%d\tMULTIHIT\t%d\tELEMENTS\t%d\tTRACETHROUGH\t%d",
                &X,
@@ -596,8 +610,9 @@ bool process_stages(FILE*                                      fp,
                &multi,
                &count_element,
                &tr);
+        if (stage_fields < 10 || count_element < 0) return false;
 
-        read_line(buf, 1023, fp); // read name
+        if (!read_line(buf, 1023, fp)) return false; // read name
 
         // Make stage
         stage_ptr stage = make_stage(i_stage);
@@ -650,7 +665,7 @@ bool process_sim_par(FILE* fp, SimulationData& sd)
 
     // Get simulation parameters
     int n_rays, n_rays_sun, n_cpu, seed, ss, err, pf;
-    sscanf(buf,
+    const int trace_fields = sscanf(buf,
            "TRACE\tNRAY\t%d\tNSUN\t%d\tCPU\t%d\tSEED\t%d\tSUNSHAPE\t%"
            "d\tERRORS\t%d\tPTFOCUS\t%d",
            &n_rays,
@@ -660,6 +675,7 @@ bool process_sim_par(FILE* fp, SimulationData& sd)
            &ss,
            &err,
            &pf);
+    if (trace_fields < 5) return false;
 
     // Assign simulation parameters
     SimulationParameters& par    = sd.get_simulation_parameters();
@@ -673,12 +689,23 @@ bool process_sim_par(FILE* fp, SimulationData& sd)
     return true;
 }
 
-bool load_stinput_file(SimulationData& sd, std::string filename)
+bool load_stinput_file(SimulationData& sd, std::string filename,
+                       std::string* error)
 {
+    if (error) error->clear();
+    auto fail = [error](const char* detail) {
+        if (error) *error = detail;
+        return false;
+    };
+
     // Read in file
-    FILE* fp = fopen(filename.data(), "r");
+    const std::unique_ptr<FILE, decltype(&fclose)> file(
+        fopen(filename.c_str(), "r"), &fclose);
+    FILE* fp = file.get();
     if (!fp)
     {
+        const auto open_error = std::error_code(errno, std::generic_category());
+        if (error) *error = open_error.message();
         printf("failed to open system input file: %s\n", filename.data());
         return false;
     }
@@ -691,7 +718,7 @@ bool load_stinput_file(SimulationData& sd, std::string filename)
 
     // Get version info (if first line starts with '#')
     int  vmaj = 0, vmin = 0, vmic = 0;
-    char c = fgetc(fp);
+    const int c = fgetc(fp);
     if (c == '#')
     {
         read_line(buf, 1023, fp);
@@ -702,25 +729,26 @@ bool load_stinput_file(SimulationData& sd, std::string filename)
 
         printf("loading input file version %d.%d.%d\n", vmaj, vmin, vmic);
     }
-    else
+    else if (c != EOF)
     {
         ungetc(c, fp);
     }
 
     // Read in Sun
-    if (!process_sun(fp, sd)) return false;
+    if (!process_sun(fp, sd))
+        return fail("The legacy scene has missing or invalid sun data.");
 
     // Read in Optics
     std::map<std::string, OpticalPropertySet> optics_map;
-    if (!process_optics(fp, optics_map)) return false;
+    if (!process_optics(fp, optics_map))
+        return fail("The legacy scene has missing or invalid optical data.");
 
     // Read in Stages
-    if (!process_stages(fp, sd, optics_map)) return false;
+    if (!process_stages(fp, sd, optics_map))
+        return fail("The legacy scene has missing or invalid stage or element data.");
 
     // Read in simulation parameters (if any)
     process_sim_par(fp, sd);
-
-    fclose(fp);
 
     return true;
 }

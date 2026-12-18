@@ -119,7 +119,7 @@ AppData::AppData(QObject*       parent,
             m_script,
             &Scripting::Script::set_database);
 
-    m_script->set_services(m_file_source, m_simulation);
+    m_script->set_services(m_file_source, m_simulation, m_flux);
 
     connect(qApp, &QCoreApplication::aboutToQuit, this, [this] {
         AppSettings::save_session(*this);
@@ -136,9 +136,9 @@ AppData::AppData(QObject*       parent,
         this, &AppData::new_results, m_exporter, &ExportModule::set_results);
 
     connect(m_flux->pending_flux_maps(),
-            &SolTrace::GUI::Data::PendingFluxMapModel::ready,
+            &SolTrace::GUI::Data::PendingFluxMapModel::map_count_changed,
             m_exporter,
-            &ExportModule::flux_map_ready);
+            &ExportModule::flux_map_count_changed);
 
     connect(m_simulation,
             &SimulationModule::edit_result_copy_requested,

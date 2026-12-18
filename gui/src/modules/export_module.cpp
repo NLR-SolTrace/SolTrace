@@ -225,10 +225,8 @@ void ExportModule::set_results(
     update_can_export();
 }
 
-void ExportModule::flux_map_ready(SolTrace::GUI::Data::Entity,
-                                  SolTrace::GUI::Analysis::BakedFluxMapPtr,
-                                  SolTrace::GUI::Data::Database const* database,
-                                  QString) {
+void ExportModule::flux_map_count_changed(
+    SolTrace::GUI::Data::Database const* database) {
     if (!m_results || m_results->database.get() != database) return;
     set_generated_flux_map_count(static_cast<int>(m_results->flux_maps.size()));
 }
@@ -309,14 +307,16 @@ void ExportModule::export_current() {
              ++iter) {
             auto const& map = iter->second.artifact;
             if (!map) continue;
+            auto const entity = iter->second.entity;
             auto const entity_id =
-                QString::number(entt::to_integral(iter->first));
+                QString::number(entt::to_integral(entity.value));
             auto const entity_name =
                 m_results->database
-                    ? file_safe(m_results->database->name_of(iter->first))
+                    ? file_safe(m_results->database->name_of(entity))
                     : QStringLiteral("entity");
 
-            auto const base_name = stem + "_" + entity_name + "_" + entity_id;
+            auto const base_name = stem + "_" + entity_name + "_" + entity_id +
+                                   "_map-" + QString::number(iter->first);
             auto const bin_path =
                 directory.filePath(base_name + QStringLiteral("_flux-map.png"));
             auto const point_path = directory.filePath(
