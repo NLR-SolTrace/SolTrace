@@ -128,11 +128,15 @@ List pending and completed maps for the selected result.
 
 ## flux.get_stats(map_id)
 
-Poll a map by its string ID. Status is pending, complete, failed, or missing. Completed maps include peak, average and minimum flux, plotted power, interaction counts, uncertainty and centroid.
+Poll a map by its string ID. Status is pending, complete, failed, or missing. Completed maps include their display name, peak, average and minimum flux, plotted power, interaction counts, uncertainty and centroid.
 
 ## flux.export_map(map_id, relative_path)
 
 Save the selected result's completed map as a PNG, relative to the script working directory. Returns true on success.
+
+## flux.rename_map(map_id, name)
+
+Rename a completed map in the selected result. An empty name restores the default numbered label. Returns true on success.
 
 ## flux.delete_map(map_id)
 

@@ -268,6 +268,7 @@ QJsonObject SchemaBuilder::build(ScriptDBInterface* iface, QString task) {
         {"list", "List completed and pending maps of the selected result."},
         {"get_stats", "Get map status and flux statistics by map ID."},
         {"export_map", "Export a completed map as PNG relative to the working directory."},
+        {"rename_map", "Rename a completed map by ID; an empty name restores the default label."},
         {"delete_map", "Delete a completed map by ID."},
     });
 

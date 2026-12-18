@@ -187,10 +187,124 @@ ApplicationWindow {
                 border.color: code_editor.activeFocus
                               ? Material.accentColor : Material.dividerColor
 
+                Rectangle {
+                    id: line_gutter
+
+                    anchors.left: parent.left
+                    anchors.top: parent.top
+                    anchors.bottom: parent.bottom
+                    anchors.margins: 1
+                    width: number_metrics.advanceWidth + 16
+                    color: "#252830"
+                    clip: true
+
+                    // The editor does not wrap. Keep one text offset per
+                    // logical line, including empty and trailing lines.
+                    readonly property var lineStarts: {
+                        const starts = [0]
+                        const text = code_editor.text
+                        let newline = text.indexOf("\n")
+                        while (newline !== -1) {
+                            starts.push(newline + 1)
+                            newline = text.indexOf("\n", newline + 1)
+                        }
+                        return starts
+                    }
+                    readonly property real scrollOffset:
+                        editor_scroll.contentItem.contentY - editor_scroll.contentItem.originY
+                    property int firstVisibleLine: 0
+                    property int lastVisibleLine: 0
+                    property var visibleRects: []
+
+                    onLineStartsChanged: Qt.callLater(updateVisibleLines)
+                    onScrollOffsetChanged: Qt.callLater(updateVisibleLines)
+                    onHeightChanged: Qt.callLater(updateVisibleLines)
+                    Component.onCompleted: Qt.callLater(updateVisibleLines)
+
+                    Connections {
+                        target: code_editor
+                        function onContentHeightChanged() {
+                            Qt.callLater(line_gutter.updateVisibleLines)
+                        }
+                        function onFontChanged() {
+                            Qt.callLater(line_gutter.updateVisibleLines)
+                        }
+                    }
+
+                    // Search the actual text layout so the gutter also
+                    // follows lines with different font metrics.
+                    function lineAt(y) {
+                        if (code_editor.contentHeight <= 0) return 0
+                        let low = 0
+                        let high = lineStarts.length - 1
+                        while (low < high) {
+                            const middle = Math.floor((low + high) / 2)
+                            const rect = code_editor.positionToRectangle(lineStarts[middle])
+                            if (rect.y + rect.height <= y)
+                                low = middle + 1
+                            else
+                                high = middle
+                        }
+                        return low
+                    }
+
+                    function updateVisibleLines() {
+                        // Defer layout queries until text replacement and
+                        // scrolling have finished updating the document.
+                        const first = lineAt(scrollOffset)
+                        const last = lineAt(scrollOffset + height)
+                        const rects = []
+                        for (let i = first; i <= last; ++i)
+                            rects.push(code_editor.positionToRectangle(lineStarts[i]))
+                        firstVisibleLine = first
+                        lastVisibleLine = last
+                        visibleRects = rects
+                    }
+
+                    TextMetrics {
+                        id: number_metrics
+                        font: code_editor.font
+                        text: "9".repeat(Math.max(2, String(line_gutter.lineStarts.length).length))
+                    }
+
+                    // Only create the line numbers currently in view.
+                    Repeater {
+                        model: line_gutter.visibleRects.length
+
+                        Text {
+                            required property int index
+                            readonly property int lineIndex: line_gutter.firstVisibleLine + index
+                            readonly property rect lineRect:
+                                line_gutter.visibleRects[index] ?? Qt.rect(0, 0, 0, 0)
+                            x: 4
+                            y: lineRect.y - line_gutter.scrollOffset
+                            width: line_gutter.width - 12
+                            height: lineRect.height
+                            text: lineIndex + 1
+                            font: code_editor.font
+                            color: "#9ba4b4"
+                            horizontalAlignment: Text.AlignRight
+                            verticalAlignment: Text.AlignVCenter
+                        }
+                    }
+
+                    Rectangle {
+                        anchors.right: parent.right
+                        width: 1
+                        height: parent.height
+                        color: "#3a3d46"
+                    }
+                }
+
                 STScrollView {
                     id: editor_scroll
-                    anchors.fill: parent
-                    anchors.margins: 1
+                    anchors.left: line_gutter.right
+                    anchors.right: parent.right
+                    anchors.top: parent.top
+                    anchors.bottom: parent.bottom
+                    anchors.rightMargin: 1
+                    anchors.topMargin: 1
+                    anchors.bottomMargin: 1
                     clip: true
                     contentWidth: Math.max(availableWidth, code_editor.contentWidth)
 
@@ -207,9 +321,35 @@ ApplicationWindow {
                                                              : Qt.platform.os === "windows"
                                                                ? "Consolas"
                                                                : "DejaVu Sans Mono"
-                        tabStopDistance: font.pixelSize * 4
+                        tabStopDistance: tab_metrics.advanceWidth
                         background: Item { }
                         onTextEdited: root.workingCode = text
+
+                        TextMetrics {
+                            id: tab_metrics
+                            font: code_editor.font
+                            text: " ".repeat(indentation.tabWidth)
+                        }
+
+                        ScriptIndentation {
+                            id: indentation
+                        }
+
+                        Keys.onPressed: event => {
+                            if (event.key !== Qt.Key_Tab && event.key !== Qt.Key_Backtab)
+                                return
+                            if (event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier))
+                                return
+                            event.accepted = true
+                            const anchor = cursorPosition === selectionStart
+                                ? selectionEnd : selectionStart
+                            const unindent = event.key === Qt.Key_Backtab ||
+                                (event.modifiers & Qt.ShiftModifier) !== 0
+                            const selection = indentation.change(textDocument, anchor,
+                                                               cursorPosition, unindent)
+                            root.workingCode = text
+                            select(selection.x, selection.y)
+                        }
 
                         ScriptSyntaxHighlighter {
                             textDocument: code_editor.textDocument

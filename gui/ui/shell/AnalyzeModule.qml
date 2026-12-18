@@ -20,14 +20,15 @@ ColumnLayout {
 
     STTabBar {
         id: bar
+        compact: true
 
-        currentIndex: Math.min(App.view.analyze_section, 3)
+        currentIndex: Math.min(App.view.analyze_section, 4)
         onCurrentIndexChanged: App.view.analyze_section = currentIndex
 
         Layout.fillWidth: true
 
         model: [qsTr("Results"), qsTr("Intersections"), qsTr("Flux"),
-                qsTr("Export")]
+                qsTr("Ray Volume"), qsTr("Export")]
     }
 
     Rectangle {
@@ -51,6 +52,8 @@ ColumnLayout {
         AnalyzeFlux {
 
         }
+
+        AnalyzeRayVolume {}
 
         AnalyzeExport {
 

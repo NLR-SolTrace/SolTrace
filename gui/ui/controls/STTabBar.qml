@@ -12,6 +12,7 @@ Item {
 
     property int currentIndex: 0
     property bool secondary: false
+    property bool compact: false
 
     property string fontFamily
     property int fontWeight: Font.Normal
@@ -75,6 +76,22 @@ Item {
 
                     Layout.fillWidth: true
                     Layout.fillHeight: true
+                    Layout.preferredWidth: bar.compact ? contentItem.implicitWidth + 8 : -1
+                    Layout.minimumWidth: bar.compact ? 0 : -1
+                    Binding {
+                        target: tab
+                        property: "leftPadding"
+                        when: bar.compact
+                        value: 4
+                    }
+                    Binding {
+                        target: tab
+                        property: "rightPadding"
+                        when: bar.compact
+                        value: 4
+                    }
+                    ToolTip.visible: tab.hovered && bar.compact
+                    ToolTip.text: tab.text
                     hoverEnabled: true
                     checkable: true
                     checked: itemIndex === bar.currentIndex

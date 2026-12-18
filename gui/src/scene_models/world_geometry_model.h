@@ -107,7 +107,7 @@ private slots:
 
 public slots:
     /// Compute current visible world-geometry bounds on demand.
-    Q_INVOKABLE QVariantMap content_bounds(bool include_flux_mapped) const;
+    Q_INVOKABLE QVariantMap content_bounds(bool include_flux_mapped, bool include_hidden = false) const;
 
     /// Update default color on all visible instancing adapters.
     void set_default_color(QColor color);

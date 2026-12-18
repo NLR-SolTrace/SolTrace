@@ -152,11 +152,10 @@ QtObject {
         returnToCameraModeIfOneShot()
     }
 
-    function toggleFluxUpstreamElementFromResultView(mx, my) {
+    function toggleUpstreamElementFromResultView(mx, my, filters) {
         const entity = resultElementAt(mx, my)
         if (!entity || !entity.is_valid()) return
 
-        const filters = AppData.flux.pending_flux_maps
         const alreadySelected = filters.upstream_elements.some(
                                   selected => selected === entity)
         filters.set_upstream_selected(entity, !alreadySelected)

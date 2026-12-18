@@ -1,7 +1,7 @@
 #pragma once
 
 #include "analysis/flux/baked_flux_map.h"
-#include "support/grid3d.h"
+#include "analysis/volume/ray_volume.h"
 #include "support/structmodel.h"
 
 #include <entt/entity/entity.hpp>
@@ -28,6 +28,7 @@ class Database;
 struct FluxMapRecord {
     Entity                                   entity;
     SolTrace::GUI::Analysis::BakedFluxMapPtr artifact;
+    QString name; // optional user-assigned display name
 };
 
 /// Inputs needed to translate library simulation results into GUI ray records.
@@ -73,8 +74,8 @@ public:
 
     std::vector<RayRecord> records;
 
-    glm::dvec3 bounds_min;
-    glm::dvec3 bounds_max;
+    glm::dvec3 bounds_min{0.0};
+    glm::dvec3 bounds_max{0.0};
 
     double  sun_width       = 0.0;
     double  sun_height      = 0.0;
@@ -83,7 +84,8 @@ public:
     double  ray_area_weight = 0.0;
     bool    max_rays_reached = false;
 
-    Support::SparseGrid3D<float> ray_volume;
+    /// User-generated ray volumes, including their scalar fields and meshes.
+    std::map<quint64, Analysis::RayVolumePtr> ray_volumes;
 
     std::unordered_map<entt::entity, std::vector<uint64_t>> entity_to_ray_ids;
 

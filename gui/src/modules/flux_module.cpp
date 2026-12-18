@@ -1,6 +1,4 @@
 #include "flux_module.h"
-#include "analysis/rays/ray_volume_raster.h"
-#include "analysis/volume/volume_to_mesh.h"
 #include "data/components.h"
 #include "support/asynctask.h"
 
@@ -32,12 +30,7 @@ FluxModule::FluxModule(QQmlEngine* engine, QObject* parent)
       m_computed_maps_model(
           new SolTrace::GUI::Data::AllComputedMapsModel(this)),
       m_pending_flux_maps(new SolTrace::GUI::Data::PendingFluxMapModel(this)),
-      m_flux_map_world_model(new SolTrace::GUI::Data::FluxMapWorldModel(this)),
-      m_ray_iso_volume(new SolTrace::GUI::Data::QMLMesh()) {
-
-    set_ray_volume_flux_in_progress(false);
-
-    m_ray_iso_volume->setParent(this);
+      m_flux_map_world_model(new SolTrace::GUI::Data::FluxMapWorldModel(this)) {
 
     m_image_provider = m_pending_flux_maps->make_new_provider();
 
@@ -97,7 +90,6 @@ void FluxModule::set_results(SolTrace::GUI::Data::SimulationResultPtr p) {
     m_entity_model->reset(nullptr);
     m_computed_maps_model->reset({ });
     m_pending_flux_maps->reset(nullptr);
-    m_ray_iso_volume->set_current_mesh({ });
 
     m_batch.reset();
     emit batch_progress(-1, -1);
@@ -109,7 +101,6 @@ void FluxModule::set_results(SolTrace::GUI::Data::SimulationResultPtr p) {
     m_entity_model->reset(mptr);
     m_computed_maps_model->reset(p);
     m_pending_flux_maps->reset(p);
-    m_ray_iso_volume->set_current_mesh({ });
 
     // Default to the entity with the most ray hits.
     entt::entity largest = entt::null;
@@ -272,56 +263,6 @@ void FluxModule::start_generate() {
     m_pending_flux_maps->start_generate_for(current_entity());
 }
 
-void FluxModule::start_generate_volume_flux(unsigned resolution) {
-    if (ray_volume_flux_in_progress()) {
-        emit notify(ANotification::info(
-            tr("Volume flux generation is already running.")));
-        return;
-    }
-
-    if (!m_results) {
-        emit notify(ANotification::warning(
-            tr("Run a trace before generating volume flux.")));
-        return;
-    }
-
-    set_ray_volume_flux_in_progress(true);
-
-    qCDebug(fluxLog) << Q_FUNC_INFO << "Starting volume flux raster";
-
-    launch_async_task<Support::SparseGrid3D<float>, QString>(
-        QUuid::createUuid(),
-        this,
-        &FluxModule::flux_vol_ready,
-        &FluxModule::flux_vol_failed,
-        SolTrace::GUI::Analysis::compute_ray_volume_raster,
-        resolution,
-        m_results);
-}
-
-void FluxModule::start_generate_isosurface(float value) {
-    if (!m_results) {
-        emit notify(ANotification::warning(
-            tr("Run a simulation before creating an isosurface.")));
-        return;
-    }
-    if (!m_results->ray_volume.size_in_bricks()) {
-        emit notify(ANotification::warning(
-            tr("Generate volume flux before creating an isosurface.")));
-        return;
-    }
-
-    qCDebug(fluxLog) << Q_FUNC_INFO << "launching volume generation" << value;
-    launch_async_task<SolTrace::GUI::Data::Mesh, QString>(
-        QUuid::createUuid(),
-        this,
-        &FluxModule::iso_surf_ready,
-        &FluxModule::iso_surf_failed,
-        SolTrace::GUI::Analysis::volume_to_mesh,
-        m_results->ray_volume,
-        value);
-}
-
 void FluxModule::save_image(QString requested_image, QUrl path) {
     static constexpr char TO_REMOVE[]    = "image://fluxmap/";
     static constexpr auto TO_REMOTE_SIZE = std::size(TO_REMOVE) - 1;
@@ -404,34 +345,6 @@ void FluxModule::cancel_batch() {
     qCDebug(fluxLog) << Q_FUNC_INFO << "Cancelling batch...";
 
     m_pending_flux_maps->cancel_all();
-}
-
-void FluxModule::flux_vol_ready(QUuid const&                 id,
-                                Support::SparseGrid3D<float> grid) {
-    if (m_results) m_results->ray_volume = grid;
-    set_ray_volume_flux_in_progress(false);
-    emit notify(ANotification::info(tr("Volume flux generation complete.")));
-    qCDebug(fluxLog) << Q_FUNC_INFO << id;
-}
-void FluxModule::flux_vol_failed(QUuid const& id, QString reason) {
-    qCDebug(fluxLog) << Q_FUNC_INFO << id;
-    set_ray_volume_flux_in_progress(false);
-    qCritical() << "Unable to generate volume flux" << reason;
-    emit notify(ANotification::error(
-        tr("Could not generate volume flux: %1").arg(reason)));
-}
-
-void FluxModule::iso_surf_ready(QUuid const&              id,
-                                SolTrace::GUI::Data::Mesh mesh) {
-    qCDebug(fluxLog) << Q_FUNC_INFO << id;
-    m_ray_iso_volume->set_current_mesh(mesh);
-    emit notify(ANotification::info(tr("Isosurface generation complete.")));
-}
-void FluxModule::iso_surf_failed(QUuid const& id, QString reason) {
-    qCDebug(fluxLog) << Q_FUNC_INFO << id;
-    qCritical() << "Unable to generate isosurface" << reason;
-    emit notify(ANotification::error(
-        tr("Could not generate the isosurface: %1").arg(reason)));
 }
 
 } // namespace SolTrace::GUI::App

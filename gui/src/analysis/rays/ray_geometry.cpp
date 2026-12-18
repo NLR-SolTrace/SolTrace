@@ -1,6 +1,6 @@
 #include "ray_geometry.h"
 
-#include "analysis/rays/ray_volume_raster.h"
+#include "analysis/rays/ray_clip.h"
 #include "data/components.h"
 #include "data/database.h"
 #include "data/surface.h"
@@ -136,89 +136,17 @@ enum class RaySphereTestResult {
 };
 
 
-/// Snap a segment at a sphere radius
-static bool clip_segment(glm::dvec3& p0, glm::dvec3& p1, double radius) {
-    // We are just going to use a model of a sphere to make life easy
-
-    auto d = p1 - p0;
-
-    // Quadratic equation coefficients: a*t^2 + b*t + c = 0
-    auto a = glm::dot(d, d);
-
-    // Handle edge case where p0 and p1 are the exact same point
-    if (a == 0.0) { return glm::dot(p0, p0) <= (radius * radius); }
-
-    auto b = 2.0 * glm::dot(p0, d);
-
-    auto c = glm::dot(p0, p0) - (radius * radius);
-
-    // Calculate discriminant
-    auto discriminant = (b * b) - (4.0 * a * c);
-
-    // If negative, the infinite line completely misses the sphere
-    if (discriminant < 0.0) { return false; }
-
-    // Find the entry and exit t along the line
-    auto disc_root = glm::sqrt(discriminant);
-    auto t1        = (-b - disc_root) / (2.0 * a); // Entry point
-    auto t2        = (-b + disc_root) / (2.0 * a); // Exit point
-
-    // Find the overlap interval between the sphere [t1, t2] and the segment
-    // [0.0, 1.0]
-    auto clip_start = std::max(0.0, t1);
-    auto clip_end   = std::min(1.0, t2);
-
-    // If the segment doesn't overlap with spheres interior volume
-    if (clip_start > clip_end) {
-        // Bail
-        return false;
-    }
-
-    // Modify the original coordinates
-    auto original_p0 = p0;
-
-    p0 = original_p0 + clip_start * d;
-    p1 = original_p0 + clip_end * d;
-
-    return true;
-}
-
-/// Test a line segment against a zero-center sphere, and clip it if it
-/// intersects
+/// Test a segment against the same spherical clip used for volume analysis.
 static RaySphereTestResult
 test_ray_sphere(QVector3D& fa, QVector3D& fb, double radius) {
-    auto a = convert(fa);
-    auto b = convert(fb);
-
-    double rad_squared = radius * radius;
-
-    auto center = glm::dvec3(0);
-
-    auto a_ok = glm::distance2(a, center) < rad_squared;
-    auto b_ok = glm::distance2(b, center) < rad_squared;
-
-    if (a_ok and b_ok) {
-        // ray is fully contained, bail
-        return RaySphereTestResult::Ok;
-    }
-
-    if (!a_ok and !b_ok) {
-        // ray is fully outside, skip
-        return RaySphereTestResult::Skip;
-    }
-
-    // straddles, clip
-
-    bool isect = clip_segment(a, b, radius);
-
-    if (!isect) {
-        // hmm, ray does not isect but is not fully in or out. skip for now
-        return RaySphereTestResult::Skip;
-    }
-
-    fa = convert(a);
-    fb = convert(b);
-
+    const auto a = convert(fa);
+    const auto b = convert(fb);
+    const RayClipRegion clip { .shape = RayClipShape::Sphere, .radius = radius };
+    const auto segment = clip_segment(clip, a, b);
+    if (!segment) return RaySphereTestResult::Skip;
+    if (segment->start == a && segment->end == b) return RaySphereTestResult::Ok;
+    fa = convert(segment->start);
+    fb = convert(segment->end);
     return RaySphereTestResult::Clip;
 }
 

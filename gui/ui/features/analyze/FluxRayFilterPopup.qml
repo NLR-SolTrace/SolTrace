@@ -37,7 +37,19 @@ STPopup {
             onActivated: root.filterModel.contribution_mode = currentIndex
 
             ToolTip.visible: hovered
-            ToolTip.text: qsTr("For a ray that goes B → C → A, Coming Immediately From matches C. Coming From matches B or C.")
+            ToolTip.text: qsTr("All includes hits at the flux-map target. The other modes filter their upstream physical interactions.")
+        }
+
+        Label {
+            Layout.fillWidth: true
+            Layout.preferredWidth: 280
+            Layout.maximumWidth: 340
+            wrapMode: Text.Wrap
+            text: root.allContributions
+                ? qsTr("Include all hits on the mapped element. Use the switches below to restrict direct sunlight or absorption.")
+                : root.filterModel.contribution_mode === FluxContribution.ImmediatelyFrom
+                  ? qsTr("Include hits whose last physical interaction was on a selected element.")
+                  : qsTr("Include hits if the ray interacted with any selected element anywhere earlier in its path.")
         }
 
         STSearchField {

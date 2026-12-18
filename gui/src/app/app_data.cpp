@@ -56,6 +56,7 @@ AppData::AppData(QObject*       parent,
       m_simulation(new SimulationModule(this)),
       m_intersections(new IntersectionsModule(this)),
       m_flux(new FluxModule(engine, this)),
+      m_ray_volume(new RayVolumeModule(m_simulation, this)),
       m_exporter(new ExportModule(this)),
       m_script(new Scripting::Script(this)) {
 
@@ -81,6 +82,7 @@ AppData::AppData(QObject*       parent,
     connect(m_sun, &SunModule::notify, this, &AppData::notification);
 
     connect(m_flux, &FluxModule::notify, this, &AppData::notification);
+    connect(m_ray_volume, &RayVolumeModule::notify, this, &AppData::notification);
 
     connect(m_exporter, &ExportModule::notify, this, &AppData::notification);
 
@@ -131,6 +133,7 @@ AppData::AppData(QObject*       parent,
             &IntersectionsModule::set_results);
 
     connect(this, &AppData::new_results, m_flux, &FluxModule::set_results);
+    connect(this, &AppData::new_results, m_ray_volume, &RayVolumeModule::set_results);
 
     connect(
         this, &AppData::new_results, m_exporter, &ExportModule::set_results);

@@ -83,7 +83,7 @@ Q_SIGNALS:
     void grid_spacing_changed();
 
 private:
-    double m_grid_spacing = 50.0;
+    double m_grid_spacing = 1.0;
 };
 
 /// Top-level QML-facing state machine for panels, workflow sections, and view
@@ -106,7 +106,8 @@ public:
         PickRay                = 5,
         SelectRayFilterElement = 6,
         EditPosition           = 7,
-        SelectFluxUpstreamElement = 8
+        SelectFluxUpstreamElement = 8,
+        SelectRayVolumeUpstreamElement = 9
     };
 
     Q_ENUM(MouseMode)

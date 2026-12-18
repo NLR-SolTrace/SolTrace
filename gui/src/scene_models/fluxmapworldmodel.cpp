@@ -607,10 +607,15 @@ QVector<ComputedFluxMapItem> AllComputedMapsModel::rebuild_lists() {
 
     for (auto const& [map_id, map] : m_results->flux_maps) {
         if (!map.artifact) continue;
+        const auto element_name =
+            EntityNamePair::record_for_entity(*m_host, map.entity).name;
         new_recs.push_back(ComputedFluxMapItem {
             .entity = map.entity,
-            .name = EntityNamePair::record_for_entity(*m_host, map.entity).name,
+            .name = element_name,
             .map_id = map_id,
+            .map_name = map.name.isEmpty()
+                ? tr("%1 · Map %2").arg(element_name).arg(map_id)
+                : map.name,
         });
     }
 
@@ -659,6 +664,27 @@ void AllComputedMapsModel::reset(SimulationResultPtr results) {
 
 void AllComputedMapsModel::map_count_changed(Database const* database) {
     if (database == m_host) recompute();
+}
+
+bool AllComputedMapsModel::rename_map(quint64 map_id, QString const& name) {
+    const int row = index_of(map_id);
+    if (!m_results || row < 0) return false;
+    auto map = m_results->flux_maps.find(map_id);
+    if (map == m_results->flux_maps.end() || !map->second.artifact) return false;
+
+    auto updated = vector().at(row);
+    map->second.name = name.trimmed();
+    updated.map_name = map->second.name.isEmpty()
+        ? tr("%1 · Map %2").arg(updated.name).arg(map_id)
+        : map->second.name;
+    if (updated.map_name != vector().at(row).map_name)
+        store_push_update(row, updated);
+    return true;
+}
+
+QString AllComputedMapsModel::name_of_map(quint64 map_id) const {
+    const int row = index_of(map_id);
+    return row < 0 ? QString() : vector().at(row).map_name;
 }
 
 int AllComputedMapsModel::index_of(quint64 map_id) const {

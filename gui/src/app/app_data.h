@@ -15,6 +15,7 @@
 #include <modules/documentation_module.h>
 #include <modules/export_module.h>
 #include <modules/flux_module.h>
+#include <modules/ray_volume_module.h>
 #include <modules/intersections_module.h>
 #include <modules/layout_module.h>
 #include <modules/materials_module.h>
@@ -118,6 +119,8 @@ public:
     QOBJECT_READONLY_PROPERTY(IntersectionsModule, intersections)
 
     QOBJECT_READONLY_PROPERTY(FluxModule, flux)
+
+    QOBJECT_READONLY_PROPERTY(RayVolumeModule, ray_volume)
 
     QOBJECT_READONLY_PROPERTY(ExportModule, exporter)
 

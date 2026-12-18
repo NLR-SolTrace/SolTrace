@@ -16,6 +16,8 @@ Node {
     readonly property real elevation: sunVisualization.elevation
     readonly property bool blueprintMode: App.view.sim.sky === SimulationViewState.Blueprint
     readonly property var rayGeometry: AppData.intersections.ray_geometry
+    readonly property bool volumeMode: App.view.workflow_phase === ViewModule.Analyze &&
+                                       App.view.analyze_section === 3
     readonly property bool pointMode: rayGeometry.isect_mode === RayGeometry.Point
     readonly property bool useRayColorMap: rayGeometry.texture_mode !== RayGeometry.SolidColor
 
@@ -53,6 +55,8 @@ Node {
                 return App.view.mouse_mode === ViewModule.SelectFluxUpstreamElement
                         || flux_repeater.count === 0
                         || AppData.flux.show_other_geometry
+            case 3:
+                return App.view.mouse_mode === ViewModule.SelectRayVolumeUpstreamElement || AppData.ray_volume.show_scene
             default:
                 return true
             }
@@ -93,7 +97,7 @@ Node {
     }
 
     Model {
-        visible: AppData.view.show_intersections && !world_node.pointMode
+        visible: !world_node.volumeMode && AppData.view.show_intersections && !world_node.pointMode
         opacity: AppData.view.intersection_opacity
         geometry: world_node.rayGeometry
 
@@ -116,7 +120,7 @@ Node {
     }
 
     Model {
-        visible: AppData.view.show_intersections && world_node.pointMode
+        visible: !world_node.volumeMode && AppData.view.show_intersections && world_node.pointMode
                  && AppData.view.intersection_opacity > 0
         geometry: world_node.rayGeometry.marker_geometry
         instancing: world_node.rayGeometry.marker_instances
@@ -145,6 +149,7 @@ Node {
 
     Repeater3D {
         id: flux_repeater
+        visible: !world_node.volumeMode
         model: AppData.flux.flux_map_world_model
 
         delegate: Model {
@@ -182,20 +187,70 @@ Node {
     }
 
     Model {
-        id: iso_vol_mesh
-
-        visible: AppData.flux.show_flux_volume
-
-        geometry: AppData.flux.ray_iso_volume
-
-        materials: [
-            PrincipledMaterial {
-                metalness: 0
-                roughness: .5
-                baseColor: "white"
-                cullMode: PrincipledMaterial.NoCulling
-            }
-        ]
+        visible: world_node.volumeMode && AppData.ray_volume.has_results && AppData.ray_volume.show_clip
+        geometry: AppData.ray_volume.clip_geometry
+        castsShadows: false
+        receivesShadows: false
+        materials: PrincipledMaterial {
+            baseColor: "#8bb8de"
+            lighting: PrincipledMaterial.NoLighting
+            cullMode: PrincipledMaterial.NoCulling
+        }
     }
 
+    Model {
+        objectName: "volume_grid_cell"
+        visible: world_node.volumeMode && AppData.ray_volume.has_results &&
+                 AppData.ray_volume.show_clip && AppData.ray_volume.grid_cell_size > 0
+        source: "#Cube"
+        position: AppData.ray_volume.grid_cell_center
+        readonly property real cellScale: AppData.ray_volume.grid_cell_size / 100
+        scale: Qt.vector3d(cellScale, cellScale, cellScale)
+        castsShadows: false
+        receivesShadows: false
+        materials: PrincipledMaterial {
+            baseColor: "#8bb8de"
+            roughness: 1
+            metalness: 0
+        }
+    }
+
+    Texture {
+        id: volumeColorMap
+        source: AppData.color_maps.source_for(AppData.ray_volume.color_map_id)
+    }
+
+    Repeater3D {
+        visible: world_node.volumeMode && AppData.ray_volume.show_surfaces
+        model: AppData.ray_volume.surfaces
+        delegate: Model {
+            id: surface_model
+            required property var modelData
+            readonly property int surfaceMode: AppData.ray_volume.surface_mode
+            readonly property real outerOpacity: AppData.ray_volume.outer_opacity
+            geometry: modelData.geometry
+            opacity: {
+                if (modelData.opaque || surfaceMode === 0)
+                    return 1.0
+                if (surfaceMode === 2)
+                    return outerOpacity + (1.0 - outerOpacity) * modelData.opacity_fraction
+                return outerOpacity
+            }
+            castsShadows: false
+            receivesShadows: false
+            materials: PrincipledMaterial {
+                baseColor: "white"
+                baseColorMap: volumeColorMap
+                roughness: 1
+                metalness: 0
+                lighting: AppData.ray_volume.lighting_mode === 2 ||
+                    (AppData.ray_volume.lighting_mode === 1 && modelData.opaque)
+                    ? PrincipledMaterial.FragmentLighting : PrincipledMaterial.NoLighting
+                cullMode: modelData.opaque || surface_model.surfaceMode === 2
+                    ? PrincipledMaterial.BackFaceCulling : PrincipledMaterial.FrontFaceCulling
+                depthDrawMode: surface_model.opacity === 1.0
+                    ? PrincipledMaterial.OpaqueOnlyDepthDraw : PrincipledMaterial.NeverDepthDraw
+            }
+        }
+    }
 }

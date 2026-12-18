@@ -1,6 +1,5 @@
 #include "job_run.h"
 
-#include "analysis/rays/ray_volume_raster.h"
 #include "job_run_thread.h"
 #include "native_runner/native_runner.hpp"
 #include "simulation_result.hpp"

@@ -1017,6 +1017,7 @@ QJsonObject ScriptFluxInterface::get_stats(QString map_id) {
             { "map_id", map_id },
             { "result_id", result->id.toString(QUuid::WithoutBraces) },
             { "status", "complete" },
+            { "name", m_flux->computed_maps_model()->name_of_map(id) },
             { "element_id",
               static_cast<qint64>(
                   entt::to_integral(entry->second.entity.value)) },
@@ -1098,6 +1099,13 @@ bool ScriptFluxInterface::export_map(QString map_id, QString relative_path) {
     return file.open(QIODevice::WriteOnly) &&
            entry->second.artifact->render.bin_map.save(&file, "PNG") &&
            file.commit();
+}
+
+bool ScriptFluxInterface::rename_map(QString map_id, QString name) {
+    bool ok = false;
+    const auto id = map_id.toULongLong(&ok);
+    return m_flux && ok && id &&
+           m_flux->computed_maps_model()->rename_map(id, name);
 }
 
 bool ScriptFluxInterface::delete_map(QString map_id) {

@@ -233,11 +233,13 @@ struct ComputedFluxMapItem {
     Entity entity;
     QString name;
     quint64 map_id;
+    QString map_name;
 
     RECORD_META(ComputedFluxMapItem,
                 SM_EXPOSE_RO(entity),
                 SM_EXPOSE_RO(name),
-                SM_EXPOSE_RO(map_id));
+                SM_EXPOSE_RO(map_id),
+                SM_EXPOSE_RO(map_name));
 };
 
 /// Model listing the individual computed flux maps for the selected result.
@@ -266,7 +268,12 @@ public:
     /// Refresh after the authoritative result store changes.
     void map_count_changed(SolTrace::GUI::Data::Database const*);
 
+    QString name_of_map(quint64 map_id) const;
+
 public slots:
+    /// Rename a computed map. An empty name restores the generated label.
+    bool rename_map(quint64 map_id, QString const& name);
+
     /// Return the row for a computed flux map, or -1 if absent.
     int index_of(quint64 map_id) const;
 

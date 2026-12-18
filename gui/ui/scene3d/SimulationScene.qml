@@ -182,6 +182,7 @@ Item {
         if (App.view.simulation_content_view) {
             var fluxBounds = AppData.flux.flux_map_world_model.content_bounds()
             var normalGeometryVisible = true
+            const volumeMode = App.view.workflow_phase === ViewModule.Analyze && App.view.analyze_section === 3
 
             if (App.view.workflow_phase === ViewModule.Analyze) {
                 switch (App.view.analyze_section) {
@@ -191,6 +192,9 @@ Item {
                 case 2:
                     normalGeometryVisible = AppData.flux.show_other_geometry
                             || !fluxBounds.valid
+                    break
+                case 3:
+                    normalGeometryVisible = AppData.ray_volume.show_scene
                     break
                 }
             }
@@ -206,9 +210,12 @@ Item {
                             AppData.simulation.world_geometry_model.content_bounds(false))
             }
 
-            include_logged_database_bounds(bounds, "flux maps", fluxBounds)
+            if (volumeMode)
+                include_logged_database_bounds(bounds, "ray volume", AppData.ray_volume.content_bounds())
+            else
+                include_logged_database_bounds(bounds, "flux maps", fluxBounds)
 
-            if (AppData.view.show_intersections) {
+            if (!volumeMode && AppData.view.show_intersections) {
                 include_logged_database_bounds(
                             bounds,
                             "ray intersections",

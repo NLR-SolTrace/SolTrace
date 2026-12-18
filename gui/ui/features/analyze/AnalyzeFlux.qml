@@ -142,9 +142,8 @@ STScrollView {
 
                 delegate: RowLayout {
                     id: map_row
-                    required property string name
+                    required property string map_name
                     required property var map_id
-                    readonly property string mapLabel: qsTr("%1 · Map %2").arg(name).arg(map_id)
 
                     width: computed_maps.width -
                            (computed_maps.count > computed_maps.visibleRows ? map_scroll_bar.width : 0)
@@ -154,17 +153,25 @@ STScrollView {
                     STItemDelegate {
                         Layout.fillWidth: true
                         Layout.fillHeight: true
-                        text: map_row.mapLabel
+                        text: map_row.map_name
                         highlighted: map_row.map_id === root.flux_module.current_map_id
                         onClicked: root.flux_module.select_map(map_row.map_id)
                     }
 
+                    RenameItemButton {
+                        currentName: map_row.map_name
+                        title: qsTr("Rename Flux Map")
+                        toolTip: qsTr("Rename %1").arg(map_row.map_name)
+                        onRenameRequested: name =>
+                            root.flux_module.computed_maps_model.rename_map(map_row.map_id, name)
+                    }
+
                     STIconButton {
                         icon: "\uf2ed"
-                        toolTip: qsTr("Delete %1").arg(map_row.mapLabel)
+                        toolTip: qsTr("Delete %1").arg(map_row.map_name)
                         onClicked: {
                             delete_map_dialog.mapId = map_row.map_id
-                            delete_map_dialog.mapName = map_row.mapLabel
+                            delete_map_dialog.mapName = map_row.map_name
                             delete_map_dialog.open()
                         }
                     }
@@ -842,76 +849,5 @@ STScrollView {
 
         }
 
-        STFormPanel {
-            // Disable for now until this is a working feature
-            visible: false
-
-            collapsible: true
-            title: qsTr("Normalized Ray Volume")
-            documentationKey: "analyze.flux.volume"
-
-            STFormRow {
-                label: qsTr("Grid Resolution")
-
-                STSpinBox {
-                    id: resolution_spin
-                    Layout.fillWidth: true
-
-                    value: 512
-                    from: 64
-                    to: 2048
-                }
-            }
-
-            STButton {
-                enabled: !AppData.flux.ray_volume_flux_in_progress
-                Layout.fillWidth: true
-
-                text: qsTr("Start Raster")
-                left_text_icon: "\uf0da"
-
-                onClicked: {
-                    AppData.flux.start_generate_volume_flux(resolution_spin.value)
-                }
-            }
-
-            STPropertySeparator {
-                title: qsTr("Isosurface")
-            }
-
-            STFormRow {
-                label: qsTr("Isovalue")
-
-                STDoubleSpinBox {
-                    id: iso_spin
-                    Layout.fillWidth: true
-
-                    value: 0.90
-                    from: 0.0
-                    stepSize: .01
-                    decimals: 2
-                    to: 1.0
-                }
-            }
-
-            STButton {
-                enabled: !AppData.flux.ray_volume_flux_in_progress
-                Layout.fillWidth: true
-
-                text: qsTr("Generate Surface")
-                left_text_icon: "\uf0da"
-
-                onClicked: {
-                    AppData.flux.start_generate_isosurface(iso_spin.value)
-                }
-            }
-
-            STSwitch {
-                text: qsTr("Visible")
-                checked: AppData.flux.show_flux_volume
-                onToggled: AppData.flux.show_flux_volume = checked
-            }
-
-        }
     }
 }

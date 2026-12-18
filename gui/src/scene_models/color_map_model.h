@@ -3,6 +3,7 @@
 #include "support/structmodel.h"
 
 #include <QImage>
+#include <QColor>
 #include <QObject>
 #include <QString>
 
@@ -29,6 +30,7 @@ public:
 
     Q_INVOKABLE QString source_for(QString const& id) const;
     Q_INVOKABLE QString name_for(QString const& id) const;
+    Q_INVOKABLE QColor color_for(QString const& id, double value) const;
 
     static QString normalized_id(QString const& id);
     static QString source_for_id(QString const& id);

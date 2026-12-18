@@ -186,6 +186,7 @@ public slots:
     QJsonArray  list();
     QJsonObject get_stats(QString map_id);
     bool        export_map(QString map_id, QString relative_path);
+    bool        rename_map(QString map_id, QString name);
     bool        delete_map(QString map_id);
 };
 

@@ -8,7 +8,13 @@ Contribution filters determine which interactions add power to a newly computed 
 - **Coming Immediately From** includes a hit when its previous physical interaction was on any selected element.
 - **Coming From** includes a hit when any earlier physical interaction was on a selected element.
 
-For a ray that hits B, then C, then the mapped element A, selecting B matches **Coming From**. Selecting C matches either mode. The filters count reflection, transmission, and absorption as physical interactions and skip virtual crossings.
+For example, suppose a ray travels from the sun to B, then C, then the mapped element A.
+
+- **All** includes the hit on A.
+- **Coming Immediately From** includes the hit on A if C is selected. Selecting B alone excludes this hit.
+- **Coming From** includes the hit on A if B, C, or both are selected.
+
+Each hit on A is evaluated using that ray's history up to the hit. Selecting several elements includes hits matching any selected element. Reflection, transmission, and absorption count as physical interactions. Virtual crossings are skipped when checking the previous element.
 
 Select elements in the list or choose **Pick from Viewport**. Click elements in the viewport to add or remove them, then choose **Done Picking** or press Esc to return to the filter list.
 

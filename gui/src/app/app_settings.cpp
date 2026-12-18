@@ -98,7 +98,12 @@ void AppSettings::load_session(AppData& app) {
 
     view->set_configure_section(s.value("configure_section", 0).toUInt());
     view->set_simulate_section(s.value("simulate_section", 0).toUInt());
-    view->set_analyze_section(s.value("analyze_section", 0).toUInt());
+    auto analyze_section = s.value("analyze_section", 0).toInt();
+    if (s.value("analyze_section_order", 0).toInt() == 0) {
+        if (analyze_section == 3) analyze_section = 4;
+        else if (analyze_section == 4) analyze_section = 3;
+    }
+    view->set_analyze_section(std::clamp(analyze_section, 0, 4));
 
     view->set_sun_section(s.value("sun_section", 0).toUInt());
     view->set_right_panel_section(s.value("right_panel_section", 0).toUInt());
@@ -201,6 +206,7 @@ void AppSettings::save_session(AppData const& app) {
     s.setValue("configure_section", view->configure_section());
     s.setValue("simulate_section", view->simulate_section());
     s.setValue("analyze_section", view->analyze_section());
+    s.setValue("analyze_section_order", 1);
 
     s.setValue("sun_section", view->sun_section());
     s.setValue("right_panel_section", view->right_panel_section());
