@@ -404,10 +404,12 @@ if(SOLTRACE_EMSCRIPTEN_PTHREADS)
 endif()
 
 include(GNUInstallDirs)
+
 if(SOLTRACE_BUILD_MCP)
     if(EMSCRIPTEN)
         message(FATAL_ERROR "The MCP companion requires a native desktop build")
     endif()
+
     find_program(SOLTRACE_CARGO_EXECUTABLE cargo REQUIRED)
     set(mcp_manifest "${CMAKE_CURRENT_SOURCE_DIR}/../mcp-sidecar/Cargo.toml")
     set(mcp_target_dir "${CMAKE_CURRENT_BINARY_DIR}/mcp-target")
