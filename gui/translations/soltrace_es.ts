@@ -77,269 +77,321 @@
 <context>
     <name>AnalyzeFlux</name>
     <message>
-        <location filename="../ui/features/analyze/AnalyzeFlux.qml" line="44"/>
+        <location filename="../ui/features/analyze/AnalyzeFlux.qml" line="73"/>
         <source>All Contributions</source>
         <translation>Todas las contribuciones</translation>
     </message>
     <message>
-        <location filename="../ui/features/analyze/AnalyzeFlux.qml" line="47"/>
+        <location filename="../ui/features/analyze/AnalyzeFlux.qml" line="76"/>
         <source>Indirect · Terminating</source>
         <translation>Indirectos · Terminantes</translation>
     </message>
     <message>
-        <location filename="../ui/features/analyze/AnalyzeFlux.qml" line="49"/>
+        <location filename="../ui/features/analyze/AnalyzeFlux.qml" line="78"/>
         <source>Terminating Only</source>
         <translation>Solo terminantes</translation>
     </message>
     <message>
-        <location filename="../ui/features/analyze/AnalyzeFlux.qml" line="49"/>
+        <location filename="../ui/features/analyze/AnalyzeFlux.qml" line="78"/>
         <source>Indirect Only</source>
         <translation>Solo indirectos</translation>
     </message>
     <message>
-        <location filename="../ui/features/analyze/AnalyzeFlux.qml" line="80"/>
+        <location filename="../ui/features/analyze/AnalyzeFlux.qml" line="109"/>
         <source>Select a simulation result to compute or inspect flux maps.</source>
         <translation>Selecciona un resultado de simulación para calcular o inspeccionar mapas de flujo.</translation>
     </message>
     <message>
-        <location filename="../ui/features/analyze/AnalyzeFlux.qml" line="89"/>
+        <location filename="../ui/features/analyze/AnalyzeFlux.qml" line="226"/>
         <source>Current Flux Map</source>
         <translation>Mapa de flujo actual</translation>
     </message>
     <message>
-        <location filename="../ui/features/analyze/AnalyzeFlux.qml" line="96"/>
         <source>Computed Map</source>
-        <translation>Mapa calculado</translation>
+        <translation type="vanished">Mapa calculado</translation>
     </message>
     <message>
-        <location filename="../ui/features/analyze/AnalyzeFlux.qml" line="134"/>
+        <location filename="../ui/features/analyze/AnalyzeFlux.qml" line="66"/>
+        <source>%1 (%2)</source>
+        <translation>%1 (%2)</translation>
+    </message>
+    <message>
+        <location filename="../ui/features/analyze/AnalyzeFlux.qml" line="118"/>
+        <source>Computed Flux Maps</source>
+        <translation>Mapas de flujo calculados</translation>
+    </message>
+    <message>
+        <location filename="../ui/features/analyze/AnalyzeFlux.qml" line="124"/>
+        <source>No flux maps computed yet.</source>
+        <translation>Aún no se han calculado mapas de flujo.</translation>
+    </message>
+    <message>
+        <location filename="../ui/features/analyze/AnalyzeFlux.qml" line="163"/>
+        <source>Rename Flux Map</source>
+        <translation>Renombrar mapa de flujo</translation>
+    </message>
+    <message>
+        <location filename="../ui/features/analyze/AnalyzeFlux.qml" line="164"/>
+        <source>Rename %1</source>
+        <translation>Renombrar %1</translation>
+    </message>
+    <message>
+        <location filename="../ui/features/analyze/AnalyzeFlux.qml" line="171"/>
+        <source>Delete %1</source>
+        <translation>Eliminar %1</translation>
+    </message>
+    <message>
+        <location filename="../ui/features/analyze/AnalyzeFlux.qml" line="189"/>
+        <source>Delete Flux Map</source>
+        <translation>Eliminar mapa de flujo</translation>
+    </message>
+    <message>
+        <location filename="../ui/features/analyze/AnalyzeFlux.qml" line="193"/>
+        <source>Delete %1?</source>
+        <translation>¿Eliminar %1?</translation>
+    </message>
+    <message>
+        <location filename="../ui/features/analyze/AnalyzeFlux.qml" line="203"/>
+        <source>Delete</source>
+        <translation>Eliminar</translation>
+    </message>
+    <message>
+        <location filename="../ui/features/analyze/AnalyzeFlux.qml" line="248"/>
         <source>Save the displayed flux-map image</source>
         <translation>Guardar la imagen del mapa de flujo mostrado</translation>
     </message>
     <message>
-        <location filename="../ui/features/analyze/AnalyzeFlux.qml" line="247"/>
+        <location filename="../ui/features/analyze/AnalyzeFlux.qml" line="361"/>
         <source>Bins</source>
         <translation>Celdas</translation>
     </message>
     <message>
-        <location filename="../ui/features/analyze/AnalyzeFlux.qml" line="247"/>
+        <location filename="../ui/features/analyze/AnalyzeFlux.qml" line="361"/>
         <source>Points</source>
         <translation>Puntos</translation>
     </message>
     <message>
-        <location filename="../ui/features/analyze/AnalyzeFlux.qml" line="251"/>
+        <location filename="../ui/features/analyze/AnalyzeFlux.qml" line="365"/>
         <source>Hide Scene Geometry</source>
         <translation>Ocultar la geometría de la escena</translation>
     </message>
     <message>
-        <location filename="../ui/features/analyze/AnalyzeFlux.qml" line="260"/>
+        <location filename="../ui/features/analyze/AnalyzeFlux.qml" line="374"/>
         <source>Map Statistics</source>
         <translation>Estadísticas del mapa</translation>
     </message>
     <message>
-        <location filename="../ui/features/analyze/AnalyzeFlux.qml" line="266"/>
+        <location filename="../ui/features/analyze/AnalyzeFlux.qml" line="380"/>
         <source>Contributing Hits</source>
         <translation>Impactos contribuyentes</translation>
     </message>
     <message>
-        <location filename="../ui/features/analyze/AnalyzeFlux.qml" line="277"/>
+        <location filename="../ui/features/analyze/AnalyzeFlux.qml" line="391"/>
         <source>Plotted Power</source>
         <translation>Potencia representada</translation>
     </message>
     <message>
-        <location filename="../ui/features/analyze/AnalyzeFlux.qml" line="287"/>
+        <location filename="../ui/features/analyze/AnalyzeFlux.qml" line="401"/>
         <source>Peak Flux</source>
         <translation>Flujo máximo</translation>
     </message>
     <message>
-        <location filename="../ui/features/analyze/AnalyzeFlux.qml" line="297"/>
+        <location filename="../ui/features/analyze/AnalyzeFlux.qml" line="411"/>
         <source>Minimum Flux</source>
         <translation>Flujo mínimo</translation>
     </message>
     <message>
-        <location filename="../ui/features/analyze/AnalyzeFlux.qml" line="307"/>
+        <location filename="../ui/features/analyze/AnalyzeFlux.qml" line="421"/>
         <source>Average Flux</source>
         <translation>Flujo medio</translation>
     </message>
     <message>
-        <location filename="../ui/features/analyze/AnalyzeFlux.qml" line="317"/>
+        <location filename="../ui/features/analyze/AnalyzeFlux.qml" line="431"/>
         <source>Flux Standard Deviation</source>
         <translation>Desviación estándar del flujo</translation>
     </message>
     <message>
-        <location filename="../ui/features/analyze/AnalyzeFlux.qml" line="327"/>
+        <location filename="../ui/features/analyze/AnalyzeFlux.qml" line="441"/>
         <source>Uniformity</source>
         <translation>Uniformidad</translation>
     </message>
     <message>
-        <location filename="../ui/features/analyze/AnalyzeFlux.qml" line="337"/>
+        <location filename="../ui/features/analyze/AnalyzeFlux.qml" line="451"/>
         <source>Peak Flux Uncertainty</source>
         <translation>Incertidumbre del flujo máximo</translation>
     </message>
     <message>
-        <location filename="../ui/features/analyze/AnalyzeFlux.qml" line="347"/>
+        <location filename="../ui/features/analyze/AnalyzeFlux.qml" line="461"/>
         <source>Average Flux Uncertainty</source>
         <translation>Incertidumbre del flujo medio</translation>
     </message>
     <message>
-        <location filename="../ui/features/analyze/AnalyzeFlux.qml" line="357"/>
+        <location filename="../ui/features/analyze/AnalyzeFlux.qml" line="471"/>
         <source>Global Centroid</source>
         <translation>Centroide global</translation>
     </message>
     <message>
-        <location filename="../ui/features/analyze/AnalyzeFlux.qml" line="368"/>
+        <location filename="../ui/features/analyze/AnalyzeFlux.qml" line="482"/>
         <source>Local Centroid</source>
         <translation>Centroide local</translation>
     </message>
     <message>
-        <location filename="../ui/features/analyze/AnalyzeFlux.qml" line="381"/>
+        <location filename="../ui/features/analyze/AnalyzeFlux.qml" line="495"/>
         <source>Compute Flux Map</source>
         <translation>Calcular mapa de flujo</translation>
     </message>
     <message>
-        <location filename="../ui/features/analyze/AnalyzeFlux.qml" line="389"/>
+        <location filename="../ui/features/analyze/AnalyzeFlux.qml" line="503"/>
         <source>Element</source>
         <translation>Elemento</translation>
     </message>
     <message>
-        <location filename="../ui/features/analyze/AnalyzeFlux.qml" line="399"/>
+        <location filename="../ui/features/analyze/AnalyzeFlux.qml" line="513"/>
         <source>Select Element</source>
         <translation>Seleccionar elemento</translation>
     </message>
     <message>
-        <location filename="../ui/features/analyze/AnalyzeFlux.qml" line="416"/>
+        <location filename="../ui/features/analyze/AnalyzeFlux.qml" line="530"/>
         <source>Pick element from view</source>
         <translation>Seleccionar un elemento en la vista</translation>
     </message>
     <message>
-        <location filename="../ui/features/analyze/AnalyzeFlux.qml" line="426"/>
+        <location filename="../ui/features/analyze/AnalyzeFlux.qml" line="540"/>
         <source>Orient Camera to Element</source>
         <translation>Orientar la cámara hacia el elemento</translation>
     </message>
     <message>
-        <location filename="../ui/features/analyze/AnalyzeFlux.qml" line="443"/>
+        <location filename="../ui/features/analyze/AnalyzeFlux.qml" line="557"/>
         <source>Ray Contributions</source>
         <translation>Contribuciones de los rayos</translation>
     </message>
     <message>
-        <location filename="../ui/features/analyze/AnalyzeFlux.qml" line="458"/>
+        <location filename="../ui/features/analyze/AnalyzeFlux.qml" line="562"/>
+        <source>Done Picking (%1)</source>
+        <translation>Finalizar selección (%1)</translation>
+    </message>
+    <message>
+        <location filename="../ui/features/analyze/AnalyzeFlux.qml" line="567"/>
+        <source>Click elements in the viewport to toggle them. Press Esc to finish.</source>
+        <translation>Haz clic en los elementos de la vista para seleccionarlos o deseleccionarlos. Pulsa Esc para terminar.</translation>
+    </message>
+    <message>
+        <location filename="../ui/features/analyze/AnalyzeFlux.qml" line="584"/>
         <source>Color Map</source>
         <translation>Mapa de colores</translation>
     </message>
     <message>
-        <location filename="../ui/features/analyze/AnalyzeFlux.qml" line="476"/>
+        <location filename="../ui/features/analyze/AnalyzeFlux.qml" line="602"/>
         <source>Solar DNI (W/m²)</source>
         <translation>Irradiancia solar directa normal (DNI, W/m²)</translation>
     </message>
     <message>
-        <location filename="../ui/features/analyze/AnalyzeFlux.qml" line="495"/>
+        <location filename="../ui/features/analyze/AnalyzeFlux.qml" line="621"/>
         <source>Show Triangle Grid</source>
         <translation>Mostrar la malla triangular</translation>
     </message>
     <message>
-        <location filename="../ui/features/analyze/AnalyzeFlux.qml" line="501"/>
+        <location filename="../ui/features/analyze/AnalyzeFlux.qml" line="627"/>
         <source>Flux Grid Resolution</source>
         <translation>Resolución de la cuadrícula de flujo</translation>
     </message>
     <message>
-        <location filename="../ui/features/analyze/AnalyzeFlux.qml" line="538"/>
+        <location filename="../ui/features/analyze/AnalyzeFlux.qml" line="664"/>
         <source>Smoothing</source>
         <translation>Suavizado</translation>
     </message>
     <message>
-        <location filename="../ui/features/analyze/AnalyzeFlux.qml" line="544"/>
+        <location filename="../ui/features/analyze/AnalyzeFlux.qml" line="670"/>
         <source>None</source>
         <translation>Ninguno</translation>
     </message>
     <message>
-        <location filename="../ui/features/analyze/AnalyzeFlux.qml" line="545"/>
+        <location filename="../ui/features/analyze/AnalyzeFlux.qml" line="671"/>
         <source>Light (2-bin radius)</source>
         <translation>Leve (radio de 2 celdas)</translation>
     </message>
     <message>
-        <location filename="../ui/features/analyze/AnalyzeFlux.qml" line="546"/>
+        <location filename="../ui/features/analyze/AnalyzeFlux.qml" line="672"/>
         <source>Medium (4-bin radius)</source>
         <translation>Medio (radio de 4 celdas)</translation>
     </message>
     <message>
-        <location filename="../ui/features/analyze/AnalyzeFlux.qml" line="547"/>
+        <location filename="../ui/features/analyze/AnalyzeFlux.qml" line="673"/>
         <source>Strong (8-bin radius)</source>
         <translation>Intenso (radio de 8 celdas)</translation>
     </message>
     <message>
-        <location filename="../ui/features/analyze/AnalyzeFlux.qml" line="562"/>
+        <location filename="../ui/features/analyze/AnalyzeFlux.qml" line="688"/>
         <source>Surface Detail</source>
         <translation>Detalle de la superficie</translation>
     </message>
     <message>
-        <location filename="../ui/features/analyze/AnalyzeFlux.qml" line="610"/>
-        <source>Map for %1: %2%</source>
-        <translation>Mapa de %1: %2 %</translation>
+        <location filename="../ui/features/analyze/AnalyzeFlux.qml" line="736"/>
+        <source>Map %1: %2%</source>
+        <translation>Mapa %1: %2 %</translation>
     </message>
     <message>
-        <location filename="../ui/features/analyze/AnalyzeFlux.qml" line="623"/>
+        <source>Map for %1: %2%</source>
+        <translation type="vanished">Mapa de %1: %2 %</translation>
+    </message>
+    <message>
+        <location filename="../ui/features/analyze/AnalyzeFlux.qml" line="750"/>
         <source>Compute Map</source>
         <translation>Calcular mapa</translation>
     </message>
     <message>
-        <location filename="../ui/features/analyze/AnalyzeFlux.qml" line="634"/>
+        <location filename="../ui/features/analyze/AnalyzeFlux.qml" line="761"/>
         <source>Compute Maps for All Elements</source>
         <translation>Calcular mapas para todos los elementos</translation>
     </message>
     <message>
-        <location filename="../ui/features/analyze/AnalyzeFlux.qml" line="641"/>
+        <location filename="../ui/features/analyze/AnalyzeFlux.qml" line="769"/>
         <source>Batch Compute All Maps</source>
         <translation>Calcular todos los mapas por lotes</translation>
     </message>
     <message>
-        <location filename="../ui/features/analyze/AnalyzeFlux.qml" line="650"/>
+        <location filename="../ui/features/analyze/AnalyzeFlux.qml" line="778"/>
         <source>This will generate flux maps for ALL elements which have an interacting ray.</source>
         <translation>Se generarán mapas de flujo para todos los elementos con los que haya interactuado algún rayo.</translation>
     </message>
     <message>
-        <location filename="../ui/features/analyze/AnalyzeFlux.qml" line="656"/>
+        <location filename="../ui/features/analyze/AnalyzeFlux.qml" line="784"/>
         <source>Depending on the size of the scene, this operation could take a significant amount of time and compute resources.</source>
         <translation>Según el tamaño de la escena, esta operación puede requerir mucho tiempo y recursos de cómputo.</translation>
     </message>
     <message>
-        <location filename="../ui/features/analyze/AnalyzeFlux.qml" line="714"/>
+        <location filename="../ui/features/analyze/AnalyzeFlux.qml" line="199"/>
+        <location filename="../ui/features/analyze/AnalyzeFlux.qml" line="842"/>
         <source>Cancel</source>
         <translation>Cancelar</translation>
     </message>
     <message>
-        <location filename="../ui/features/analyze/AnalyzeFlux.qml" line="729"/>
         <source>Normalized Ray Volume</source>
-        <translation>Volumen normalizado de rayos</translation>
+        <translation type="vanished">Volumen normalizado de rayos</translation>
     </message>
     <message>
-        <location filename="../ui/features/analyze/AnalyzeFlux.qml" line="733"/>
         <source>Grid Resolution</source>
-        <translation>Resolución de la cuadrícula</translation>
+        <translation type="vanished">Resolución de la cuadrícula</translation>
     </message>
     <message>
-        <location filename="../ui/features/analyze/AnalyzeFlux.qml" line="749"/>
         <source>Start Raster</source>
-        <translation>Iniciar rasterización</translation>
+        <translation type="vanished">Iniciar rasterización</translation>
     </message>
     <message>
-        <location filename="../ui/features/analyze/AnalyzeFlux.qml" line="758"/>
         <source>Isosurface</source>
-        <translation>Isosuperficie</translation>
+        <translation type="vanished">Isosuperficie</translation>
     </message>
     <message>
-        <location filename="../ui/features/analyze/AnalyzeFlux.qml" line="762"/>
         <source>Isovalue</source>
-        <translation>Isovalor</translation>
+        <translation type="vanished">Isovalor</translation>
     </message>
     <message>
-        <location filename="../ui/features/analyze/AnalyzeFlux.qml" line="780"/>
         <source>Generate Surface</source>
-        <translation>Generar superficie</translation>
+        <translation type="vanished">Generar superficie</translation>
     </message>
     <message>
-        <location filename="../ui/features/analyze/AnalyzeFlux.qml" line="789"/>
         <source>Visible</source>
-        <translation>Visible</translation>
+        <translation type="vanished">Visible</translation>
     </message>
 </context>
 <context>
@@ -617,29 +669,302 @@
 <context>
     <name>AnalyzeModule</name>
     <message>
-        <location filename="../ui/shell/AnalyzeModule.qml" line="29"/>
+        <location filename="../ui/shell/AnalyzeModule.qml" line="30"/>
         <source>Results</source>
         <translation>Resultados</translation>
     </message>
     <message>
-        <location filename="../ui/shell/AnalyzeModule.qml" line="29"/>
+        <location filename="../ui/shell/AnalyzeModule.qml" line="30"/>
         <source>Intersections</source>
         <translation>Intersecciones</translation>
     </message>
     <message>
-        <location filename="../ui/shell/AnalyzeModule.qml" line="29"/>
+        <location filename="../ui/shell/AnalyzeModule.qml" line="30"/>
         <source>Flux</source>
         <translation>Flujo</translation>
     </message>
     <message>
-        <location filename="../ui/shell/AnalyzeModule.qml" line="30"/>
+        <location filename="../ui/shell/AnalyzeModule.qml" line="31"/>
         <source>Export</source>
         <translation>Exportar</translation>
     </message>
     <message>
-        <location filename="../ui/shell/AnalyzeModule.qml" line="67"/>
+        <location filename="../ui/shell/AnalyzeModule.qml" line="31"/>
+        <source>Ray Volume</source>
+        <translation>Volumen de rayos</translation>
+    </message>
+    <message>
+        <location filename="../ui/shell/AnalyzeModule.qml" line="70"/>
         <source>Trace Scene</source>
         <translation>Trazar escena</translation>
+    </message>
+</context>
+<context>
+    <name>AnalyzeRayVolume</name>
+    <message>
+        <location filename="../ui/features/analyze/AnalyzeRayVolume.qml" line="38"/>
+        <source>%1 KiB</source>
+        <translation>%1 KiB</translation>
+    </message>
+    <message>
+        <location filename="../ui/features/analyze/AnalyzeRayVolume.qml" line="39"/>
+        <source>%1 MiB</source>
+        <translation>%1 MiB</translation>
+    </message>
+    <message>
+        <location filename="../ui/features/analyze/AnalyzeRayVolume.qml" line="85"/>
+        <source>Run a simulation to create a ray volume.</source>
+        <translation>Ejecuta una simulación para crear un volumen de rayos.</translation>
+    </message>
+    <message>
+        <location filename="../ui/features/analyze/AnalyzeRayVolume.qml" line="101"/>
+        <source>Generate</source>
+        <translation>Generar</translation>
+    </message>
+    <message>
+        <location filename="../ui/features/analyze/AnalyzeRayVolume.qml" line="105"/>
+        <source>Grid Resolution (Longest Axis)</source>
+        <translation>Resolución de la cuadrícula (eje más largo)</translation>
+    </message>
+    <message>
+        <location filename="../ui/features/analyze/AnalyzeRayVolume.qml" line="120"/>
+        <source>Grid estimate %1 · up to %2</source>
+        <translation>Memoria estimada de la cuadrícula: %1 · hasta %2</translation>
+    </message>
+    <message>
+        <location filename="../ui/features/analyze/AnalyzeRayVolume.qml" line="124"/>
+        <source>Estimated for the clipping region. The raster fits the retained rays, so actual dimensions may vary. Isosurface meshes use additional memory.</source>
+        <translation>Estimación para la región de recorte. La cuadrícula se ajusta a los rayos incluidos, por lo que las dimensiones reales pueden variar. Las mallas de las isosuperficies requieren memoria adicional.</translation>
+    </message>
+    <message>
+        <location filename="../ui/features/analyze/AnalyzeRayVolume.qml" line="129"/>
+        <source>Isovalues (0–1)</source>
+        <translation>Isovalores (0–1)</translation>
+    </message>
+    <message>
+        <location filename="../ui/features/analyze/AnalyzeRayVolume.qml" line="170"/>
+        <source>Isovalue %1</source>
+        <translation>Isovalor %1</translation>
+    </message>
+    <message>
+        <location filename="../ui/features/analyze/AnalyzeRayVolume.qml" line="179"/>
+        <source>Remove Isovalue</source>
+        <translation>Eliminar isovalor</translation>
+    </message>
+    <message>
+        <location filename="../ui/features/analyze/AnalyzeRayVolume.qml" line="189"/>
+        <source>Add Isovalue</source>
+        <translation>Añadir isovalor</translation>
+    </message>
+    <message>
+        <location filename="../ui/features/analyze/AnalyzeRayVolume.qml" line="197"/>
+        <source>Generate Ray Volume</source>
+        <translation>Generar volumen de rayos</translation>
+    </message>
+    <message>
+        <location filename="../ui/features/analyze/AnalyzeRayVolume.qml" line="220"/>
+        <source>Cancel</source>
+        <translation>Cancelar</translation>
+    </message>
+    <message>
+        <location filename="../ui/features/analyze/AnalyzeRayVolume.qml" line="226"/>
+        <source>Clipping Region</source>
+        <translation>Región de recorte</translation>
+    </message>
+    <message>
+        <location filename="../ui/features/analyze/AnalyzeRayVolume.qml" line="232"/>
+        <source>Shape</source>
+        <translation>Forma</translation>
+    </message>
+    <message>
+        <location filename="../ui/features/analyze/AnalyzeRayVolume.qml" line="235"/>
+        <source>Box</source>
+        <translation>Caja</translation>
+    </message>
+    <message>
+        <location filename="../ui/features/analyze/AnalyzeRayVolume.qml" line="235"/>
+        <source>Sphere</source>
+        <translation>Esfera</translation>
+    </message>
+    <message>
+        <location filename="../ui/features/analyze/AnalyzeRayVolume.qml" line="242"/>
+        <source>Center (m)</source>
+        <translation>Centro (m)</translation>
+    </message>
+    <message>
+        <location filename="../ui/features/analyze/AnalyzeRayVolume.qml" line="251"/>
+        <source>Box Size (m)</source>
+        <translation>Dimensiones de la caja (m)</translation>
+    </message>
+    <message>
+        <location filename="../ui/features/analyze/AnalyzeRayVolume.qml" line="262"/>
+        <source>Radius (m)</source>
+        <translation>Radio (m)</translation>
+    </message>
+    <message>
+        <location filename="../ui/features/analyze/AnalyzeRayVolume.qml" line="276"/>
+        <source>Fit to Scene</source>
+        <translation>Ajustar a la escena</translation>
+    </message>
+    <message>
+        <location filename="../ui/features/analyze/AnalyzeRayVolume.qml" line="281"/>
+        <source>Show Clipping Region</source>
+        <translation>Mostrar región de recorte</translation>
+    </message>
+    <message>
+        <location filename="../ui/features/analyze/AnalyzeRayVolume.qml" line="288"/>
+        <source>Ray Contributions</source>
+        <translation>Contribuciones de los rayos</translation>
+    </message>
+    <message>
+        <location filename="../ui/features/analyze/AnalyzeRayVolume.qml" line="295"/>
+        <source>All</source>
+        <translation>Todos</translation>
+    </message>
+    <message>
+        <location filename="../ui/features/analyze/AnalyzeRayVolume.qml" line="295"/>
+        <source>Coming Immediately From</source>
+        <translation>Procedentes inmediatamente de</translation>
+    </message>
+    <message>
+        <location filename="../ui/features/analyze/AnalyzeRayVolume.qml" line="295"/>
+        <source>Coming From</source>
+        <translation>Procedentes de</translation>
+    </message>
+    <message>
+        <location filename="../ui/features/analyze/AnalyzeRayVolume.qml" line="309"/>
+        <source>Finish Picking</source>
+        <translation>Finalizar selección</translation>
+    </message>
+    <message>
+        <location filename="../ui/features/analyze/AnalyzeRayVolume.qml" line="309"/>
+        <source>Pick from Viewport</source>
+        <translation>Seleccionar en la vista 3D</translation>
+    </message>
+    <message>
+        <location filename="../ui/features/analyze/AnalyzeRayVolume.qml" line="337"/>
+        <source>Select upstream elements.</source>
+        <translation>Selecciona los elementos anteriores en la trayectoria.</translation>
+    </message>
+    <message>
+        <location filename="../ui/features/analyze/AnalyzeRayVolume.qml" line="341"/>
+        <source>Include Transmitted Rays</source>
+        <translation>Incluir rayos transmitidos</translation>
+    </message>
+    <message>
+        <location filename="../ui/features/analyze/AnalyzeRayVolume.qml" line="346"/>
+        <source>Extend Escaping Rays</source>
+        <translation>Prolongar rayos que escapan</translation>
+    </message>
+    <message>
+        <location filename="../ui/features/analyze/AnalyzeRayVolume.qml" line="352"/>
+        <source>Reset Filters</source>
+        <translation>Restablecer filtros</translation>
+    </message>
+    <message>
+        <location filename="../ui/features/analyze/AnalyzeRayVolume.qml" line="358"/>
+        <source>Created Volumes</source>
+        <translation>Volúmenes creados</translation>
+    </message>
+    <message>
+        <location filename="../ui/features/analyze/AnalyzeRayVolume.qml" line="378"/>
+        <source>No generated volumes</source>
+        <translation>No se han generado volúmenes</translation>
+    </message>
+    <message>
+        <location filename="../ui/features/analyze/AnalyzeRayVolume.qml" line="383"/>
+        <source>Delete Selected Volume</source>
+        <translation>Eliminar volumen seleccionado</translation>
+    </message>
+    <message>
+        <location filename="../ui/features/analyze/AnalyzeRayVolume.qml" line="391"/>
+        <source>%1 retained segments · voxel size %2 m</source>
+        <translation>%1 segmentos incluidos · tamaño del vóxel %2 m</translation>
+    </message>
+    <message>
+        <location filename="../ui/features/analyze/AnalyzeRayVolume.qml" line="399"/>
+        <source>Appearance</source>
+        <translation>Apariencia</translation>
+    </message>
+    <message>
+        <location filename="../ui/features/analyze/AnalyzeRayVolume.qml" line="403"/>
+        <source>Color Map</source>
+        <translation>Mapa de colores</translation>
+    </message>
+    <message>
+        <location filename="../ui/features/analyze/AnalyzeRayVolume.qml" line="411"/>
+        <source>Lighting</source>
+        <translation>Iluminación</translation>
+    </message>
+    <message>
+        <location filename="../ui/features/analyze/AnalyzeRayVolume.qml" line="414"/>
+        <source>Unlit</source>
+        <translation>Sin iluminación</translation>
+    </message>
+    <message>
+        <location filename="../ui/features/analyze/AnalyzeRayVolume.qml" line="414"/>
+        <source>Highest Surface Lit</source>
+        <translation>Iluminar el mayor isovalor</translation>
+    </message>
+    <message>
+        <location filename="../ui/features/analyze/AnalyzeRayVolume.qml" line="414"/>
+        <source>All Surfaces Lit</source>
+        <translation>Iluminar todas las isosuperficies</translation>
+    </message>
+    <message>
+        <location filename="../ui/features/analyze/AnalyzeRayVolume.qml" line="420"/>
+        <source>Surface Mode</source>
+        <translation>Modo de superficie</translation>
+    </message>
+    <message>
+        <location filename="../ui/features/analyze/AnalyzeRayVolume.qml" line="424"/>
+        <source>Opaque Shells</source>
+        <translation>Capas opacas</translation>
+    </message>
+    <message>
+        <location filename="../ui/features/analyze/AnalyzeRayVolume.qml" line="425"/>
+        <source>Translucent Shells</source>
+        <translation>Capas translúcidas</translation>
+    </message>
+    <message>
+        <location filename="../ui/features/analyze/AnalyzeRayVolume.qml" line="426"/>
+        <source>Fading Front Faces</source>
+        <translation>Caras frontales con opacidad gradual</translation>
+    </message>
+    <message>
+        <location filename="../ui/features/analyze/AnalyzeRayVolume.qml" line="432"/>
+        <source>Opaque surfaces; show the back faces of the lower isosurfaces.</source>
+        <translation>Superficies opacas que muestran las caras posteriores de las isosuperficies con isovalores menores.</translation>
+    </message>
+    <message>
+        <location filename="../ui/features/analyze/AnalyzeRayVolume.qml" line="434"/>
+        <source>Translucent lower isosurfaces showing their back faces.</source>
+        <translation>Isosuperficies de isovalor menor translúcidas que muestran sus caras posteriores.</translation>
+    </message>
+    <message>
+        <location filename="../ui/features/analyze/AnalyzeRayVolume.qml" line="435"/>
+        <source>Show front faces of all isosurfaces, fading the lower surfaces toward the outer opacity.</source>
+        <translation>Muestra las caras frontales de todas las isosuperficies, con una opacidad que disminuye hacia la opacidad exterior en los isovalores menores.</translation>
+    </message>
+    <message>
+        <location filename="../ui/features/analyze/AnalyzeRayVolume.qml" line="439"/>
+        <source>Show Isosurfaces</source>
+        <translation>Mostrar isosuperficies</translation>
+    </message>
+    <message>
+        <location filename="../ui/features/analyze/AnalyzeRayVolume.qml" line="444"/>
+        <source>Show Scene Geometry</source>
+        <translation>Mostrar geometría de la escena</translation>
+    </message>
+    <message>
+        <location filename="../ui/features/analyze/AnalyzeRayVolume.qml" line="449"/>
+        <source>Outer Surface Opacity</source>
+        <translation>Opacidad de las isosuperficies exteriores</translation>
+    </message>
+    <message>
+        <location filename="../ui/features/analyze/AnalyzeRayVolume.qml" line="461"/>
+        <source>Normalized ray path density</source>
+        <translation>Densidad normalizada de las trayectorias de rayos</translation>
     </message>
 </context>
 <context>
@@ -1755,12 +2080,12 @@ También puede eliminar este %1 y reasignar esos usuarios a otro %1.</translatio
 <context>
     <name>FluxMap</name>
     <message>
-        <location filename="../src/analysis/flux/flux_map.cpp" line="763"/>
+        <location filename="../src/analysis/flux/flux_map.cpp" line="771"/>
         <source>Image resolution is not sufficient</source>
         <translation>La resolución de la imagen es insuficiente</translation>
     </message>
     <message>
-        <location filename="../src/analysis/flux/flux_map.cpp" line="772"/>
+        <location filename="../src/analysis/flux/flux_map.cpp" line="780"/>
         <source>No rays have interacted with selected element</source>
         <translation>Ningún rayo ha interactuado con el elemento seleccionado</translation>
     </message>
@@ -1768,29 +2093,79 @@ También puede eliminar este %1 y reasignar esos usuarios a otro %1.</translatio
 <context>
     <name>FluxRayFilterPopup</name>
     <message>
-        <location filename="../ui/features/analyze/FluxRayFilterPopup.qml" line="21"/>
+        <location filename="../ui/features/analyze/FluxRayFilterPopup.qml" line="18"/>
+        <source>All</source>
+        <translation>Todos</translation>
+    </message>
+    <message>
+        <location filename="../ui/features/analyze/FluxRayFilterPopup.qml" line="18"/>
+        <source>Coming Immediately From</source>
+        <translation>Procedentes inmediatamente de</translation>
+    </message>
+    <message>
+        <location filename="../ui/features/analyze/FluxRayFilterPopup.qml" line="18"/>
+        <source>Coming From</source>
+        <translation>Procedentes de</translation>
+    </message>
+    <message>
+        <location filename="../ui/features/analyze/FluxRayFilterPopup.qml" line="29"/>
         <source>Ray Contributions</source>
         <translation>Contribuciones de los rayos</translation>
     </message>
     <message>
-        <location filename="../ui/features/analyze/FluxRayFilterPopup.qml" line="27"/>
+        <location filename="../ui/features/analyze/FluxRayFilterPopup.qml" line="40"/>
+        <source>All includes hits at the flux-map target. The other modes filter their upstream physical interactions.</source>
+        <translation>«Todos» incluye los impactos sobre el elemento del mapa de flujo. Los demás modos filtran según sus interacciones físicas anteriores.</translation>
+    </message>
+    <message>
+        <location filename="../ui/features/analyze/FluxRayFilterPopup.qml" line="49"/>
+        <source>Include all hits on the mapped element. Use the switches below to restrict direct sunlight or absorption.</source>
+        <translation>Incluye todos los impactos sobre el elemento del mapa. Usa los interruptores siguientes para restringir la luz solar directa o la absorción.</translation>
+    </message>
+    <message>
+        <location filename="../ui/features/analyze/FluxRayFilterPopup.qml" line="51"/>
+        <source>Include hits whose last physical interaction was on a selected element.</source>
+        <translation>Incluye los impactos cuya última interacción física tuvo lugar en un elemento seleccionado.</translation>
+    </message>
+    <message>
+        <location filename="../ui/features/analyze/FluxRayFilterPopup.qml" line="52"/>
+        <source>Include hits if the ray interacted with any selected element anywhere earlier in its path.</source>
+        <translation>Incluye los impactos si el rayo interactuó con algún elemento seleccionado en cualquier punto anterior de su trayectoria.</translation>
+    </message>
+    <message>
+        <location filename="../ui/features/analyze/FluxRayFilterPopup.qml" line="64"/>
+        <source>Pick from Viewport</source>
+        <translation>Seleccionar en la vista 3D</translation>
+    </message>
+    <message>
+        <location filename="../ui/features/analyze/FluxRayFilterPopup.qml" line="98"/>
+        <source>Select at least one element.</source>
+        <translation>Selecciona al menos un elemento.</translation>
+    </message>
+    <message>
+        <location filename="../ui/features/analyze/FluxRayFilterPopup.qml" line="104"/>
         <source>Include Direct Sun Rays</source>
         <translation>Incluir rayos solares directos</translation>
     </message>
     <message>
-        <location filename="../ui/features/analyze/FluxRayFilterPopup.qml" line="32"/>
+        <location filename="../ui/features/analyze/FluxRayFilterPopup.qml" line="109"/>
         <source>Include hits with no previous physical ray interaction.</source>
         <translation>Incluye los impactos de rayos sin interacciones físicas previas.</translation>
     </message>
     <message>
-        <location filename="../ui/features/analyze/FluxRayFilterPopup.qml" line="37"/>
+        <location filename="../ui/features/analyze/FluxRayFilterPopup.qml" line="114"/>
         <source>Only Rays Terminating Here</source>
         <translation>Solo rayos que terminan aquí</translation>
     </message>
     <message>
-        <location filename="../ui/features/analyze/FluxRayFilterPopup.qml" line="42"/>
+        <location filename="../ui/features/analyze/FluxRayFilterPopup.qml" line="119"/>
         <source>Include only rays absorbed by the mapped element.</source>
         <translation>Incluye únicamente los rayos absorbidos por el elemento representado en el mapa.</translation>
+    </message>
+    <message>
+        <location filename="../ui/features/analyze/FluxRayFilterPopup.qml" line="124"/>
+        <source>Reset Filters</source>
+        <translation>Restablecer filtros</translation>
     </message>
 </context>
 <context>
@@ -2371,6 +2746,69 @@ También puede eliminar este %1 y reasignar esos usuarios a otro %1.</translatio
     </message>
 </context>
 <context>
+    <name>RayVolume</name>
+    <message>
+        <location filename="../src/analysis/rays/ray_volume_raster.cpp" line="136"/>
+        <source>Invalid volume resolution or missing simulation result.</source>
+        <translation>Resolución de volumen no válida o falta el resultado de la simulación.</translation>
+    </message>
+    <message>
+        <location filename="../src/analysis/rays/ray_volume_raster.cpp" line="145"/>
+        <source>Invalid clipping region.</source>
+        <translation>Región de recorte no válida.</translation>
+    </message>
+    <message>
+        <location filename="../src/analysis/rays/ray_volume_raster.cpp" line="152"/>
+        <source>Select at least one upstream element.</source>
+        <translation>Selecciona al menos un elemento anterior en la trayectoria.</translation>
+    </message>
+    <message>
+        <location filename="../src/analysis/rays/ray_volume_raster.cpp" line="160"/>
+        <source>Bounding filtered rays</source>
+        <translation>Calculando los límites de los rayos filtrados</translation>
+    </message>
+    <message>
+        <location filename="../src/analysis/rays/ray_volume_raster.cpp" line="175"/>
+        <source>No post-interaction ray segments intersect the clipping region.</source>
+        <translation>Ningún segmento de rayo posterior a una interacción atraviesa la región de recorte.</translation>
+    </message>
+    <message>
+        <location filename="../src/analysis/rays/ray_volume_raster.cpp" line="182"/>
+        <source>Invalid filtered ray bounds.</source>
+        <translation>Límites no válidos de los rayos filtrados.</translation>
+    </message>
+    <message>
+        <location filename="../src/analysis/rays/ray_volume_raster.cpp" line="196"/>
+        <source>Rasterizing retained ray segments</source>
+        <translation>Rasterizando los segmentos de rayos incluidos</translation>
+    </message>
+    <message>
+        <location filename="../src/analysis/rays/ray_volume_raster.cpp" line="213"/>
+        <source>The raster has no finite nonzero cells.</source>
+        <translation>La cuadrícula no contiene celdas con valores finitos distintos de cero.</translation>
+    </message>
+    <message>
+        <location filename="../src/analysis/rays/ray_volume_raster.cpp" line="219"/>
+        <source>Ray volume normalized</source>
+        <translation>Volumen de rayos normalizado</translation>
+    </message>
+    <message>
+        <location filename="../src/analysis/volume/volume_to_mesh.cpp" line="167"/>
+        <source>Invalid isovalue or volume dimensions.</source>
+        <translation>Isovalor o dimensiones del volumen no válidos.</translation>
+    </message>
+    <message>
+        <location filename="../src/analysis/volume/volume_to_mesh.cpp" line="172"/>
+        <source>Extracting isosurface %1</source>
+        <translation>Extrayendo isosuperficie %1</translation>
+    </message>
+    <message>
+        <location filename="../src/analysis/volume/volume_to_mesh.cpp" line="197"/>
+        <source>Enter between 1 and 12 isovalues between zero and one.</source>
+        <translation>Introduce entre 1 y 12 isovalores entre cero y uno.</translation>
+    </message>
+</context>
+<context>
     <name>RenameItemButton</name>
     <message>
         <location filename="../ui/widgets/RenameItemButton.qml" line="11"/>
@@ -2799,10 +3237,14 @@ Se recomiendan para crear imágenes de presentación de los sistemas ópticos y 
         <translation>Vista a 45°</translation>
     </message>
     <message>
+        <source>Scene Background</source>
+        <translation type="vanished">Fondo de la escena</translation>
+    </message>
+    <message>
         <location filename="../ui/shell/SceneViewControls.qml" line="172"/>
         <location filename="../ui/shell/SceneViewControls.qml" line="178"/>
-        <source>Scene Background</source>
-        <translation>Fondo de la escena</translation>
+        <source>Scene Appearance</source>
+        <translation>Apariencia de la escena</translation>
     </message>
     <message>
         <location filename="../ui/shell/SceneViewControls.qml" line="186"/>
@@ -2875,142 +3317,405 @@ Se recomiendan para crear imágenes de presentación de los sistemas ópticos y 
         <translation>Los cielos realistas son decorativos y no afectan al trazado de rayos.</translation>
     </message>
     <message>
-        <location filename="../ui/shell/SceneViewControls.qml" line="246"/>
-        <location filename="../ui/shell/SceneViewControls.qml" line="252"/>
+        <location filename="../ui/shell/SceneViewControls.qml" line="249"/>
+        <source>Grid Spacing</source>
+        <translation>Espaciado de la cuadrícula</translation>
+    </message>
+    <message>
+        <location filename="../ui/shell/SceneViewControls.qml" line="267"/>
+        <location filename="../ui/shell/SceneViewControls.qml" line="273"/>
         <source>Performance</source>
         <translation>Rendimiento</translation>
     </message>
     <message>
-        <location filename="../ui/shell/SceneViewControls.qml" line="260"/>
+        <location filename="../ui/shell/SceneViewControls.qml" line="281"/>
         <source>Surface Width</source>
         <translation>Ancho de la superficie</translation>
     </message>
     <message>
-        <location filename="../ui/shell/SceneViewControls.qml" line="274"/>
+        <location filename="../ui/shell/SceneViewControls.qml" line="295"/>
         <source>Subdivision Scale</source>
         <translation>Escala de subdivisión</translation>
     </message>
     <message>
-        <location filename="../ui/shell/SceneViewControls.qml" line="290"/>
+        <location filename="../ui/shell/SceneViewControls.qml" line="243"/>
         <source>Show Grid</source>
         <translation>Mostrar cuadrícula</translation>
     </message>
 </context>
 <context>
+    <name>ScriptApiBrowser</name>
+    <message>
+        <location filename="../ui/features/script/ScriptApiBrowser.qml" line="15"/>
+        <source>All APIs</source>
+        <translation>Todas las API</translation>
+    </message>
+    <message>
+        <location filename="../ui/features/script/ScriptApiBrowser.qml" line="40"/>
+        <source>Search functions…</source>
+        <translation>Buscar funciones…</translation>
+    </message>
+    <message>
+        <location filename="../ui/features/script/ScriptApiBrowser.qml" line="79"/>
+        <source>API Overview</source>
+        <translation>Descripción general de la API</translation>
+    </message>
+    <message>
+        <location filename="../ui/features/script/ScriptApiBrowser.qml" line="122"/>
+        <source>No matching functions.</source>
+        <translation>No se encontraron funciones coincidentes.</translation>
+    </message>
+    <message>
+        <location filename="../ui/features/script/ScriptApiBrowser.qml" line="140"/>
+        <source>SolTrace Script API</source>
+        <translation>API de scripts de SolTrace</translation>
+    </message>
+    <message>
+        <location filename="../ui/features/script/ScriptApiBrowser.qml" line="161"/>
+        <source>Returns %1</source>
+        <translation>Devuelve %1</translation>
+    </message>
+    <message>
+        <location filename="../ui/features/script/ScriptApiBrowser.qml" line="173"/>
+        <source>Scripts run as JavaScript and use these objects.
+
+- **`db`** edits the current scene&apos;s elements, geometry, and materials.
+- **`sim`** starts a ray trace with optional run settings.
+- **`scenes`** opens, switches, and exports scenes.
+- **`flux`** generates and inspects flux maps.
+- **`refs`** stores named references to elements in the current scene.
+
+Search by function name, parameter, or what you want to do. Select a function for its signature and usage.</source>
+        <translation>Los scripts se ejecutan como JavaScript y usan estos objetos.
+
+- **`db`** edita los elementos, la geometría y los materiales de la escena actual.
+- **`sim`** inicia un trazado de rayos con opciones de ejecución.
+- **`scenes`** abre, cambia y exporta escenas.
+- **`flux`** genera e inspecciona mapas de flujo.
+- **`refs`** almacena referencias con nombre a elementos de la escena actual.
+
+Busca por nombre de función, parámetro o tarea que quieras realizar. Selecciona una función para ver su firma y modo de uso.</translation>
+    </message>
+</context>
+<context>
     <name>ScriptEditor</name>
     <message>
-        <location filename="../ui/features/script/ScriptEditor.qml" line="15"/>
+        <source>Unsaved script</source>
+        <translation type="vanished">Script sin guardar</translation>
+    </message>
+    <message>
+        <source> · Modified</source>
+        <translation type="vanished"> · Modificado</translation>
+    </message>
+    <message>
+        <source>Script Editor</source>
+        <translation type="vanished">Editor de scripts</translation>
+    </message>
+    <message>
+        <source>Discard Changes</source>
+        <translation type="vanished">Descartar cambios</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation type="vanished">Cerrar</translation>
+    </message>
+    <message>
+        <source>Script errors</source>
+        <translation type="vanished">Errores del script</translation>
+    </message>
+    <message>
+        <source>Apply the changes to validate the script.</source>
+        <translation type="vanished">Aplica los cambios para validar el script.</translation>
+    </message>
+    <message>
+        <source>Save As...</source>
+        <translation type="vanished">Guardar como…</translation>
+    </message>
+    <message>
+        <source>JavaScript files (*.js)</source>
+        <translation type="vanished">Archivos JavaScript (*.js)</translation>
+    </message>
+    <message>
+        <source>Script save failed</source>
+        <translation type="vanished">Error al guardar el script</translation>
+    </message>
+    <message>
+        <source>Save failed, check permissions and try again.</source>
+        <translation type="vanished">No se pudo guardar. Comprueba los permisos y vuelve a intentarlo.</translation>
+    </message>
+    <message>
+        <source>Discard</source>
+        <translation type="vanished">Descartar</translation>
+    </message>
+    <message>
+        <source>Apply</source>
+        <translation type="vanished">Aplicar</translation>
+    </message>
+</context>
+<context>
+    <name>ScriptEditorWindow</name>
+    <message>
+        <location filename="../ui/features/script/ScriptEditorWindow.qml" line="14"/>
         <source>Unsaved script</source>
         <translation>Script sin guardar</translation>
     </message>
     <message>
-        <location filename="../ui/features/script/ScriptEditor.qml" line="24"/>
+        <location filename="../ui/features/script/ScriptEditorWindow.qml" line="30"/>
         <source> · Modified</source>
         <translation> · Modificado</translation>
     </message>
     <message>
-        <location filename="../ui/features/script/ScriptEditor.qml" line="77"/>
-        <source>Script Editor</source>
-        <translation>Editor de scripts</translation>
+        <location filename="../ui/features/script/ScriptEditorWindow.qml" line="36"/>
+        <source>SolTrace Script Editor</source>
+        <translation>Editor de scripts de SolTrace</translation>
     </message>
     <message>
-        <location filename="../ui/features/script/ScriptEditor.qml" line="92"/>
-        <source>Discard Changes</source>
-        <translation>Descartar cambios</translation>
+        <location filename="../ui/features/script/ScriptEditorWindow.qml" line="165"/>
+        <source>Hide Output</source>
+        <translation>Ocultar salida</translation>
     </message>
     <message>
-        <location filename="../ui/features/script/ScriptEditor.qml" line="92"/>
-        <location filename="../ui/features/script/ScriptEditor.qml" line="222"/>
+        <location filename="../ui/features/script/ScriptEditorWindow.qml" line="165"/>
+        <source>Show Output</source>
+        <translation>Mostrar salida</translation>
+    </message>
+    <message>
+        <location filename="../ui/features/script/ScriptEditorWindow.qml" line="171"/>
+        <source>Script Header</source>
+        <translation>Encabezado del script</translation>
+    </message>
+    <message>
+        <location filename="../ui/features/script/ScriptEditorWindow.qml" line="172"/>
+        <source>Edit the script title, description, and parameters</source>
+        <translation>Editar el título, la descripción y los parámetros del script</translation>
+    </message>
+    <message>
+        <location filename="../ui/features/script/ScriptEditorWindow.qml" line="386"/>
+        <source>Output from an earlier revision</source>
+        <translation>Salida de una versión anterior</translation>
+    </message>
+    <message>
+        <location filename="../ui/features/script/ScriptEditorWindow.qml" line="387"/>
+        <source>Script Output</source>
+        <translation>Salida del script</translation>
+    </message>
+    <message>
+        <location filename="../ui/features/script/ScriptEditorWindow.qml" line="393"/>
+        <source>Go to Line %1</source>
+        <translation>Ir a la línea %1</translation>
+    </message>
+    <message>
+        <location filename="../ui/features/script/ScriptEditorWindow.qml" line="421"/>
+        <source>No output.</source>
+        <translation>No hay salida.</translation>
+    </message>
+    <message>
+        <location filename="../ui/features/script/ScriptEditorWindow.qml" line="445"/>
+        <source>Apply changes to use this draft in the Scripting panel.</source>
+        <translation>Aplica los cambios para usar este borrador en el panel de scripts.</translation>
+    </message>
+    <message>
+        <location filename="../ui/features/script/ScriptEditorWindow.qml" line="453"/>
+        <source>Run Script</source>
+        <translation>Ejecutar script</translation>
+    </message>
+    <message>
+        <location filename="../ui/features/script/ScriptEditorWindow.qml" line="459"/>
+        <source>Save As…</source>
+        <translation>Guardar como…</translation>
+    </message>
+    <message>
+        <location filename="../ui/features/script/ScriptEditorWindow.qml" line="464"/>
         <source>Close</source>
         <translation>Cerrar</translation>
     </message>
     <message>
-        <location filename="../ui/features/script/ScriptEditor.qml" line="150"/>
-        <source>Script errors</source>
-        <translation>Errores del script</translation>
+        <location filename="../ui/features/script/ScriptEditorWindow.qml" line="469"/>
+        <source>Apply</source>
+        <translation>Aplicar</translation>
     </message>
     <message>
-        <location filename="../ui/features/script/ScriptEditor.qml" line="167"/>
-        <source>Apply the changes to validate the script.</source>
-        <translation>Aplica los cambios para validar el script.</translation>
-    </message>
-    <message>
-        <location filename="../ui/features/script/ScriptEditor.qml" line="178"/>
-        <source>Save As...</source>
-        <translation>Guardar como…</translation>
-    </message>
-    <message>
-        <location filename="../ui/features/script/ScriptEditor.qml" line="188"/>
+        <location filename="../ui/features/script/ScriptEditorWindow.qml" line="490"/>
         <source>JavaScript files (*.js)</source>
         <translation>Archivos JavaScript (*.js)</translation>
     </message>
     <message>
-        <location filename="../ui/features/script/ScriptEditor.qml" line="211"/>
+        <location filename="../ui/features/script/ScriptEditorWindow.qml" line="509"/>
         <source>Script save failed</source>
         <translation>Error al guardar el script</translation>
     </message>
     <message>
-        <location filename="../ui/features/script/ScriptEditor.qml" line="214"/>
-        <source>Save failed, check permissions and try again.</source>
-        <translation>No se pudo guardar. Comprueba los permisos y vuelve a intentarlo.</translation>
+        <location filename="../ui/features/script/ScriptEditorWindow.qml" line="512"/>
+        <source>Save failed. Check the file permissions and try again.</source>
+        <translation>No se pudo guardar. Comprueba los permisos del archivo e inténtalo de nuevo.</translation>
     </message>
     <message>
-        <location filename="../ui/features/script/ScriptEditor.qml" line="222"/>
+        <location filename="../ui/features/script/ScriptEditorWindow.qml" line="523"/>
+        <source>Discard Script Changes</source>
+        <translation>Descartar cambios del script</translation>
+    </message>
+    <message>
+        <location filename="../ui/features/script/ScriptEditorWindow.qml" line="525"/>
+        <source>Discard the changes in this editor?</source>
+        <translation>¿Descartar los cambios de este editor?</translation>
+    </message>
+    <message>
+        <location filename="../ui/features/script/ScriptEditorWindow.qml" line="529"/>
+        <source>Cancel</source>
+        <translation>Cancelar</translation>
+    </message>
+    <message>
+        <location filename="../ui/features/script/ScriptEditorWindow.qml" line="533"/>
         <source>Discard</source>
         <translation>Descartar</translation>
-    </message>
-    <message>
-        <location filename="../ui/features/script/ScriptEditor.qml" line="227"/>
-        <source>Apply</source>
-        <translation>Aplicar</translation>
     </message>
 </context>
 <context>
     <name>ScriptExecutor</name>
     <message>
-        <location filename="../src/scripting/script_executor.cpp" line="53"/>
+        <location filename="../src/scripting/script_executor.cpp" line="57"/>
         <source>Script %1 exception: %2</source>
         <translation>Excepción del script durante la %1: %2</translation>
     </message>
     <message>
-        <location filename="../src/scripting/script_executor.cpp" line="56"/>
+        <location filename="../src/scripting/script_executor.cpp" line="60"/>
         <source>Error</source>
         <translation>Error</translation>
     </message>
     <message>
-        <location filename="../src/scripting/script_executor.cpp" line="59"/>
+        <location filename="../src/scripting/script_executor.cpp" line="63"/>
         <source>Line number %1: %2</source>
         <translation>Línea %1: %2</translation>
     </message>
     <message>
-        <location filename="../src/scripting/script_executor.cpp" line="122"/>
+        <location filename="../src/scripting/script_executor.cpp" line="128"/>
         <source>No database available.</source>
         <translation>No hay ninguna base de datos disponible.</translation>
     </message>
     <message>
-        <location filename="../src/scripting/script_executor.cpp" line="163"/>
+        <location filename="../src/scripting/script_executor.cpp" line="169"/>
         <source>Simulation script API creation failed.</source>
         <translation>No se pudo crear la API de simulación para scripts.</translation>
     </message>
     <message>
-        <location filename="../src/scripting/script_executor.cpp" line="180"/>
+        <location filename="../src/scripting/script_executor.cpp" line="186"/>
         <source>Scene script API creation failed.</source>
         <translation>No se pudo crear la API de escena para scripts.</translation>
     </message>
     <message>
-        <location filename="../src/scripting/script_executor.cpp" line="207"/>
+        <location filename="../src/scripting/script_executor.cpp" line="220"/>
         <source>evaluation</source>
         <translation>evaluación</translation>
     </message>
     <message>
-        <location filename="../src/scripting/script_executor.cpp" line="213"/>
+        <location filename="../src/scripting/script_executor.cpp" line="227"/>
         <source>Script did not produce a callable function.</source>
         <translation>El script no devolvió una función que se pueda invocar.</translation>
     </message>
     <message>
-        <location filename="../src/scripting/script_executor.cpp" line="229"/>
+        <location filename="../src/scripting/script_executor.cpp" line="243"/>
         <source>runtime</source>
         <translation>ejecución</translation>
+    </message>
+</context>
+<context>
+    <name>ScriptHeaderEditor</name>
+    <message>
+        <location filename="../ui/features/script/ScriptHeaderEditor.qml" line="38"/>
+        <source>Script Header</source>
+        <translation>Encabezado del script</translation>
+    </message>
+    <message>
+        <location filename="../ui/features/script/ScriptHeaderEditor.qml" line="148"/>
+        <source>Close the opening comment in the code editor before editing the header here.</source>
+        <translation>Cierra el comentario inicial en el editor de código antes de editar el encabezado aquí.</translation>
+    </message>
+    <message>
+        <location filename="../ui/features/script/ScriptHeaderEditor.qml" line="150"/>
+        <source>The script draft changed. Reopen Script Header to edit the new draft.</source>
+        <translation>El borrador del script ha cambiado. Vuelve a abrir el encabezado del script para editar el nuevo borrador.</translation>
+    </message>
+    <message>
+        <location filename="../ui/features/script/ScriptHeaderEditor.qml" line="153"/>
+        <source>Edit the opening comment. Use /* … */ or consecutive // lines.</source>
+        <translation>Edita el comentario inicial. Usa /* … */ o líneas // consecutivas.</translation>
+    </message>
+    <message>
+        <location filename="../ui/features/script/ScriptHeaderEditor.qml" line="162"/>
+        <location filename="../ui/features/script/ScriptHeaderEditor.qml" line="167"/>
+        <source>Title</source>
+        <translation>Título</translation>
+    </message>
+    <message>
+        <location filename="../ui/features/script/ScriptHeaderEditor.qml" line="173"/>
+        <location filename="../ui/features/script/ScriptHeaderEditor.qml" line="185"/>
+        <source>Description</source>
+        <translation>Descripción</translation>
+    </message>
+    <message>
+        <location filename="../ui/features/script/ScriptHeaderEditor.qml" line="199"/>
+        <source>Parameters</source>
+        <translation>Parámetros</translation>
+    </message>
+    <message>
+        <location filename="../ui/features/script/ScriptHeaderEditor.qml" line="204"/>
+        <source>Add Parameter</source>
+        <translation>Añadir parámetro</translation>
+    </message>
+    <message>
+        <location filename="../ui/features/script/ScriptHeaderEditor.qml" line="224"/>
+        <source>%1 (%2) · %3</source>
+        <translation>%1 (%2) · %3</translation>
+    </message>
+    <message>
+        <location filename="../ui/features/script/ScriptHeaderEditor.qml" line="225"/>
+        <source>%1 · %2</source>
+        <translation>%1 · %2</translation>
+    </message>
+    <message>
+        <location filename="../ui/features/script/ScriptHeaderEditor.qml" line="225"/>
+        <source>Unnamed parameter</source>
+        <translation>Parámetro sin nombre</translation>
+    </message>
+    <message>
+        <location filename="../ui/features/script/ScriptHeaderEditor.qml" line="233"/>
+        <source>No parameters</source>
+        <translation>Sin parámetros</translation>
+    </message>
+    <message>
+        <location filename="../ui/features/script/ScriptHeaderEditor.qml" line="239"/>
+        <source>Edit</source>
+        <translation>Editar</translation>
+    </message>
+    <message>
+        <location filename="../ui/features/script/ScriptHeaderEditor.qml" line="245"/>
+        <source>Move Up</source>
+        <translation>Subir</translation>
+    </message>
+    <message>
+        <location filename="../ui/features/script/ScriptHeaderEditor.qml" line="251"/>
+        <source>Move Down</source>
+        <translation>Bajar</translation>
+    </message>
+    <message>
+        <location filename="../ui/features/script/ScriptHeaderEditor.qml" line="257"/>
+        <source>Delete</source>
+        <translation>Eliminar</translation>
+    </message>
+    <message>
+        <location filename="../ui/features/script/ScriptHeaderEditor.qml" line="275"/>
+        <source>Opening comment</source>
+        <translation>Comentario inicial</translation>
+    </message>
+    <message>
+        <location filename="../ui/features/script/ScriptHeaderEditor.qml" line="288"/>
+        <source>Cancel</source>
+        <translation>Cancelar</translation>
+    </message>
+    <message>
+        <location filename="../ui/features/script/ScriptHeaderEditor.qml" line="293"/>
+        <source>Update Draft</source>
+        <translation>Actualizar borrador</translation>
     </message>
 </context>
 <context>
@@ -3021,134 +3726,342 @@ Se recomiendan para crear imágenes de presentación de los sistemas ópticos y 
         <translation>Sin código fuente</translation>
     </message>
     <message>
-        <location filename="../ui/features/script/ScriptInterface.qml" line="19"/>
+        <location filename="../ui/features/script/ScriptInterface.qml" line="24"/>
         <source> · Modified</source>
         <translation> · Modificado</translation>
     </message>
     <message>
-        <location filename="../ui/features/script/ScriptInterface.qml" line="60"/>
+        <location filename="../ui/features/script/ScriptInterface.qml" line="57"/>
         <source>Could not load the script.</source>
         <translation>No se pudo cargar el script.</translation>
     </message>
     <message>
-        <location filename="../ui/features/script/ScriptInterface.qml" line="68"/>
+        <location filename="../ui/features/script/ScriptInterface.qml" line="65"/>
         <source>Unsaved script</source>
         <translation>Script sin guardar</translation>
     </message>
     <message>
-        <location filename="../ui/features/script/ScriptInterface.qml" line="147"/>
+        <location filename="../ui/features/script/ScriptInterface.qml" line="199"/>
         <source>Script API</source>
         <translation>API de scripts</translation>
     </message>
     <message>
-        <location filename="../ui/features/script/ScriptInterface.qml" line="154"/>
+        <location filename="../ui/features/script/ScriptInterface.qml" line="206"/>
         <source>Close</source>
         <translation>Cerrar</translation>
     </message>
     <message>
-        <location filename="../ui/features/script/ScriptInterface.qml" line="189"/>
+        <location filename="../ui/features/script/ScriptInterface.qml" line="225"/>
+        <location filename="../ui/features/script/ScriptInterface.qml" line="292"/>
+        <source>External API</source>
+        <translation>API externa</translation>
+    </message>
+    <message>
+        <location filename="../ui/features/script/ScriptInterface.qml" line="234"/>
+        <source>Allow local clients to access the current scene, script output, and files in the script working directory.</source>
+        <translation>Permitir que los clientes locales accedan a la escena actual, la salida de scripts y los archivos de la carpeta de trabajo del script.</translation>
+    </message>
+    <message>
+        <location filename="../ui/features/script/ScriptInterface.qml" line="238"/>
+        <source>Allow scene changes, simulations and exports</source>
+        <translation>Permitir cambios en la escena, simulaciones y exportaciones</translation>
+    </message>
+    <message>
+        <location filename="../ui/features/script/ScriptInterface.qml" line="243"/>
+        <source>Listening for local connections</source>
+        <translation>En espera de conexiones locales</translation>
+    </message>
+    <message>
+        <location filename="../ui/features/script/ScriptInterface.qml" line="243"/>
+        <source>Disconnected</source>
+        <translation>Desconectado</translation>
+    </message>
+    <message>
+        <location filename="../ui/features/script/ScriptInterface.qml" line="249"/>
+        <source>Stop</source>
+        <translation>Detener</translation>
+    </message>
+    <message>
+        <location filename="../ui/features/script/ScriptInterface.qml" line="249"/>
+        <source>Start</source>
+        <translation>Iniciar</translation>
+    </message>
+    <message>
+        <location filename="../ui/features/script/ScriptInterface.qml" line="253"/>
+        <source>Could not start the local API.</source>
+        <translation>No se pudo iniciar la API local.</translation>
+    </message>
+    <message>
+        <location filename="../ui/features/script/ScriptInterface.qml" line="258"/>
+        <source>Copy Connection</source>
+        <translation>Copiar datos de conexión</translation>
+    </message>
+    <message>
+        <location filename="../ui/features/script/ScriptInterface.qml" line="265"/>
+        <source>Copy MCP Configuration</source>
+        <translation>Copiar configuración de MCP</translation>
+    </message>
+    <message>
+        <location filename="../ui/features/script/ScriptInterface.qml" line="292"/>
+        <source>External API (Connected)</source>
+        <translation>API externa (conectada)</translation>
+    </message>
+    <message>
+        <location filename="../ui/features/script/ScriptInterface.qml" line="299"/>
         <source>Source</source>
         <translation>Código fuente</translation>
     </message>
     <message>
-        <location filename="../ui/features/script/ScriptInterface.qml" line="200"/>
+        <location filename="../ui/features/script/ScriptInterface.qml" line="310"/>
         <source>No script loaded</source>
         <translation>No hay ningún script cargado</translation>
     </message>
     <message>
-        <location filename="../ui/features/script/ScriptInterface.qml" line="220"/>
+        <location filename="../ui/features/script/ScriptInterface.qml" line="330"/>
         <source>New</source>
         <translation>Nuevo</translation>
     </message>
     <message>
-        <location filename="../ui/features/script/ScriptInterface.qml" line="227"/>
+        <location filename="../ui/features/script/ScriptInterface.qml" line="337"/>
         <source>Load</source>
         <translation>Cargar</translation>
     </message>
     <message>
-        <location filename="../ui/features/script/ScriptInterface.qml" line="234"/>
+        <location filename="../ui/features/script/ScriptInterface.qml" line="344"/>
         <source>Open</source>
         <translation>Abrir</translation>
     </message>
     <message>
-        <location filename="../ui/features/script/ScriptInterface.qml" line="240"/>
+        <location filename="../ui/features/script/ScriptInterface.qml" line="350"/>
         <source>Builtins</source>
         <translation>Integrados</translation>
     </message>
     <message>
-        <location filename="../ui/features/script/ScriptInterface.qml" line="272"/>
+        <location filename="../ui/features/script/ScriptInterface.qml" line="383"/>
         <source>Edit</source>
         <translation>Editar</translation>
     </message>
     <message>
-        <location filename="../ui/features/script/ScriptInterface.qml" line="297"/>
+        <location filename="../ui/features/script/ScriptInterface.qml" line="389"/>
         <source>Show Script API</source>
         <translation>Mostrar la API de scripts</translation>
     </message>
     <message>
-        <location filename="../ui/features/script/ScriptInterface.qml" line="330"/>
+        <location filename="../ui/features/script/ScriptInterface.qml" line="422"/>
         <source>Ready to run</source>
         <translation>Listo para ejecutar</translation>
     </message>
     <message>
-        <location filename="../ui/features/script/ScriptInterface.qml" line="341"/>
+        <location filename="../ui/features/script/ScriptInterface.qml" line="433"/>
         <source>Edit Script</source>
         <translation>Editar script</translation>
     </message>
     <message>
-        <location filename="../ui/features/script/ScriptInterface.qml" line="351"/>
+        <location filename="../ui/features/script/ScriptInterface.qml" line="443"/>
         <source>Parameters</source>
         <translation>Parámetros</translation>
     </message>
     <message>
-        <location filename="../ui/features/script/ScriptInterface.qml" line="367"/>
+        <location filename="../ui/features/script/ScriptInterface.qml" line="459"/>
         <source>This script has no parameters.</source>
         <translation>Este script no tiene parámetros.</translation>
     </message>
     <message>
-        <location filename="../ui/features/script/ScriptInterface.qml" line="368"/>
+        <location filename="../ui/features/script/ScriptInterface.qml" line="460"/>
         <source>Valid script parameters will appear here.</source>
         <translation>Aquí aparecerán los parámetros válidos del script.</translation>
     </message>
     <message>
-        <location filename="../ui/features/script/ScriptInterface.qml" line="396"/>
+        <location filename="../ui/features/script/ScriptInterface.qml" line="488"/>
         <source>Execute</source>
         <translation>Ejecutar</translation>
     </message>
     <message>
-        <location filename="../ui/features/script/ScriptInterface.qml" line="401"/>
+        <location filename="../ui/features/script/ScriptInterface.qml" line="493"/>
         <source>Working directory</source>
         <translation>Carpeta de trabajo</translation>
     </message>
     <message>
-        <location filename="../ui/features/script/ScriptInterface.qml" line="416"/>
+        <location filename="../ui/features/script/ScriptInterface.qml" line="508"/>
         <source>Select Working Directory</source>
         <translation>Seleccionar carpeta de trabajo</translation>
     </message>
     <message>
-        <location filename="../ui/features/script/ScriptInterface.qml" line="435"/>
+        <location filename="../ui/features/script/ScriptInterface.qml" line="528"/>
         <source>Run Script</source>
         <translation>Ejecutar script</translation>
     </message>
     <message>
-        <location filename="../ui/features/script/ScriptInterface.qml" line="453"/>
+        <location filename="../ui/features/script/ScriptInterface.qml" line="543"/>
         <source>Output</source>
         <translation>Salida</translation>
     </message>
     <message>
-        <location filename="../ui/features/script/ScriptInterface.qml" line="465"/>
+        <location filename="../ui/features/script/ScriptInterface.qml" line="555"/>
         <source>Copy All Output</source>
         <translation>Copiar toda la salida</translation>
     </message>
     <message>
-        <location filename="../ui/features/script/ScriptInterface.qml" line="471"/>
+        <location filename="../ui/features/script/ScriptInterface.qml" line="561"/>
         <source>Clear Output</source>
         <translation>Borrar salida</translation>
     </message>
     <message>
-        <location filename="../ui/features/script/ScriptInterface.qml" line="536"/>
+        <location filename="../ui/features/script/ScriptInterface.qml" line="626"/>
         <source>Script output will appear here.</source>
         <translation>Aquí aparecerá la salida del script.</translation>
+    </message>
+</context>
+<context>
+    <name>ScriptParameterDefinitionEditor</name>
+    <message>
+        <location filename="../ui/features/script/ScriptParameterDefinitionEditor.qml" line="31"/>
+        <source>Add Parameter</source>
+        <translation>Añadir parámetro</translation>
+    </message>
+    <message>
+        <location filename="../ui/features/script/ScriptParameterDefinitionEditor.qml" line="31"/>
+        <source>Edit Parameter</source>
+        <translation>Editar parámetro</translation>
+    </message>
+    <message>
+        <location filename="../ui/features/script/ScriptParameterDefinitionEditor.qml" line="114"/>
+        <source>Duplicate parameter ID: %1</source>
+        <translation>ID de parámetro duplicado: %1</translation>
+    </message>
+    <message>
+        <location filename="../ui/features/script/ScriptParameterDefinitionEditor.qml" line="154"/>
+        <location filename="../ui/features/script/ScriptParameterDefinitionEditor.qml" line="159"/>
+        <source>Type</source>
+        <translation>Tipo</translation>
+    </message>
+    <message>
+        <location filename="../ui/features/script/ScriptParameterDefinitionEditor.qml" line="163"/>
+        <source>Integer</source>
+        <translation>Entero</translation>
+    </message>
+    <message>
+        <location filename="../ui/features/script/ScriptParameterDefinitionEditor.qml" line="164"/>
+        <source>Real</source>
+        <translation>Número real</translation>
+    </message>
+    <message>
+        <location filename="../ui/features/script/ScriptParameterDefinitionEditor.qml" line="165"/>
+        <source>String</source>
+        <translation>Cadena de texto</translation>
+    </message>
+    <message>
+        <location filename="../ui/features/script/ScriptParameterDefinitionEditor.qml" line="166"/>
+        <source>3D Vector</source>
+        <translation>Vector 3D</translation>
+    </message>
+    <message>
+        <location filename="../ui/features/script/ScriptParameterDefinitionEditor.qml" line="167"/>
+        <source>Position</source>
+        <translation>Posición</translation>
+    </message>
+    <message>
+        <location filename="../ui/features/script/ScriptParameterDefinitionEditor.qml" line="174"/>
+        <source>Parameter ID</source>
+        <translation>ID del parámetro</translation>
+    </message>
+    <message>
+        <location filename="../ui/features/script/ScriptParameterDefinitionEditor.qml" line="175"/>
+        <source>JavaScript identifier</source>
+        <translation>Identificador de JavaScript</translation>
+    </message>
+    <message>
+        <location filename="../ui/features/script/ScriptParameterDefinitionEditor.qml" line="180"/>
+        <source>Display Name</source>
+        <translation>Nombre visible</translation>
+    </message>
+    <message>
+        <location filename="../ui/features/script/ScriptParameterDefinitionEditor.qml" line="181"/>
+        <location filename="../ui/features/script/ScriptParameterDefinitionEditor.qml" line="187"/>
+        <location filename="../ui/features/script/ScriptParameterDefinitionEditor.qml" line="215"/>
+        <location filename="../ui/features/script/ScriptParameterDefinitionEditor.qml" line="216"/>
+        <location filename="../ui/features/script/ScriptParameterDefinitionEditor.qml" line="223"/>
+        <location filename="../ui/features/script/ScriptParameterDefinitionEditor.qml" line="224"/>
+        <location filename="../ui/features/script/ScriptParameterDefinitionEditor.qml" line="231"/>
+        <location filename="../ui/features/script/ScriptParameterDefinitionEditor.qml" line="249"/>
+        <source>Optional</source>
+        <translation>Opcional</translation>
+    </message>
+    <message>
+        <location filename="../ui/features/script/ScriptParameterDefinitionEditor.qml" line="186"/>
+        <source>Description</source>
+        <translation>Descripción</translation>
+    </message>
+    <message>
+        <location filename="../ui/features/script/ScriptParameterDefinitionEditor.qml" line="193"/>
+        <location filename="../ui/features/script/ScriptParameterDefinitionEditor.qml" line="199"/>
+        <source>Default Value</source>
+        <translation>Valor predeterminado</translation>
+    </message>
+    <message>
+        <location filename="../ui/features/script/ScriptParameterDefinitionEditor.qml" line="206"/>
+        <source>Default X</source>
+        <translation>X predeterminado</translation>
+    </message>
+    <message>
+        <location filename="../ui/features/script/ScriptParameterDefinitionEditor.qml" line="207"/>
+        <source>Default Y</source>
+        <translation>Y predeterminado</translation>
+    </message>
+    <message>
+        <location filename="../ui/features/script/ScriptParameterDefinitionEditor.qml" line="208"/>
+        <source>Default Z</source>
+        <translation>Z predeterminado</translation>
+    </message>
+    <message>
+        <location filename="../ui/features/script/ScriptParameterDefinitionEditor.qml" line="215"/>
+        <source>Minimum</source>
+        <translation>Mínimo</translation>
+    </message>
+    <message>
+        <location filename="../ui/features/script/ScriptParameterDefinitionEditor.qml" line="216"/>
+        <source>Maximum</source>
+        <translation>Máximo</translation>
+    </message>
+    <message>
+        <location filename="../ui/features/script/ScriptParameterDefinitionEditor.qml" line="223"/>
+        <source>Step</source>
+        <translation>Incremento</translation>
+    </message>
+    <message>
+        <location filename="../ui/features/script/ScriptParameterDefinitionEditor.qml" line="224"/>
+        <source>Decimal Places</source>
+        <translation>Decimales</translation>
+    </message>
+    <message>
+        <location filename="../ui/features/script/ScriptParameterDefinitionEditor.qml" line="230"/>
+        <source>Unit</source>
+        <translation>Unidad</translation>
+    </message>
+    <message>
+        <location filename="../ui/features/script/ScriptParameterDefinitionEditor.qml" line="236"/>
+        <source>Choices (one per line)</source>
+        <translation>Opciones (una por línea)</translation>
+    </message>
+    <message>
+        <location filename="../ui/features/script/ScriptParameterDefinitionEditor.qml" line="248"/>
+        <source>Choices</source>
+        <translation>Opciones</translation>
+    </message>
+    <message>
+        <location filename="../ui/features/script/ScriptParameterDefinitionEditor.qml" line="273"/>
+        <source>Cancel</source>
+        <translation>Cancelar</translation>
+    </message>
+    <message>
+        <location filename="../ui/features/script/ScriptParameterDefinitionEditor.qml" line="278"/>
+        <source>Add</source>
+        <translation>Añadir</translation>
+    </message>
+    <message>
+        <location filename="../ui/features/script/ScriptParameterDefinitionEditor.qml" line="278"/>
+        <source>Save</source>
+        <translation>Guardar</translation>
     </message>
 </context>
 <context>
@@ -3280,7 +4193,7 @@ Se recomiendan para crear imágenes de presentación de los sistemas ópticos y 
         <translation>Se restableció la configuración predeterminada.</translation>
     </message>
     <message>
-        <location filename="../src/app/app_data.cpp" line="164"/>
+        <location filename="../src/app/app_data.cpp" line="167"/>
         <source>Copied build info to clipboard.</source>
         <translation>Se copió la información de compilación al portapapeles.</translation>
     </message>
@@ -3288,172 +4201,218 @@ Se recomiendan para crear imágenes de presentación de los sistemas ópticos y 
 <context>
     <name>SolTrace::GUI::App::DatabaseModule</name>
     <message>
-        <location filename="../src/modules/database_module.cpp" line="31"/>
+        <location filename="../src/modules/database_module.cpp" line="32"/>
         <source>SolTrace Files (*.stinput *.json)</source>
         <translation>Archivos de SolTrace (*.stinput *.json)</translation>
     </message>
     <message>
-        <location filename="../src/modules/database_module.cpp" line="32"/>
+        <location filename="../src/modules/database_module.cpp" line="33"/>
         <source>All Files (*)</source>
         <translation>Todos los archivos (*)</translation>
     </message>
     <message>
-        <location filename="../src/modules/database_module.cpp" line="98"/>
         <source>starting</source>
-        <translation>el inicio</translation>
+        <translation type="vanished">el inicio</translation>
     </message>
     <message>
-        <location filename="../src/modules/database_module.cpp" line="103"/>
         <source>reading file</source>
-        <translation>la lectura del archivo</translation>
+        <translation type="vanished">la lectura del archivo</translation>
     </message>
     <message>
-        <location filename="../src/modules/database_module.cpp" line="109"/>
         <source>Could not open the file for reading: %1</source>
-        <translation>No se pudo abrir el archivo para lectura: %1</translation>
+        <translation type="vanished">No se pudo abrir el archivo para lectura: %1</translation>
     </message>
     <message>
-        <location filename="../src/modules/database_module.cpp" line="115"/>
         <source>parsing file</source>
-        <translation>el análisis del archivo</translation>
+        <translation type="vanished">el análisis del archivo</translation>
     </message>
     <message>
-        <location filename="../src/modules/database_module.cpp" line="124"/>
         <source>Could not import the file: %1</source>
-        <translation>No se pudo importar el archivo: %1</translation>
+        <translation type="vanished">No se pudo importar el archivo: %1</translation>
     </message>
     <message>
-        <location filename="../src/modules/database_module.cpp" line="133"/>
         <source>Could not import the file: %1 %2</source>
-        <translation>No se pudo importar el archivo: %1 %2</translation>
+        <translation type="vanished">No se pudo importar el archivo: %1 %2</translation>
     </message>
     <message>
-        <location filename="../src/modules/database_module.cpp" line="139"/>
         <source>Unknown file type.</source>
-        <translation>Tipo de archivo desconocido.</translation>
+        <translation type="vanished">Tipo de archivo desconocido.</translation>
     </message>
     <message>
-        <location filename="../src/modules/database_module.cpp" line="145"/>
+        <location filename="../src/modules/database_module.cpp" line="155"/>
         <source>importing content</source>
         <translation>la importación del contenido</translation>
     </message>
     <message>
-        <location filename="../src/modules/database_module.cpp" line="149"/>
+        <location filename="../src/modules/database_module.cpp" line="159"/>
         <source>finalizing</source>
         <translation>la finalización</translation>
     </message>
     <message>
-        <location filename="../src/modules/database_module.cpp" line="161"/>
         <source>Could not load %1 while %2: %3</source>
-        <translation>No se pudo cargar %1 durante %2: %3</translation>
+        <translation type="vanished">No se pudo cargar %1 durante %2: %3</translation>
     </message>
     <message>
-        <location filename="../src/modules/database_module.cpp" line="165"/>
         <source>Could not load %1 while %2.</source>
-        <translation>No se pudo cargar %1 durante %2.</translation>
+        <translation type="vanished">No se pudo cargar %1 durante %2.</translation>
     </message>
     <message>
-        <location filename="../src/modules/database_module.cpp" line="189"/>
+        <location filename="../src/modules/database_module.cpp" line="109"/>
+        <source>Could not load “%1”. %2</source>
+        <translation>No se pudo cargar «%1». %2</translation>
+    </message>
+    <message>
+        <location filename="../src/modules/database_module.cpp" line="113"/>
+        <source>opening the file</source>
+        <translation>al abrir el archivo</translation>
+    </message>
+    <message>
+        <location filename="../src/modules/database_module.cpp" line="117"/>
+        <source>Choose a local scene file.</source>
+        <translation>Selecciona un archivo de escena local.</translation>
+    </message>
+    <message>
+        <location filename="../src/modules/database_module.cpp" line="121"/>
+        <source>File not found.</source>
+        <translation>Archivo no encontrado.</translation>
+    </message>
+    <message>
+        <location filename="../src/modules/database_module.cpp" line="124"/>
+        <source>The location is not a file.</source>
+        <translation>La ubicación indicada no corresponde a un archivo.</translation>
+    </message>
+    <message>
+        <location filename="../src/modules/database_module.cpp" line="127"/>
+        <source>Choose a .json or .stinput scene file.</source>
+        <translation>Selecciona un archivo de escena .json o .stinput.</translation>
+    </message>
+    <message>
+        <location filename="../src/modules/database_module.cpp" line="135"/>
+        <source>The file is empty.</source>
+        <translation>El archivo está vacío.</translation>
+    </message>
+    <message>
+        <location filename="../src/modules/database_module.cpp" line="140"/>
+        <source>reading scene data</source>
+        <translation>al leer los datos de la escena</translation>
+    </message>
+    <message>
+        <location filename="../src/modules/database_module.cpp" line="175"/>
+        <source>Invalid JSON at line %1, column %2.</source>
+        <translation>JSON no válido en la línea %1, columna %2.</translation>
+    </message>
+    <message>
+        <location filename="../src/modules/database_module.cpp" line="177"/>
+        <source>Invalid JSON near byte %1.</source>
+        <translation>JSON no válido cerca del byte %1.</translation>
+    </message>
+    <message>
+        <location filename="../src/modules/database_module.cpp" line="187"/>
+        <source>Unexpected error while %1.</source>
+        <translation>Error inesperado %1.</translation>
+    </message>
+    <message>
+        <location filename="../src/modules/database_module.cpp" line="210"/>
         <source>Load canceled</source>
         <translation>Carga cancelada</translation>
     </message>
     <message>
-        <location filename="../src/modules/database_module.cpp" line="192"/>
+        <location filename="../src/modules/database_module.cpp" line="213"/>
         <source>Opening scene…</source>
         <translation>Abriendo la escena…</translation>
     </message>
     <message>
-        <location filename="../src/modules/database_module.cpp" line="213"/>
+        <location filename="../src/modules/database_module.cpp" line="234"/>
         <source>Scene loaded</source>
         <translation>Escena cargada</translation>
     </message>
     <message>
-        <location filename="../src/modules/database_module.cpp" line="215"/>
+        <location filename="../src/modules/database_module.cpp" line="236"/>
         <source>Loaded scene: %1</source>
         <translation>Escena cargada: %1</translation>
     </message>
     <message>
-        <location filename="../src/modules/database_module.cpp" line="222"/>
+        <location filename="../src/modules/database_module.cpp" line="243"/>
         <source>Load failed</source>
         <translation>Error de carga</translation>
     </message>
     <message>
-        <location filename="../src/modules/database_module.cpp" line="229"/>
-        <location filename="../src/modules/database_module.cpp" line="340"/>
+        <location filename="../src/modules/database_module.cpp" line="250"/>
+        <location filename="../src/modules/database_module.cpp" line="361"/>
         <source>A file is already loading. Please wait for it to finish.</source>
         <translation>Ya se está cargando un archivo. Espera a que termine.</translation>
     </message>
     <message>
-        <location filename="../src/modules/database_module.cpp" line="254"/>
+        <location filename="../src/modules/database_module.cpp" line="275"/>
         <source>Reading scene…</source>
         <translation>Leyendo la escena…</translation>
     </message>
     <message>
-        <location filename="../src/modules/database_module.cpp" line="355"/>
+        <location filename="../src/modules/database_module.cpp" line="376"/>
         <source>Could not create a temporary import file: %1</source>
         <translation>No se pudo crear un archivo temporal de importación: %1</translation>
     </message>
     <message>
-        <location filename="../src/modules/database_module.cpp" line="364"/>
+        <location filename="../src/modules/database_module.cpp" line="385"/>
         <source>Could not stage the selected file: %1</source>
         <translation>No se pudo preparar el archivo seleccionado: %1</translation>
     </message>
     <message>
-        <location filename="../src/modules/database_module.cpp" line="467"/>
+        <location filename="../src/modules/database_module.cpp" line="488"/>
         <source>Unable to save database. An error occurred while packing content: %1</source>
         <translation>No se pudo guardar la base de datos. Ocurrió un error al empaquetar el contenido: %1</translation>
     </message>
     <message>
-        <location filename="../src/modules/database_module.cpp" line="480"/>
+        <location filename="../src/modules/database_module.cpp" line="501"/>
         <source>An exception occurred while trying to save content: %1</source>
         <translation>Ocurrió una excepción al intentar guardar el contenido: %1</translation>
     </message>
     <message>
-        <location filename="../src/modules/database_module.cpp" line="491"/>
-        <location filename="../src/modules/database_module.cpp" line="639"/>
+        <location filename="../src/modules/database_module.cpp" line="512"/>
+        <location filename="../src/modules/database_module.cpp" line="660"/>
         <source>File successfully saved.</source>
         <translation>Archivo guardado correctamente.</translation>
     </message>
     <message>
-        <location filename="../src/modules/database_module.cpp" line="505"/>
-        <location filename="../src/modules/database_module.cpp" line="515"/>
-        <location filename="../src/modules/database_module.cpp" line="525"/>
-        <location filename="../src/modules/database_module.cpp" line="573"/>
+        <location filename="../src/modules/database_module.cpp" line="526"/>
+        <location filename="../src/modules/database_module.cpp" line="536"/>
+        <location filename="../src/modules/database_module.cpp" line="546"/>
+        <location filename="../src/modules/database_module.cpp" line="594"/>
         <source>An internal error was encountered trying to save the scene.</source>
         <translation>Ocurrió un error interno al intentar guardar la escena.</translation>
     </message>
     <message>
-        <location filename="../src/modules/database_module.cpp" line="583"/>
+        <location filename="../src/modules/database_module.cpp" line="604"/>
         <source>Save Scene</source>
         <translation>Guardar escena</translation>
     </message>
     <message>
-        <location filename="../src/modules/database_module.cpp" line="586"/>
+        <location filename="../src/modules/database_module.cpp" line="607"/>
         <source>JSON files (*.json)</source>
         <translation>Archivos JSON (*.json)</translation>
     </message>
     <message>
-        <location filename="../src/modules/database_module.cpp" line="614"/>
+        <location filename="../src/modules/database_module.cpp" line="635"/>
         <source>Could not create a temporary export file: %1</source>
         <translation>No se pudo crear un archivo temporal de exportación: %1</translation>
     </message>
     <message>
-        <location filename="../src/modules/database_module.cpp" line="630"/>
+        <location filename="../src/modules/database_module.cpp" line="651"/>
         <source>Could not read the exported scene: %1</source>
         <translation>No se pudo leer la escena exportada: %1</translation>
     </message>
     <message>
-        <location filename="../src/modules/database_module.cpp" line="675"/>
+        <location filename="../src/modules/database_module.cpp" line="696"/>
         <source>Select a simulation result before creating an editable copy.</source>
         <translation>Selecciona un resultado de simulación antes de crear una copia editable.</translation>
     </message>
     <message>
-        <location filename="../src/modules/database_module.cpp" line="683"/>
+        <location filename="../src/modules/database_module.cpp" line="704"/>
         <source>Could not create an editable copy of this result.</source>
         <translation>No se pudo crear una copia editable de este resultado.</translation>
     </message>
     <message>
-        <location filename="../src/modules/database_module.cpp" line="692"/>
+        <location filename="../src/modules/database_module.cpp" line="713"/>
         <source>Created editable scene: %1</source>
         <translation>Escena editable creada: %1</translation>
     </message>
@@ -3461,32 +4420,32 @@ Se recomiendan para crear imágenes de presentación de los sistemas ópticos y 
 <context>
     <name>SolTrace::GUI::App::ExportModule</name>
     <message>
-        <location filename="../src/modules/export_module.cpp" line="250"/>
+        <location filename="../src/modules/export_module.cpp" line="248"/>
         <source>Run a simulation before exporting results.</source>
         <translation>Ejecuta una simulación antes de exportar resultados.</translation>
     </message>
     <message>
-        <location filename="../src/modules/export_module.cpp" line="257"/>
+        <location filename="../src/modules/export_module.cpp" line="255"/>
         <source>Could not create the export folder. Check the folder path and permissions.</source>
         <translation>No se pudo crear la carpeta de exportación. Comprueba la ruta y los permisos de la carpeta.</translation>
     </message>
     <message>
-        <location filename="../src/modules/export_module.cpp" line="262"/>
+        <location filename="../src/modules/export_module.cpp" line="260"/>
         <source>Exporting results...</source>
         <translation>Exportando resultados…</translation>
     </message>
     <message>
-        <location filename="../src/modules/export_module.cpp" line="270"/>
+        <location filename="../src/modules/export_module.cpp" line="268"/>
         <source>Could not export the scene copy because the simulation result does not include a scene snapshot.</source>
         <translation>No se pudo exportar la copia de la escena porque el resultado de la simulación no incluye una copia de la escena original.</translation>
     </message>
     <message>
-        <location filename="../src/modules/export_module.cpp" line="282"/>
+        <location filename="../src/modules/export_module.cpp" line="280"/>
         <source>Could not export the scene copy: %1</source>
         <translation>No se pudo exportar la copia de la escena: %1</translation>
     </message>
     <message>
-        <location filename="../src/modules/export_module.cpp" line="295"/>
+        <location filename="../src/modules/export_module.cpp" line="293"/>
         <source>Could not write the scene copy: %1</source>
         <translation>No se pudo escribir la copia de la escena: %1</translation>
     </message>
@@ -3509,80 +4468,105 @@ Se recomiendan para crear imágenes de presentación de los sistemas ópticos y 
 <context>
     <name>SolTrace::GUI::App::FluxModule</name>
     <message>
-        <location filename="../src/modules/flux_module.cpp" line="197"/>
-        <location filename="../src/modules/flux_module.cpp" line="307"/>
+        <location filename="../src/modules/flux_module.cpp" line="245"/>
+        <location filename="../src/modules/flux_module.cpp" line="305"/>
         <source>Run a trace before generating a flux map.</source>
         <translation>Ejecuta un trazado antes de generar un mapa de flujo.</translation>
     </message>
     <message>
-        <location filename="../src/modules/flux_module.cpp" line="203"/>
+        <location filename="../src/modules/flux_module.cpp" line="251"/>
         <source>Select an element to generate a flux map.</source>
         <translation>Selecciona un elemento para generar un mapa de flujo.</translation>
     </message>
     <message>
-        <location filename="../src/modules/flux_module.cpp" line="209"/>
+        <location filename="../src/modules/flux_module.cpp" line="257"/>
         <source>Please wait for a batch to complete before generating a flux map.</source>
         <translation>Espera a que termine el procesamiento por lotes antes de generar un mapa de flujo.</translation>
     </message>
     <message>
-        <location filename="../src/modules/flux_module.cpp" line="221"/>
         <source>Volume flux generation is already running.</source>
-        <translation>Ya se está generando el flujo volumétrico.</translation>
+        <translation type="vanished">Ya se está generando el flujo volumétrico.</translation>
     </message>
     <message>
-        <location filename="../src/modules/flux_module.cpp" line="227"/>
         <source>Run a trace before generating volume flux.</source>
-        <translation>Ejecuta un trazado antes de generar el flujo volumétrico.</translation>
+        <translation type="vanished">Ejecuta un trazado antes de generar el flujo volumétrico.</translation>
     </message>
     <message>
-        <location filename="../src/modules/flux_module.cpp" line="248"/>
         <source>Run a simulation before creating an isosurface.</source>
-        <translation>Ejecuta una simulación antes de crear una isosuperficie.</translation>
+        <translation type="vanished">Ejecuta una simulación antes de crear una isosuperficie.</translation>
     </message>
     <message>
-        <location filename="../src/modules/flux_module.cpp" line="253"/>
         <source>Generate volume flux before creating an isosurface.</source>
-        <translation>Genera el flujo volumétrico antes de crear una isosuperficie.</translation>
+        <translation type="vanished">Genera el flujo volumétrico antes de crear una isosuperficie.</translation>
     </message>
     <message>
-        <location filename="../src/modules/flux_module.cpp" line="277"/>
+        <location filename="../src/modules/flux_module.cpp" line="275"/>
         <source>Internal error trying to save image: missing image provider</source>
         <translation>Error interno al guardar la imagen: falta el proveedor de imágenes</translation>
     </message>
     <message>
-        <location filename="../src/modules/flux_module.cpp" line="288"/>
+        <location filename="../src/modules/flux_module.cpp" line="286"/>
         <source>Internal error trying to save image: unable to fetch requested image</source>
         <translation>Error interno al guardar la imagen: no se pudo obtener la imagen solicitada</translation>
     </message>
     <message>
-        <location filename="../src/modules/flux_module.cpp" line="296"/>
+        <location filename="../src/modules/flux_module.cpp" line="294"/>
         <source>Internal error trying to save image: unable to save image to given path</source>
         <translation>Error interno al guardar la imagen: no se pudo guardar la imagen en la ruta indicada</translation>
     </message>
     <message>
-        <location filename="../src/modules/flux_module.cpp" line="312"/>
+        <location filename="../src/modules/flux_module.cpp" line="310"/>
         <source>Please wait until all fluxmaps have completed generation before starting a batch.</source>
         <translation>Espera a que se generen todos los mapas de flujo antes de iniciar el procesamiento por lotes.</translation>
     </message>
     <message>
-        <location filename="../src/modules/flux_module.cpp" line="356"/>
         <source>Volume flux generation complete.</source>
-        <translation>Se ha generado el flujo volumétrico.</translation>
+        <translation type="vanished">Se ha generado el flujo volumétrico.</translation>
     </message>
     <message>
-        <location filename="../src/modules/flux_module.cpp" line="364"/>
         <source>Could not generate volume flux: %1</source>
-        <translation>No se pudo generar el flujo volumétrico: %1</translation>
+        <translation type="vanished">No se pudo generar el flujo volumétrico: %1</translation>
     </message>
     <message>
-        <location filename="../src/modules/flux_module.cpp" line="371"/>
         <source>Isosurface generation complete.</source>
-        <translation>Se ha generado la isosuperficie.</translation>
+        <translation type="vanished">Se ha generado la isosuperficie.</translation>
     </message>
     <message>
-        <location filename="../src/modules/flux_module.cpp" line="377"/>
         <source>Could not generate the isosurface: %1</source>
-        <translation>No se pudo generar la isosuperficie: %1</translation>
+        <translation type="vanished">No se pudo generar la isosuperficie: %1</translation>
+    </message>
+</context>
+<context>
+    <name>SolTrace::GUI::App::RayVolumeModule</name>
+    <message>
+        <location filename="../src/modules/ray_volume_module.cpp" line="249"/>
+        <source>Starting</source>
+        <translation>Iniciando</translation>
+    </message>
+    <message>
+        <location filename="../src/modules/ray_volume_module.cpp" line="278"/>
+        <source>Canceling</source>
+        <translation>Cancelando</translation>
+    </message>
+    <message>
+        <location filename="../src/modules/ray_volume_module.cpp" line="301"/>
+        <source>Complete</source>
+        <translation>Completado</translation>
+    </message>
+    <message>
+        <location filename="../src/modules/ray_volume_module.cpp" line="325"/>
+        <source>Canceled</source>
+        <translation>Cancelado</translation>
+    </message>
+    <message>
+        <location filename="../src/modules/ray_volume_module.cpp" line="329"/>
+        <source>Ray volume generation failed: %1</source>
+        <translation>No se pudo generar el volumen de rayos: %1</translation>
+    </message>
+    <message>
+        <location filename="../src/modules/ray_volume_module.cpp" line="376"/>
+        <source>Volume %1 · %2 × %3 × %4</source>
+        <translation>Volumen %1 · %2 × %3 × %4</translation>
     </message>
 </context>
 <context>
@@ -3593,47 +4577,47 @@ Se recomiendan para crear imágenes de presentación de los sistemas ópticos y 
         <translation>La simulación terminó sin producir resultados.</translation>
     </message>
     <message>
-        <location filename="../src/modules/simulation_module.cpp" line="114"/>
+        <location filename="../src/modules/simulation_module.cpp" line="117"/>
         <source>Simulation reached the ray launch limit. Partial results are available in Analyze. Increase Ray Launch Limit to collect more rays.</source>
         <translation>La simulación alcanzó el límite de rayos lanzados. Los resultados parciales están disponibles en Analizar. Aumenta el límite de rayos lanzados para registrar más rayos.</translation>
     </message>
     <message>
-        <location filename="../src/modules/simulation_module.cpp" line="120"/>
+        <location filename="../src/modules/simulation_module.cpp" line="123"/>
         <source>A simulation has completed. Check analysis for new data.</source>
         <translation>La simulación ha terminado. Consulta los datos nuevos en Analizar.</translation>
     </message>
     <message>
-        <location filename="../src/modules/simulation_module.cpp" line="149"/>
+        <location filename="../src/modules/simulation_module.cpp" line="154"/>
         <source>Idle</source>
         <translation>En espera</translation>
     </message>
     <message>
-        <location filename="../src/modules/simulation_module.cpp" line="152"/>
+        <location filename="../src/modules/simulation_module.cpp" line="157"/>
         <source>Simulation cancelled.</source>
         <translation>Simulación cancelada.</translation>
     </message>
     <message>
-        <location filename="../src/modules/simulation_module.cpp" line="221"/>
+        <location filename="../src/modules/simulation_module.cpp" line="226"/>
         <source>Create or Load Scene before running a simulation.</source>
         <translation>Crea o carga una escena antes de ejecutar una simulación.</translation>
     </message>
     <message>
-        <location filename="../src/modules/simulation_module.cpp" line="227"/>
+        <location filename="../src/modules/simulation_module.cpp" line="232"/>
         <source>A simulation is already running. Wait for it to finish before starting another one.</source>
         <translation>Ya hay una simulación en curso. Espera a que termine antes de iniciar otra.</translation>
     </message>
     <message>
-        <location filename="../src/modules/simulation_module.cpp" line="239"/>
+        <location filename="../src/modules/simulation_module.cpp" line="250"/>
         <source>Could not start the simulation: %1</source>
         <translation>No se pudo iniciar la simulación: %1</translation>
     </message>
     <message>
-        <location filename="../src/modules/simulation_module.cpp" line="359"/>
+        <location filename="../src/modules/simulation_module.cpp" line="371"/>
         <source>No Simulation Result</source>
         <translation>Sin resultado de simulación</translation>
     </message>
     <message>
-        <location filename="../src/modules/simulation_module.cpp" line="385"/>
+        <location filename="../src/modules/simulation_module.cpp" line="397"/>
         <source>Result export is not available yet.</source>
         <translation>La exportación de resultados aún no está disponible.</translation>
     </message>
@@ -3690,6 +4674,15 @@ Se recomiendan para crear imágenes de presentación de los sistemas ópticos y 
         <location filename="../src/modules/sun/sun_shape.cpp" line="360"/>
         <source>Some values of the CSV could not be interpreted. Check formatting.</source>
         <translation>No se pudieron interpretar algunos valores del archivo CSV. Comprueba su formato.</translation>
+    </message>
+</context>
+<context>
+    <name>SolTrace::GUI::Data::AllComputedMapsModel</name>
+    <message>
+        <location filename="../src/scene_models/fluxmapworldmodel.cpp" line="617"/>
+        <location filename="../src/scene_models/fluxmapworldmodel.cpp" line="678"/>
+        <source>%1 · Map %2</source>
+        <translation>%1 · Mapa %2</translation>
     </message>
 </context>
 <context>
@@ -4009,7 +5002,7 @@ Se recomiendan para crear imágenes de presentación de los sistemas ópticos y 
 <context>
     <name>SolTrace::GUI::Jobs::RunningJob</name>
     <message>
-        <location filename="../src/jobs/job_run.cpp" line="55"/>
+        <location filename="../src/jobs/job_run.cpp" line="54"/>
         <source>The simulation did not return a result.</source>
         <translation>La simulación no devolvió ningún resultado.</translation>
     </message>
@@ -4017,34 +5010,39 @@ Se recomiendan para crear imágenes de presentación de los sistemas ópticos y 
 <context>
     <name>SolTrace::GUI::Scripting::Script</name>
     <message>
-        <location filename="../src/scripting/script.cpp" line="835"/>
+        <location filename="../src/scripting/script.cpp" line="1178"/>
         <source>Invalid JSON header: %1</source>
         <translation>Cabecera JSON no válida: %1</translation>
     </message>
     <message>
-        <location filename="../src/scripting/script.cpp" line="837"/>
+        <location filename="../src/scripting/script.cpp" line="1181"/>
         <source>JSON header must contain an object</source>
         <translation>La cabecera JSON debe contener un objeto</translation>
     </message>
     <message>
-        <location filename="../src/scripting/script.cpp" line="852"/>
+        <location filename="../src/scripting/script.cpp" line="1196"/>
         <source>JSON header requires a title</source>
         <translation>La cabecera JSON requiere un título</translation>
     </message>
     <message>
-        <location filename="../src/scripting/script.cpp" line="895"/>
+        <location filename="../src/scripting/script.cpp" line="1239"/>
         <source>Parameter %1: %2</source>
         <translation>Parámetro %1: %2</translation>
     </message>
     <message>
-        <location filename="../src/scripting/script.cpp" line="898"/>
+        <location filename="../src/scripting/script.cpp" line="1242"/>
         <source>Duplicate parameter id: %1</source>
         <translation>ID de parámetro duplicado: %1</translation>
     </message>
     <message>
-        <location filename="../src/scripting/script.cpp" line="974"/>
+        <location filename="../src/scripting/script.cpp" line="1332"/>
         <source>No database available.</source>
         <translation>No hay ninguna base de datos disponible.</translation>
+    </message>
+    <message>
+        <location filename="../src/scripting/script.cpp" line="1506"/>
+        <source>Invalid parameter definition.</source>
+        <translation>Definición de parámetro no válida.</translation>
     </message>
 </context>
 <context>
@@ -4878,9 +5876,8 @@ Intensidad: @yLabel</translation>
 <context>
     <name>VolumeFlux</name>
     <message>
-        <location filename="../src/analysis/volume/volume_to_mesh.cpp" line="223"/>
         <source>Invalid volume dimensions</source>
-        <translation>Dimensiones del volumen no válidas</translation>
+        <translation type="vanished">Dimensiones del volumen no válidas</translation>
     </message>
 </context>
 <context>

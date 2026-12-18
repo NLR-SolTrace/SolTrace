@@ -1,5 +1,6 @@
 #include "ray_volume_raster.h"
 
+#include <QCoreApplication>
 #include <algorithm>
 #include <cmath>
 #include <limits>
@@ -132,7 +133,8 @@ compute_ray_volume_raster(Support::TaskControl&     control,
                           RayVolumeSettings         settings,
                           Data::SimulationResultPtr results) {
     if (!results || settings.resolution < 8 || settings.resolution > 256)
-        return QStringLiteral(
+        return QCoreApplication::translate(
+            "RayVolume",
             "Invalid volume resolution or missing simulation result.");
     const auto& clip = settings.clip;
     if (!finite(clip.center) ||
@@ -140,20 +142,22 @@ compute_ray_volume_raster(Support::TaskControl&     control,
              ? !std::isfinite(clip.radius) || clip.radius <= 0.0
              : !finite(clip.half_extent) ||
                    glm::compMin(clip.half_extent) <= 0.0))
-        return QStringLiteral("Invalid clipping region.");
+        return QCoreApplication::translate("RayVolume",
+                                           "Invalid clipping region.");
 
     std::unordered_set<entt::entity> selected;
     for (auto entity : settings.upstream_elements)
         selected.insert(entity.value);
     if (settings.contribution_mode != FluxContribution::All && selected.empty())
-        return QStringLiteral("Select at least one upstream element.");
+        return QCoreApplication::translate(
+            "RayVolume", "Select at least one upstream element.");
 
     auto       field = std::make_shared<RayVolumeField>();
     glm::dvec3 minimum(std::numeric_limits<double>::infinity());
     glm::dvec3 maximum(-std::numeric_limits<double>::infinity());
 
-    control.setProgressValueAndText(0,
-                                    QStringLiteral("Bounding filtered rays"));
+    control.setProgressValueAndText(
+        0, QCoreApplication::translate("RayVolume", "Bounding filtered rays"));
     size_t count = 0;
     for (auto const& ray : results->records) {
         if (control.cancelRequested()) return QStringLiteral("Canceled");
@@ -168,13 +172,15 @@ compute_ray_volume_raster(Support::TaskControl&     control,
                 static_cast<int>(15.0 * count / results->records.size()));
     }
     if (!field->segment_count)
-        return QStringLiteral(
+        return QCoreApplication::translate(
+            "RayVolume",
             "No post-interaction ray segments intersect the clipping region.");
 
     const auto extent = maximum - minimum;
     field->voxel_size = glm::compMax(extent) / settings.resolution;
     if (!(field->voxel_size > 0.0) || !std::isfinite(field->voxel_size))
-        return QStringLiteral("Invalid filtered ray bounds.");
+        return QCoreApplication::translate("RayVolume",
+                                           "Invalid filtered ray bounds.");
 
     // A two-cell halo guarantees an empty outer layer even when floating-point
     // rounding puts a ray lying on a minimum face into the adjacent voxel.
@@ -186,7 +192,9 @@ compute_ray_volume_raster(Support::TaskControl&     control,
     field->values.fill(0.0f);
 
     control.setProgressValueAndText(
-        15, QStringLiteral("Rasterizing retained ray segments"));
+        15,
+        QCoreApplication::translate("RayVolume",
+                                    "Rasterizing retained ray segments"));
     count = 0;
     for (auto const& ray : results->records) {
         if (control.cancelRequested()) return QStringLiteral("Canceled");
@@ -202,12 +210,13 @@ compute_ray_volume_raster(Support::TaskControl&     control,
     for (auto value : field->values)
         peak = std::max(peak, value);
     if (!(peak > 0.0f) || !std::isfinite(peak))
-        return QStringLiteral("The raster has no finite nonzero cells.");
+        return QCoreApplication::translate(
+            "RayVolume", "The raster has no finite nonzero cells.");
     field->normalization_factor = peak;
     for (auto& value : field->values)
         value /= peak;
-    control.setProgressValueAndText(50,
-                                    QStringLiteral("Ray volume normalized"));
+    control.setProgressValueAndText(
+        50, QCoreApplication::translate("RayVolume", "Ray volume normalized"));
     return std::shared_ptr<const RayVolumeField>(std::move(field));
 }
 

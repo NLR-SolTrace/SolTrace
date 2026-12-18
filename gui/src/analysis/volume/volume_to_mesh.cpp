@@ -1,6 +1,7 @@
 #include "volume_to_mesh.h"
 #include "analysis/rays/ray_volume_raster.h"
 
+#include <QCoreApplication>
 #include <algorithm>
 #include <array>
 #include <unordered_map>
@@ -163,10 +164,13 @@ volume_to_mesh(Support::TaskControl& control,
                int                   progress_end) {
     if (!(level > 0.0 && level < 1.0) || field.values.size_x() < 2 ||
         field.values.size_y() < 2 || field.values.size_z() < 2)
-        return QStringLiteral("Invalid isovalue or volume dimensions.");
+        return QCoreApplication::translate(
+            "RayVolume", "Invalid isovalue or volume dimensions.");
     Mesher mesher(field, level);
     control.setProgressValueAndText(
-        progress_start, QStringLiteral("Extracting isosurface %1").arg(level));
+        progress_start,
+        QCoreApplication::translate("RayVolume", "Extracting isosurface %1")
+            .arg(level));
     for (int z = 0; z < static_cast<int>(field.values.size_z()) - 1; ++z) {
         if (control.cancelRequested()) return QStringLiteral("Canceled");
         for (int y = 0; y < static_cast<int>(field.values.size_y()) - 1; ++y)
@@ -190,7 +194,8 @@ generate_ray_volume(Support::TaskControl&     control,
         std::any_of(levels.begin(), levels.end(), [](double n) {
             return !(n > 0 && n < 1);
         }))
-        return QStringLiteral(
+        return QCoreApplication::translate(
+            "RayVolume",
             "Enter between 1 and 12 isovalues between zero and one.");
     std::sort(levels.begin(), levels.end());
     levels.erase(std::unique(levels.begin(), levels.end()), levels.end());
