@@ -1,7 +1,9 @@
 #include "script.h"
+#include "scripting/api_rpc.h"
 #include "scripting/schema_builder.h"
 
 #include <QDebug>
+#include <QCoreApplication>
 #include <QDir>
 #include <QDirIterator>
 #include <QFileInfo>
@@ -15,8 +17,10 @@
 #include <QUrl>
 
 #include "modules/database_module.h"
+#include "modules/flux_module.h"
 #include "modules/simulation_module.h"
 
+#include <algorithm>
 #include <cmath>
 #include <initializer_list>
 #include <limits>
@@ -478,7 +482,7 @@ QJsonValue config_value(QJsonObject const&             config,
         }
     }
 
-    return { };
+    return QJsonValue(QJsonValue::Undefined);
 }
 
 bool json_bool(QJsonValue const& value, bool fallback) {
@@ -498,7 +502,10 @@ runner_from_value(QJsonValue const&                 value,
     if (value.isUndefined()) return std::nullopt;
 
     if (value.isDouble()) {
-        return static_cast<App::SimulationModule::Runner>(value.toInt());
+        const auto number = value.toInt(-1);
+        if (number < App::SimulationModule::CPU || number > App::SimulationModule::GPU)
+            return std::nullopt;
+        return static_cast<App::SimulationModule::Runner>(number);
     }
 
     auto key = normalize_config_key(value.toString());
@@ -639,6 +646,43 @@ bool ScriptSimulationInterface::start(QJsonObject config) {
     if (!m_simulation || m_simulation->is_running()) return false;
     if (!m_simulation->current_database()) return false;
 
+    const auto runner_value = config_value(config, { "runner", "runner_name" });
+    auto selected = runner_from_value(runner_value, m_simulation->runners());
+    if (!runner_value.isUndefined() && !selected) return false;
+    const auto index = config.value("runner_index");
+    if (!index.isUndefined()) {
+        const int row = index.toInt(-1);
+        if (row < 0 || row >= m_simulation->runners()->rowCount()) return false;
+        selected = m_simulation->runners()->runner_at(row);
+    }
+    if (selected) {
+        auto const& available = m_simulation->runners()->vector();
+        if (std::none_of(available.begin(),
+                         available.end(),
+                         [selected](auto const& record) {
+                             return record.runner == *selected;
+                         }))
+            return false;
+    }
+    const auto valid_uint =
+        [](QJsonValue value, double minimum, double maximum) {
+            if (value.isUndefined()) return true;
+            const double n = value.toDouble(-1);
+            return n >= minimum && n <= maximum && std::trunc(n) == n;
+        };
+    const auto limit = m_simulation->ray_count_limit();
+    if (!valid_uint(config_value(config, { "ray_count", "rays" }), 1, limit) ||
+        !valid_uint(
+            config_value(config, { "max_ray_count", "max_rays_traced" }),
+            1,
+            limit) ||
+        !valid_uint(config_value(config, { "max_threads", "threads" }),
+                    1,
+                    UINT32_MAX) ||
+        !valid_uint(
+            config_value(config, { "seed_value", "seed" }), 0, UINT32_MAX))
+        return false;
+
     auto old_runner         = m_simulation->runner();
     auto old_ray_count      = m_simulation->ray_count();
     auto old_max_ray_count  = m_simulation->max_ray_count();
@@ -648,19 +692,7 @@ bool ScriptSimulationInterface::start(QJsonObject config) {
     auto old_optical_errors = m_simulation->optical_errors();
     auto old_point_focus    = m_simulation->point_focus_system();
 
-    if (auto runner =
-            runner_from_value(config_value(config,
-                                           { QStringLiteral("runner"),
-                                             QStringLiteral("runner_name") }),
-                              m_simulation->runners())) {
-        m_simulation->set_runner(*runner);
-    }
-
-    if (auto value = config_value(config, { QStringLiteral("runner_index") });
-        !value.isUndefined()) {
-        m_simulation->set_runner(
-            m_simulation->runners()->runner_at(value.toInt()));
-    }
+    if (selected) m_simulation->set_runner(*selected);
 
     m_simulation->set_ray_count(json_uint(
         config_value(config,
@@ -707,6 +739,86 @@ bool ScriptSimulationInterface::start(QJsonObject config) {
     m_simulation->set_point_focus_system(old_point_focus);
 
     return started;
+}
+
+QJsonArray ScriptSimulationInterface::list_runners() {
+    QJsonArray runners;
+    if (m_simulation) {
+        for (auto const& runner : m_simulation->runners()->vector()) {
+            runners.append(
+                QJsonObject { { "name", runner.name },
+                              { "id", static_cast<int>(runner.runner) } });
+        }
+    }
+    return runners;
+}
+
+QJsonObject ScriptSimulationInterface::status() {
+    if (!m_simulation) return { };
+    const auto result = m_simulation->current_result();
+    return {
+        { "running", m_simulation->is_running() },
+        { "progress", m_simulation->progress() },
+        { "stage", m_simulation->current_stage() },
+        { "elapsed_seconds", m_simulation->elapsed_seconds() },
+        { "runner", static_cast<int>(m_simulation->runner()) },
+        { "last_run_runner", m_simulation->last_run_runner() },
+        { "last_run_status", m_simulation->last_run_status() },
+        { "last_run_error", m_simulation->last_run_error() },
+        { "last_run_result_id", m_simulation->last_run_result_id() },
+        { "result_id",
+          result ? result->id.toString(QUuid::WithoutBraces) : QString { } },
+    };
+}
+
+QJsonArray ScriptSimulationInterface::list_results() {
+    QJsonArray results;
+    if (!m_simulation) return results;
+    for (auto const& row : m_simulation->results()->vector()) {
+        if (!row.result) continue;
+        results.append(QJsonObject {
+            { "id", row.result->id.toString(QUuid::WithoutBraces) },
+            { "name", row.name },
+            { "ray_count", static_cast<qint64>(row.ray_count) },
+            { "sun_ray_count", static_cast<qint64>(row.result->sun_ray_count) },
+            { "max_rays_reached", row.result->max_rays_reached },
+            { "flux_map_count",
+              static_cast<qint64>(row.result->flux_maps.size()) },
+        });
+    }
+    return results;
+}
+
+bool ScriptSimulationInterface::select_result(QString result_id) {
+    if (!m_simulation || m_simulation->is_running()) return false;
+    for (int i = 0; i < m_simulation->results()->rowCount(); ++i) {
+        auto result = m_simulation->results()->result_at(i);
+        if (result && result->id == QUuid(result_id)) {
+            m_simulation->select_result(i);
+            return true;
+        }
+    }
+    return false;
+}
+
+bool ScriptSimulationInterface::cancel() {
+    if (!m_simulation || !m_simulation->is_running()) return false;
+    m_simulation->cancel();
+    return true;
+}
+
+QJsonArray ScriptSceneInterface::list() {
+    QJsonArray scenes;
+    if (!m_databases) return scenes;
+    for (int i = 0; i < m_databases->rowCount(); ++i) {
+        auto* row = m_databases->get_at(i);
+        if (!row || !row->database) continue;
+        scenes.append(QJsonObject {
+            { "index", i },
+            { "name", row->database->name() },
+            { "current", row->database == m_databases->current_database() } });
+    }
+    return scenes;
 }
 
 ScriptSceneInterface::ScriptSceneInterface(
@@ -789,14 +901,246 @@ static QStringList get_builtin_scripts() {
     return files;
 }
 
+ScriptFluxInterface::ScriptFluxInterface(App::FluxModule* flux,
+                                         QString          working_directory,
+                                         QObject*         parent)
+    : QObject(parent),
+      m_flux(flux),
+      m_working_directory(std::move(working_directory)) { }
+
+QJsonObject ScriptFluxInterface::generate(QJsonObject config) {
+    const auto error = [](QString message) {
+        return QJsonObject { { "error", message } };
+    };
+    const auto result = m_flux ? m_flux->result() : nullptr;
+    if (!result || !result->database)
+        return error("No selected simulation result");
+    if (config.contains("result_id") &&
+        QUuid(config.value("result_id").toString()) != result->id)
+        return error("Result selection changed");
+    const auto n = config.value("element_id").toDouble(-1);
+    if (n < 0 || n > UINT32_MAX || std::trunc(n) != n)
+        return error("Invalid element ID");
+    const Data::Entity entity { static_cast<entt::entity>(
+        static_cast<uint32_t>(n)) };
+    if (!result->database->valid(entity))
+        return error("Invalid element in the selected result");
+
+    Analysis::FluxMapBakeOptions opts;
+    const int                    width  = config.value("width").toInt(1024);
+    const int                    height = config.value("height").toInt(width);
+    const int    smoothing = config.value("smoothing_radius").toInt(2);
+    const int    detail    = config.value("surface_detail").toInt(2);
+    const double dni       = config.value("dni").toDouble(1000.0);
+    if (width < 1 || width > 4096 || height < 1 || height > 4096 ||
+        smoothing < 0 || smoothing > 8 || detail < 1 || detail > 16 ||
+        !std::isfinite(dni) || dni < 0)
+        return error("Invalid flux map dimensions or settings");
+    opts.image_resolution = { static_cast<unsigned>(width),
+                              static_cast<unsigned>(height) };
+    opts.surface_detail   = detail;
+    opts.smoothing_radius = smoothing;
+    opts.dni              = dni;
+    opts.color_map_id     = config.value("color_map_id").toString("classic");
+    opts.include_direct_sun_rays =
+        config.value("include_direct_sun_rays").toBool(true);
+    opts.terminal_interactions_only =
+        config.value("terminal_interactions_only").toBool(false);
+    const auto mode = config.value("contribution_mode").toString("all");
+    if (mode == "immediately_from")
+        opts.contribution_mode = Analysis::FluxContribution::ImmediatelyFrom;
+    else if (mode == "from")
+        opts.contribution_mode = Analysis::FluxContribution::From;
+    else if (mode != "all")
+        return error("Invalid contribution mode");
+    if (opts.contribution_mode != Analysis::FluxContribution::All) {
+        opts.include_direct_sun_rays = false;
+        for (const auto id : config.value("upstream_elements").toArray()) {
+            const auto n = id.toDouble(-1);
+            if (n < 0 || n > UINT32_MAX || std::trunc(n) != n)
+                return error("Invalid upstream element ID");
+            Data::Entity upstream { static_cast<entt::entity>(
+                static_cast<uint32_t>(n)) };
+            if (!result->database->valid(upstream))
+                return error("Invalid upstream element");
+            if (!opts.upstream_elements.contains(upstream))
+                opts.upstream_elements.append(upstream);
+        }
+        if (opts.upstream_elements.isEmpty())
+            return error("Select upstream elements");
+    }
+    auto id = m_flux->generate(entity, std::move(opts));
+    if (!id) return error("Could not start map generation for this element");
+    return { { "map_id", QString::number(id) },
+             { "result_id", result->id.toString(QUuid::WithoutBraces) } };
+}
+
+QJsonObject ScriptFluxInterface::list_elements(QJsonObject filter) {
+    const auto result = m_flux ? m_flux->result() : nullptr;
+    if (!result || !result->database)
+        return { { "error", "No selected simulation result" } };
+    // The result owns an immutable snapshot with a separate entity ID space.
+    ScriptDBInterface db(const_cast<Data::Database*>(result->database.get()));
+    auto              summary  = db.get_elements(filter);
+    auto              elements = summary.value("elements").toArray();
+    for (int i = 0; i < elements.size(); ++i) {
+        auto       entry  = elements[i].toObject();
+        auto       entity = db.entity_from_id(entry.value("id"));
+        const auto hit    = result->entity_to_ray_ids.find(entity.value);
+        entry.insert("ray_count",
+                     hit == result->entity_to_ray_ids.end()
+                         ? qint64(0)
+                         : static_cast<qint64>(hit->second.size()));
+        elements[i] = entry;
+    }
+    summary.insert("elements", elements);
+    summary.insert("result_id", result->id.toString(QUuid::WithoutBraces));
+    return summary;
+}
+
+QJsonObject ScriptFluxInterface::get_stats(QString map_id) {
+    const auto result = m_flux ? m_flux->result() : nullptr;
+    if (!result) return { { "error", "No selected simulation result" } };
+    bool       ok = false;
+    const auto id = map_id.toULongLong(&ok);
+    if (!ok || !id) return { { "error", "Invalid map ID" } };
+    const auto entry = result->flux_maps.find(id);
+    if (entry != result->flux_maps.end() && entry->second.artifact) {
+        const auto& artifact   = *entry->second.artifact;
+        const auto& stats      = artifact.data.stats;
+        const auto& generation = artifact.generation;
+        QJsonArray  upstream;
+        for (auto entity : generation.upstream_elements)
+            upstream.append(
+                static_cast<qint64>(entt::to_integral(entity.value)));
+        return {
+            { "map_id", map_id },
+            { "result_id", result->id.toString(QUuid::WithoutBraces) },
+            { "status", "complete" },
+            { "name", m_flux->computed_maps_model()->name_of_map(id) },
+            { "element_id",
+              static_cast<qint64>(
+                  entt::to_integral(entry->second.entity.value)) },
+            { "dni", generation.dni },
+            { "width", generation.image_resolution.width() },
+            { "height", generation.image_resolution.height() },
+            { "surface_detail",
+              static_cast<qint64>(generation.surface_detail) },
+            { "smoothing_radius",
+              static_cast<qint64>(generation.smoothing_radius) },
+            { "color_map_id", generation.color_map_id },
+            { "include_direct_sun_rays", generation.include_direct_sun_rays },
+            { "terminal_interactions_only",
+              generation.terminal_interactions_only },
+            { "contribution_mode",
+              generation.contribution_mode == Analysis::FluxContribution::All
+                  ? "all"
+              : generation.contribution_mode ==
+                      Analysis::FluxContribution::ImmediatelyFrom
+                  ? "immediately_from"
+                  : "from" },
+            { "upstream_elements", upstream },
+            { "source_ray_count", static_cast<qint64>(stats.source_ray_count) },
+            { "plotted_ray_count",
+              static_cast<qint64>(stats.plotted_ray_count) },
+            { "power_per_ray", stats.power_per_ray },
+            { "plotted_power", stats.plotted_power },
+            { "peak_flux", stats.peak_flux },
+            { "min_flux", stats.min_flux },
+            { "average_flux", stats.average_flux },
+            { "sigma_flux", stats.sigma_flux },
+            { "uniformity", stats.uniformity },
+            { "peak_flux_uncertainty", stats.peak_flux_uncertainty },
+            { "average_flux_uncertainty", stats.average_flux_uncertainty },
+            { "centroid",
+              QJsonArray { stats.centroid.x(),
+                           stats.centroid.y(),
+                           stats.centroid.z() } },
+            { "local_centroid",
+              QJsonArray { stats.local_centroid.x(),
+                           stats.local_centroid.y(),
+                           stats.local_centroid.z() } },
+        };
+    }
+    for (auto const& pending : m_flux->pending_flux_maps()->vector()) {
+        if (pending.map_id == id)
+            return { { "map_id", map_id },
+                     { "status", "pending" },
+                     { "progress", pending.progress } };
+    }
+    const auto failure = m_flux->pending_flux_maps()->failure(id);
+    return { { "map_id", map_id },
+             { "status", failure.isEmpty() ? "missing" : "failed" },
+             { "error",
+               failure.isEmpty() ? QString("Unknown map") : failure } };
+}
+
+QJsonArray ScriptFluxInterface::list() {
+    QJsonArray maps;
+    const auto result = m_flux ? m_flux->result() : nullptr;
+    if (!result) return maps;
+    for (auto const& [id, record] : result->flux_maps)
+        maps.append(get_stats(QString::number(id)));
+    for (auto const& pending : m_flux->pending_flux_maps()->vector())
+        maps.append(get_stats(QString::number(pending.map_id)));
+    return maps;
+}
+
+bool ScriptFluxInterface::export_map(QString map_id, QString relative_path) {
+    const auto result = m_flux ? m_flux->result() : nullptr;
+    if (!result) return false;
+    const auto entry = result->flux_maps.find(map_id.toULongLong());
+    const auto path =
+        resolve_script_file_path(m_working_directory, relative_path, false);
+    if (path.isEmpty() || entry == result->flux_maps.end() ||
+        !entry->second.artifact)
+        return false;
+    QSaveFile file(path);
+    return file.open(QIODevice::WriteOnly) &&
+           entry->second.artifact->render.bin_map.save(&file, "PNG") &&
+           file.commit();
+}
+
+bool ScriptFluxInterface::rename_map(QString map_id, QString name) {
+    bool ok = false;
+    const auto id = map_id.toULongLong(&ok);
+    return m_flux && ok && id &&
+           m_flux->computed_maps_model()->rename_map(id, name);
+}
+
+bool ScriptFluxInterface::delete_map(QString map_id) {
+    const auto result = m_flux ? m_flux->result() : nullptr;
+    const auto id     = map_id.toULongLong();
+    if (!result || !result->flux_maps.contains(id)) return false;
+    m_flux->delete_map(id);
+    return !result->flux_maps.contains(id);
+}
+
 Script::Script(QObject* parent)
     : QObject { parent },
       m_properties { new ScriptPropertyModel(this) },
       m_position_editor { new ScriptPositionEditor(m_properties, this) } {
     connect(this, &Script::code_changed, this, &Script::parse);
 
+    m_rpc = new ApiRpcServer(this);
     set_working_directory(QDir::homePath());
     set_builtin_scripts(get_builtin_scripts());
+    connect(this, &Script::runStarted, this, [this](QString source) {
+        m_last_run        = { { "source", source }, { "running", true } };
+        m_last_run_output = { };
+    });
+    connect(this, &Script::logged, this, [this](int level, QString message) {
+        m_last_run_output.append(
+            QJsonObject { { "level", level }, { "message", message } });
+    });
+    connect(
+        this, &Script::runDiagnostic, this, [this](int line, QString stack) {
+            m_last_run.insert("line", line);
+            m_last_run.insert("stack", stack);
+        });
+    connect(this, &Script::runCompleted, this, [this] {
+        m_last_run.insert("running", false);
+    });
 }
 
 void Script::set_database(SolTrace::GUI::Data::Database* db) {
@@ -806,20 +1150,20 @@ void Script::set_database(SolTrace::GUI::Data::Database* db) {
 }
 
 void Script::set_services(App::DatabaseModule*   databases,
-                          App::SimulationModule* simulation) {
+                          App::SimulationModule* simulation, App::FluxModule* flux) {
+    m_flux = flux;
     m_databases  = databases;
     m_simulation = simulation;
 }
 
-bool Script::parse() {
-    m_position_editor->end();
+namespace {
 
-    QStringList             errors;
-    QVector<ScriptProperty> properties;
-    QString                 title;
-    QStringList             descriptions;
-
-    auto header = first_comment_block(code());
+void parse_script_header(QString const&          source,
+                         QStringList&            errors,
+                         QVector<ScriptProperty>& properties,
+                         QString&                title,
+                         QStringList&            descriptions) {
+    auto header = first_comment_block(source);
     if (!header.error.isEmpty()) { errors << header.error; }
 
     auto const json_header   = header.text.trimmed().startsWith('{');
@@ -831,10 +1175,10 @@ bool Script::parse() {
         auto            document =
             QJsonDocument::fromJson(header.text.toUtf8(), &parse_error);
         if (parse_error.error != QJsonParseError::NoError) {
-            errors << QStringLiteral("Invalid JSON header: %1")
+            errors << Script::tr("Invalid JSON header: %1")
                           .arg(parse_error.errorString());
         } else if (!document.isObject()) {
-            errors << QStringLiteral("JSON header must contain an object");
+            errors << Script::tr("JSON header must contain an object");
         } else {
             auto const manifest = document.object();
 
@@ -849,7 +1193,7 @@ bool Script::parse() {
             auto const title_value = manifest.value(QStringLiteral("title"));
             if (!title_value.isString() ||
                 title_value.toString().trimmed().isEmpty()) {
-                errors << QStringLiteral("JSON header requires a title");
+                errors << Script::tr("JSON header requires a title");
             } else {
                 title     = title_value.toString().trimmed();
                 saw_title = true;
@@ -892,10 +1236,10 @@ bool Script::parse() {
                                               ? QStringLiteral("<unknown>")
                                               : property.identifier;
                     if (!property.error.isEmpty()) {
-                        errors << QStringLiteral("Parameter %1: %2")
+                        errors << Script::tr("Parameter %1: %2")
                                       .arg(label, property.error);
                     } else if (identifiers.contains(property.identifier)) {
-                        errors << QStringLiteral("Duplicate parameter id: %1")
+                        errors << Script::tr("Duplicate parameter id: %1")
                                       .arg(property.identifier);
                     } else {
                         identifiers.insert(property.identifier);
@@ -957,6 +1301,18 @@ bool Script::parse() {
     if (!saw_title && errors.isEmpty()) {
         errors << "Header must include TITLE";
     }
+}
+
+} // namespace
+
+bool Script::parse() {
+    m_position_editor->end();
+
+    QStringList             errors;
+    QVector<ScriptProperty> properties;
+    QString                 title;
+    QStringList             descriptions;
+    parse_script_header(code(), errors, properties, title, descriptions);
 
     set_title(title);
     set_description(descriptions.join('\n'));
@@ -969,9 +1325,11 @@ bool Script::parse() {
 
 void Script::run() {
     qDebug() << Q_FUNC_INFO;
+    const auto script_code = code();
+    emit runStarted(script_code);
 
     if (!m_database) {
-        auto message = QStringLiteral("No database available.");
+        auto message = tr("No database available.");
         qCritical().noquote() << "[Script]" << message;
         emit logged((int)ScriptLogLevel::Error, message);
         qDebug() << Q_FUNC_INFO << "No db.";
@@ -979,11 +1337,11 @@ void Script::run() {
         return;
     }
 
-    auto header = first_comment_block(code());
-    auto source = looks_like_legacy_function_script(code(), header.body_start)
-                      ? code()
+    auto header = first_comment_block(script_code);
+    auto source = looks_like_legacy_function_script(script_code, header.body_start)
+                      ? script_code
                       : script_function(
-                            code(), header.body_start, m_properties->vector());
+                            script_code, header.body_start, m_properties->vector());
 
     QVector<QJsonValue> arguments;
     arguments.reserve(m_properties->rowCount());
@@ -1042,7 +1400,7 @@ void Script::run() {
         }
     }
 
-    ScriptExecutor::execute(
+    const auto result = ScriptExecutor::execute(
         ScriptExecutionRequest {
             .source            = source,
             .source_name       = title(),
@@ -1058,11 +1416,19 @@ void Script::run() {
                 [this](QObject* parent) {
                     return new ScriptSimulationInterface(m_simulation, parent);
                 },
+            .flux_api_factory = [this](QObject* parent) {
+                return new ScriptFluxInterface(m_flux, working_directory(), parent);
+            },
         },
         [this](ScriptLogLevel level, QString const& message) {
             emit logged(static_cast<int>(level), message);
         });
 
+    if (!result.success && (result.line > 0 || !result.stack.isEmpty())) {
+        // The generated wrapper adds a closing line after the script's body.
+        const auto last_line = script_code.count(QLatin1Char('\n')) + 1;
+        emit runDiagnostic(std::min<qsizetype>(result.line, last_line), result.stack);
+    }
     emit runCompleted();
 }
 
@@ -1070,9 +1436,75 @@ void Script::notify_error(QString message) {
     emit notify(Support::ANotification::error(std::move(message)));
 }
 
+QJsonObject Script::last_run() const {
+    auto snapshot = m_last_run;
+    snapshot.insert("output", m_last_run_output);
+    return snapshot;
+}
+
+bool Script::start_rpc(bool writable) {
+    set_rpc_connection(m_rpc->start(writable));
+    return !rpc_connection().isEmpty();
+}
+
+void Script::stop_rpc() {
+    m_rpc->stop();
+    set_rpc_connection({ });
+}
+
+QString Script::mcp_executable() const {
+#ifdef SOLTRACE_HAS_MCP
+#    ifdef Q_OS_WIN
+    const auto name = QStringLiteral("soltrace-mcp.exe");
+#    else
+    const auto name = QStringLiteral("soltrace-mcp");
+#    endif
+    const auto path =
+        QDir(QCoreApplication::applicationDirPath()).filePath(name);
+    return QFileInfo(path).isExecutable() ? path : QString { };
+#else
+    return { };
+#endif
+}
+
 QString Script::api_markdown() {
     ScriptDBInterface api(m_database);
     return SchemaBuilder::build_markdown(&api);
+}
+
+QVariantList Script::api_reference() {
+    ScriptDBInterface api(m_database);
+    return SchemaBuilder::build_reference(&api);
+}
+
+int Script::header_length(QString const& source) const {
+    const auto header = first_comment_block(source);
+    if (header.body_start == 0 && source.startsWith(QLatin1String("/*"))) return -1;
+    return static_cast<int>(header.body_start);
+}
+
+QString Script::header_json(QString const& source) const {
+    const auto header = first_comment_block(source);
+    if (!header.error.isEmpty() || !header.text.trimmed().startsWith('{')) {
+        return { };
+    }
+    const auto document = QJsonDocument::fromJson(header.text.toUtf8());
+    return document.isObject() ? header.text : QString { };
+}
+
+QStringList Script::header_errors(QString const& source) const {
+    QStringList errors;
+    QVector<ScriptProperty> properties;
+    QString title;
+    QStringList descriptions;
+    parse_script_header(source, errors, properties, title, descriptions);
+    return errors;
+}
+
+QString Script::parameter_error(QString const& json) const {
+    const auto document = QJsonDocument::fromJson(json.toUtf8());
+    if (!document.isObject()) return tr("Invalid parameter definition.");
+    return parse_json_property(document.object()).error;
 }
 
 bool Script::save_to(QUrl path, QString code) {

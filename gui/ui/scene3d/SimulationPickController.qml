@@ -113,78 +113,52 @@ QtObject {
         App.materials.current_geometry = entity
     }
 
-    function selectFluxElementFromResultView(mx, my) {
+    function resultElementAt(mx, my) {
         const result = view.pick(mx, my)
-        var object = result.objectHit
+        const object = result.objectHit
         if (!object) {
-            tracePick("flux element pick miss")
-            returnToCameraModeIfOneShot()
-            return
+            tracePick("result element pick miss")
+            return null
         }
 
-        var elementEntity
         if (object.objectName === "flux_map_geometry") {
-            elementEntity = object.flux_entity
-            tracePick("flux map pick -> " + entityString(elementEntity))
-        } else if (object.instancing) {
-            const index = result.instanceIndex
-            if (index < 0) {
-                tracePick("flux element pick failed: invalid instanceIndex=" + index)
-                returnToCameraModeIfOneShot()
-                return
-            }
-
-            elementEntity = object.instancing.at(index)
-            tracePick("flux scene geometry pick -> "
-                      + entityString(elementEntity))
-        } else {
-            tracePick("flux element pick hit unsupported object=" + object)
-            returnToCameraModeIfOneShot()
-            return
+            return object.flux_entity
+        }
+        if (object.instancing && result.instanceIndex >= 0) {
+            return object.instancing.at(result.instanceIndex)
         }
 
-        AppData.flux.select_entity(elementEntity)
-        App.view.workflow_phase = ViewModule.Analyze
-        App.view.left_panel.visible = true
+        tracePick("result element pick hit unsupported object=" + object)
+        return null
+    }
+
+    function selectFluxElementFromResultView(mx, my) {
+        const entity = resultElementAt(mx, my)
+        if (entity && entity.is_valid()) {
+            AppData.flux.select_entity(entity)
+            App.view.workflow_phase = ViewModule.Analyze
+            App.view.left_panel.visible = true
+        }
         returnToCameraModeIfOneShot()
     }
 
     function selectRayFilterElementFromResultView(mx, my) {
-        const result = view.pick(mx, my)
-        var object = result.objectHit
-        if (!object) {
-            tracePick("ray filter element pick miss")
-            returnToCameraModeIfOneShot()
-            return
+        const entity = resultElementAt(mx, my)
+        if (entity && entity.is_valid()) {
+            AppData.intersections.ray_geometry.select_entity_filter(entity)
+            App.view.workflow_phase = ViewModule.Analyze
+            App.view.left_panel.visible = true
         }
-
-        var elementEntity
-        if (object.objectName === "flux_map_geometry") {
-            elementEntity = object.flux_entity
-            tracePick("ray filter flux map pick -> "
-                      + entityString(elementEntity))
-        } else if (object.instancing) {
-            const index = result.instanceIndex
-            if (index < 0) {
-                tracePick("ray filter element pick failed: invalid instanceIndex="
-                          + index)
-                returnToCameraModeIfOneShot()
-                return
-            }
-
-            elementEntity = object.instancing.at(index)
-            tracePick("ray filter scene geometry pick -> "
-                      + entityString(elementEntity))
-        } else {
-            tracePick("ray filter element pick hit unsupported object=" + object)
-            returnToCameraModeIfOneShot()
-            return
-        }
-
-        AppData.intersections.ray_geometry.select_entity_filter(elementEntity)
-        App.view.workflow_phase = ViewModule.Analyze
-        App.view.left_panel.visible = true
         returnToCameraModeIfOneShot()
+    }
+
+    function toggleUpstreamElementFromResultView(mx, my, filters) {
+        const entity = resultElementAt(mx, my)
+        if (!entity || !entity.is_valid()) return
+
+        const alreadySelected = filters.upstream_elements.some(
+                                  selected => selected === entity)
+        filters.set_upstream_selected(entity, !alreadySelected)
     }
 
     function handleScenePick(mx, my, button) {

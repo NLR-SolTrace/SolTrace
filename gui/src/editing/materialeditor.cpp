@@ -16,11 +16,25 @@ MaterialEditor::MaterialEditor(QObject* parent)
       m_front_editor(new OpticalPropertiesObject(false, this)),
       m_interaction_type_model(
           new Support::EnumModel<SD::InteractionType,
-                                 SD::InteractionType::UNKNOWN>(this)),
+                                 SD::InteractionType::UNKNOWN>(
+              this,
+              [](SD::InteractionType value) {
+                  return value == SD::InteractionType::REFLECTION
+                             ? MaterialEditor::tr("Reflection")
+                             : MaterialEditor::tr("Refraction");
+              })),
       m_distribution_type_model(
           new DistributionModel(this, [](SD::DistributionType value) {
-              if (value == SD::DistributionType::NONE) {
+              switch (value) {
+              case SD::DistributionType::NONE:
                   return MaterialEditor::tr("No errors");
+              case SD::DistributionType::GAUSSIAN:
+                  return MaterialEditor::tr("Gaussian");
+              case SD::DistributionType::PILLBOX:
+                  return MaterialEditor::tr("Pillbox");
+              case SD::DistributionType::DIFFUSE:
+                  return MaterialEditor::tr("Diffuse");
+              default: break;
               }
 
               return DistributionModel::default_display_name(value);

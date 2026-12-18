@@ -468,7 +468,7 @@ Item {
 
     Label {
         color: Material.color(Material.Yellow)
-        text : "σ<sub>slope</sub>"
+        text : qsTr("σ<sub>slope</sub>")
         textFormat: Label.RichText
 
         x: parent.slope_error_placement.x - width
@@ -480,7 +480,7 @@ Item {
 
     Label {
         color: Material.color(Material.Pink)
-        text : "σ<sub>spec</sub>"
+        text : qsTr("σ<sub>spec</sub>")
         textFormat: Label.RichText
 
         x: parent.spec_error_placement.x

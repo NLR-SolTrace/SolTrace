@@ -78,10 +78,11 @@ configure_file(
 )
 
 find_package(Qt6 6.11 REQUIRED COMPONENTS
-    Core Gui Qml Quick Quick3D Widgets Graphs Concurrent LinguistTools
+    Core Gui Qml Quick Quick3D Widgets Graphs Concurrent Network LinguistTools
 )
 find_package(Python3 REQUIRED COMPONENTS Interpreter)
 
+# May not be required anymore. Check on this.
 set(QT_QML_GENERATE_QMLLS_INI ON)
 
 qt_standard_project_setup(REQUIRES 6.11)
@@ -246,12 +247,18 @@ qt_add_qml_module(SolTrace
 )
 
 set(SOLTRACE_TRANSLATION_FILES
+    translations/soltrace_de.ts
     translations/soltrace_es.ts
 )
 
 add_custom_target(SolTraceTranslationSources
     SOURCES
         ${SOLTRACE_QML_FILES}
+        ${SOLTRACE_CPP_FILES}
+        src/main.cpp
+)
+set_property(TARGET SolTraceTranslationSources PROPERTY INCLUDE_DIRECTORIES
+    "${CMAKE_CURRENT_SOURCE_DIR}/src"
 )
 
 qt_add_translations(SolTrace
@@ -261,35 +268,27 @@ qt_add_translations(SolTrace
         ${SOLTRACE_TRANSLATION_FILES}
     RESOURCE_PREFIX "/i18n"
     LUPDATE_TARGET SolTrace_update_translations
-    LUPDATE_OPTIONS -extensions qml
+    LUPDATE_OPTIONS -extensions qml,cpp,h
     LRELEASE_TARGET SolTrace_release_translations
 )
 
-# Add examples folder
+# Keep the build's example directory in sync even when only assets change.
 if(APPLE)
-    # Copies into .app/Contents/Resources/examples
-    set(EXAMPLES_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/assets/examples")
-    file(GLOB_RECURSE EXAMPLE_FILES "${EXAMPLES_ROOT}/*")
-    list(FILTER EXAMPLE_FILES EXCLUDE REGEX "/\\.DS_Store$")
-    foreach(EXAMPLE_FILE ${EXAMPLE_FILES})
-        file(RELATIVE_PATH EXAMPLE_REL "${EXAMPLES_ROOT}" "${EXAMPLE_FILE}")
-        get_filename_component(EXAMPLE_REL_DIR "${EXAMPLE_REL}" DIRECTORY)
-        if(EXAMPLE_REL_DIR)
-            set(EXAMPLE_DEST "Resources/examples/${EXAMPLE_REL_DIR}")
-        else()
-            set(EXAMPLE_DEST "Resources/examples")
-        endif()
-        set_source_files_properties("${EXAMPLE_FILE}" PROPERTIES
-            MACOSX_PACKAGE_LOCATION "${EXAMPLE_DEST}")
-    endforeach()
-    target_sources(SolTrace PRIVATE ${EXAMPLE_FILES})
+    set(EXAMPLE_DEST "$<TARGET_BUNDLE_CONTENT_DIR:SolTrace>/Resources/examples")
 else()
-    # Copies alongside the binary
-    add_custom_command(TARGET SolTrace POST_BUILD
-        COMMAND ${CMAKE_COMMAND} -E copy_directory
-        "${CMAKE_CURRENT_SOURCE_DIR}/assets/examples"
-        "$<TARGET_FILE_DIR:SolTrace>/examples")
+    set(EXAMPLE_DEST "$<TARGET_FILE_DIR:SolTrace>/examples")
 endif()
+cmake_policy(PUSH)
+# These directory expressions must not make the sync target depend on SolTrace.
+cmake_policy(SET CMP0112 NEW)
+add_custom_target(SolTraceExamples
+    COMMAND ${CMAKE_COMMAND}
+        "-DEXAMPLES_SOURCE=${CMAKE_CURRENT_SOURCE_DIR}/assets/examples"
+        "-DEXAMPLES_DEST=${EXAMPLE_DEST}"
+        -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/SyncExamples.cmake"
+    VERBATIM)
+cmake_policy(POP)
+add_dependencies(SolTrace SolTraceExamples)
 
 CPMAddPackage(
     NAME EnTT
@@ -351,6 +350,7 @@ target_include_directories(SolTrace
         ${CMAKE_CURRENT_SOURCE_DIR}/src/data
         ${CMAKE_CURRENT_SOURCE_DIR}/src/modules
         ${CMAKE_CURRENT_SOURCE_DIR}/src/modules/sun
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/scripting
         ${CMAKE_CURRENT_BINARY_DIR}/generated
         ../coretrace/simulation_data
         ../coretrace/simulation_results
@@ -387,6 +387,7 @@ target_link_libraries(SolTrace
         Qt6::Widgets
         Qt6::Graphs
         Qt6::Concurrent
+        Qt6::Network
         simdata
         simresult
         native_runner
@@ -403,6 +404,32 @@ if(SOLTRACE_EMSCRIPTEN_PTHREADS)
 endif()
 
 include(GNUInstallDirs)
+
+if(SOLTRACE_BUILD_MCP)
+    if(EMSCRIPTEN)
+        message(FATAL_ERROR "The MCP companion requires a native desktop build")
+    endif()
+
+    find_program(SOLTRACE_CARGO_EXECUTABLE cargo REQUIRED)
+    set(mcp_manifest "${CMAKE_CURRENT_SOURCE_DIR}/../mcp-sidecar/Cargo.toml")
+    set(mcp_target_dir "${CMAKE_CURRENT_BINARY_DIR}/mcp-target")
+    set(mcp_binary "${mcp_target_dir}/release/soltrace-mcp${CMAKE_EXECUTABLE_SUFFIX}")
+    add_custom_target(soltrace_mcp ALL
+        COMMAND "${SOLTRACE_CARGO_EXECUTABLE}" build --release --locked
+                --manifest-path "${mcp_manifest}" --target-dir "${mcp_target_dir}"
+        COMMAND "${CMAKE_COMMAND}" -E make_directory "$<TARGET_FILE_DIR:SolTrace>"
+        COMMAND "${CMAKE_COMMAND}" -E copy_if_different "${mcp_binary}" "$<TARGET_FILE_DIR:SolTrace>"
+        BYPRODUCTS "${mcp_binary}"
+        VERBATIM)
+    add_dependencies(SolTrace soltrace_mcp)
+    target_compile_definitions(SolTrace PRIVATE SOLTRACE_HAS_MCP)
+    if(APPLE)
+        install(PROGRAMS "${mcp_binary}" DESTINATION "SolTrace.app/Contents/MacOS")
+    else()
+        install(PROGRAMS "${mcp_binary}" DESTINATION "${CMAKE_INSTALL_BINDIR}")
+    endif()
+endif()
+
 install(TARGETS SolTrace
     BUNDLE DESTINATION .
     LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}

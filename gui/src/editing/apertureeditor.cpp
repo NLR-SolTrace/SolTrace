@@ -1,5 +1,4 @@
 #include "apertureeditor.h"
-#include "support/enummodel.h"
 
 #include <magic_enum/magic_enum.hpp>
 
@@ -19,17 +18,17 @@ QVector<ApertureParameter> make_parameters_for(SD::ApertureType type) {
     case SolTrace::Data::ANNULUS:
         ret = {
             {
-                .name    = "Inner radius",
+                .name    = ApertureParameterModel::tr("Inner radius"),
                 .content = 0.0,
                 .min     = 0.0,
             },
             {
-                .name    = "Outer radius",
+                .name    = ApertureParameterModel::tr("Outer radius"),
                 .content = 1.0,
                 .min     = 0.0,
             },
             {
-                .name    = "Arc angle",
+                .name    = ApertureParameterModel::tr("Arc angle"),
                 .content = 2 * M_PI,
                 .min     = 0.0,
                 .max     = 2 * M_PI,
@@ -40,7 +39,7 @@ QVector<ApertureParameter> make_parameters_for(SD::ApertureType type) {
     case SolTrace::Data::CIRCLE:
         ret = {
             {
-                .name    = "Diameter",
+                .name    = ApertureParameterModel::tr("Diameter"),
                 .content = 1.0,
                 .min     = 0.0,
             },
@@ -49,7 +48,7 @@ QVector<ApertureParameter> make_parameters_for(SD::ApertureType type) {
     case SolTrace::Data::HEXAGON:
         ret = {
             {
-                .name    = "Circumscribe diameter",
+                .name    = ApertureParameterModel::tr("Circumscribe diameter"),
                 .content = 1.0,
                 .min     = 0.0,
             },
@@ -58,20 +57,20 @@ QVector<ApertureParameter> make_parameters_for(SD::ApertureType type) {
     case SolTrace::Data::RECTANGLE:
         ret = {
             {
-                .name    = "Lower-left corner (x)",
+                .name    = ApertureParameterModel::tr("Lower-left corner (x)"),
                 .content = -0.5,
             },
             {
-                .name    = "Lower-left corner (y)",
+                .name    = ApertureParameterModel::tr("Lower-left corner (y)"),
                 .content = -0.5,
             },
             {
-                .name    = "Size (x)",
+                .name    = ApertureParameterModel::tr("Size (x)"),
                 .content = 1.0,
                 .min     = 0.0,
             },
             {
-                .name    = "Size (y)",
+                .name    = ApertureParameterModel::tr("Size (y)"),
                 .content = 1.0,
                 .min     = 0.0,
             },
@@ -80,7 +79,7 @@ QVector<ApertureParameter> make_parameters_for(SD::ApertureType type) {
     case SolTrace::Data::EQUILATERAL_TRIANGLE:
         ret = {
             {
-                .name    = "Circumscribe diameter",
+                .name    = ApertureParameterModel::tr("Circumscribe diameter"),
                 .content = 1.0,
                 .min     = 0.0,
             },
@@ -93,27 +92,27 @@ QVector<ApertureParameter> make_parameters_for(SD::ApertureType type) {
     case SolTrace::Data::IRREGULAR_TRIANGLE:
         ret = {
             {
-                .name    = "Point 1 (x)",
+                .name    = ApertureParameterModel::tr("Point 1 (x)"),
                 .content = 0.0,
             },
             {
-                .name    = "Point 1 (y)",
+                .name    = ApertureParameterModel::tr("Point 1 (y)"),
                 .content = 1.0,
             },
             {
-                .name    = "Point 2 (x)",
+                .name    = ApertureParameterModel::tr("Point 2 (x)"),
                 .content = 0.0,
             },
             {
-                .name    = "Point 2 (y)",
+                .name    = ApertureParameterModel::tr("Point 2 (y)"),
                 .content = 0.0,
             },
             {
-                .name    = "Point 3 (x)",
+                .name    = ApertureParameterModel::tr("Point 3 (x)"),
                 .content = 1.0,
             },
             {
-                .name    = "Point 3 (y)",
+                .name    = ApertureParameterModel::tr("Point 3 (y)"),
                 .content = 0.0,
             },
         };
@@ -121,35 +120,35 @@ QVector<ApertureParameter> make_parameters_for(SD::ApertureType type) {
     case SolTrace::Data::IRREGULAR_QUADRILATERAL:
         ret = {
             {
-                .name    = "Point 1 (x)",
+                .name    = ApertureParameterModel::tr("Point 1 (x)"),
                 .content = -1.0,
             },
             {
-                .name    = "Point 1 (y)",
+                .name    = ApertureParameterModel::tr("Point 1 (y)"),
                 .content = -1.0,
             },
             {
-                .name    = "Point 2 (x)",
+                .name    = ApertureParameterModel::tr("Point 2 (x)"),
                 .content = -1.0,
             },
             {
-                .name    = "Point 2 (y)",
+                .name    = ApertureParameterModel::tr("Point 2 (y)"),
                 .content = 1.0,
             },
             {
-                .name    = "Point 3 (x)",
+                .name    = ApertureParameterModel::tr("Point 3 (x)"),
                 .content = 1.0,
             },
             {
-                .name    = "Point 3 (y)",
+                .name    = ApertureParameterModel::tr("Point 3 (y)"),
                 .content = 1.0,
             },
             {
-                .name    = "Point 4 (x)",
+                .name    = ApertureParameterModel::tr("Point 4 (x)"),
                 .content = 1.0,
             },
             {
-                .name    = "Point 4 (y)",
+                .name    = ApertureParameterModel::tr("Point 4 (y)"),
                 .content = -1.0,
             },
         };
@@ -184,11 +183,26 @@ ApertureTypeModel::ApertureTypeModel(QObject* parent)
 void ApertureTypeModel::set_for_surface(SD::SurfaceType surface_type) {
     QVector<ApertureTypeRecord> records;
 
+    const auto display_name = [](SD::ApertureType type) -> QString {
+        switch (type) {
+        case SD::ANNULUS: return tr("Annulus");
+        case SD::CIRCLE: return tr("Circle");
+        case SD::HEXAGON: return tr("Hexagon");
+        case SD::RECTANGLE: return tr("Rectangle");
+        case SD::EQUILATERAL_TRIANGLE: return tr("Equilateral triangle");
+        case SD::SINGLE_AXIS_CURVATURE_SECTION:
+            return tr("Single axis curvature section");
+        case SD::IRREGULAR_TRIANGLE: return tr("Irregular triangle");
+        case SD::IRREGULAR_QUADRILATERAL: return tr("Irregular quadrilateral");
+        case SD::APERTURE_UNKNOWN: return { };
+        }
+        return { };
+    };
+
     for (auto type :
          ApertureParameterModel::valid_apertures_for_surf(surface_type)) {
         records.push_back({
-            .name = Support::EnumModel<SD::ApertureType>::default_display_name(
-                type),
+            .name  = display_name(type),
             .value = static_cast<qint32>(type),
         });
     }

@@ -8,11 +8,13 @@
 
 #include <QObject>
 #include <QStringList>
+#include <QVariantList>
 #include <QVector3D>
 
 namespace SolTrace::GUI::App {
 class DatabaseModule;
 class SimulationModule;
+class FluxModule;
 } // namespace SolTrace::GUI::App
 
 namespace SolTrace::GUI::Scripting {
@@ -126,7 +128,12 @@ public:
 
 public slots:
     /// Start a simulation using the selected runner and optional config patch.
-    bool start(QJsonObject config = { });
+    bool        start(QJsonObject config = { });
+    QJsonArray  list_runners();
+    QJsonObject status();
+    QJsonArray  list_results();
+    bool        select_result(QString result_id);
+    bool        cancel();
 };
 
 /// Script-facing open-scene controls exposed as `scenes`.
@@ -144,6 +151,8 @@ public:
                                   QObject* parent = nullptr);
 
 public slots:
+    QJsonArray list();
+
     /// Select an open scene by list index.
     bool set_current_index(int index);
 
@@ -159,6 +168,26 @@ public slots:
     /// Export the current scene to JSON relative to the script working
     /// directory.
     bool export_json(QString relative_path);
+};
+
+/// Access result-owned flux maps through the shared analysis backend.
+class ScriptFluxInterface : public QObject {
+    Q_OBJECT
+    QPointer<App::FluxModule> m_flux;
+    QString                   m_working_directory;
+
+public:
+    explicit ScriptFluxInterface(App::FluxModule*,
+                                 QString  working_directory,
+                                 QObject* parent = nullptr);
+public slots:
+    QJsonObject generate(QJsonObject config);
+    QJsonObject list_elements(QJsonObject filter = { });
+    QJsonArray  list();
+    QJsonObject get_stats(QString map_id);
+    bool        export_map(QString map_id, QString relative_path);
+    bool        rename_map(QString map_id, QString name);
+    bool        delete_map(QString map_id);
 };
 
 /// User-authored script plus parsed metadata and execution state.
@@ -240,12 +269,20 @@ public slots:
 /// declarations above and calls the generated function with those arguments.
 /// PROPERTY identifiers are available as normal JavaScript parameters, and the
 /// database script API is available as `db`.
+class ApiRpcServer;
+
 class Script : public QObject {
     Q_OBJECT
 
     QPointer<SolTrace::GUI::Data::Database> m_database;
     QPointer<App::DatabaseModule>           m_databases;
     QPointer<App::SimulationModule>         m_simulation;
+    QPointer<App::FluxModule>               m_flux;
+    QJsonObject                             m_last_run;
+    QJsonArray                              m_last_run_output;
+    friend class ApiRpcServer;
+    ApiRpcServer* m_rpc = nullptr;
+    Q_READONLY_PROPERTY(QString, rpc_connection);
 
     Q_WRITABLE_PROPERTY(QString, code, { });
     Q_READONLY_PROPERTY(QString, title);
@@ -268,7 +305,9 @@ public:
     void set_database(SolTrace::GUI::Data::Database*);
 
     /// Attach app-level services exposed to scripts.
-    void set_services(App::DatabaseModule*, App::SimulationModule*);
+    void set_services(App::DatabaseModule*,
+                      App::SimulationModule*,
+                      App::FluxModule*);
 
 public slots:
     /// Parse header metadata and validate property declarations.
@@ -283,15 +322,36 @@ public slots:
     /// Generate markdown documentation for the script database API.
     QString api_markdown();
 
+    /// Return structured API entries for the searchable function reference.
+    QVariantList api_reference();
+    QJsonObject  last_run() const;
+    bool         start_rpc(bool writable);
+    void         stop_rpc();
+    QString      mcp_executable() const;
+
+    /// Return the leading comment length, or -1 if its block is unterminated.
+    int header_length(QString const& source) const;
+
+    Q_INVOKABLE
+    QString header_json(QString const& source) const;
+
+    Q_INVOKABLE
+    QStringList header_errors(QString const& source) const;
+
+    Q_INVOKABLE
+    QString parameter_error(QString const& json) const;
+
     /// Save code to a path. This is not the same as our code property
     /// As it could be modified and not committed. True on success.
     bool save_to(QUrl path, QString code);
 
 signals:
-    void notify(Support::ANotification);
+    void notify(SolTrace::GUI::Support::ANotification);
 
     void logged(int, QString);
 
+    void runStarted(QString source);
+    void runDiagnostic(int line, QString stack);
     void runCompleted();
 };
 

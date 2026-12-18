@@ -27,14 +27,14 @@ ColumnLayout {
 
     Label {
         Layout.fillWidth: true
-        text: "Available Scenes"
+        text: qsTr("Available Scenes")
         font.bold: true
     }
 
     Label {
         Layout.fillWidth: true
         visible: scene_list.count === 0
-        text: "No scenes loaded."
+        text: qsTr("No scenes loaded.")
         opacity: 0.7
         horizontalAlignment: Text.AlignHCenter
     }
@@ -79,8 +79,8 @@ ColumnLayout {
             STIconButton {
                 enabled: !!root.current_db && !AppData.file_source.is_loading
                 icon: "\uf0c7"
-                label: "Save"
-                toolTip: "Save scene to file"
+                label: qsTr("Save")
+                toolTip: qsTr("Save scene to file")
 
                 onClicked: file_controller.save_current()
             }
@@ -88,18 +88,18 @@ ColumnLayout {
             STIconButton {
                 enabled: !!root.current_db && !AppData.file_source.is_loading
                 icon: "\uf2ed"
-                label: "Delete"
-                toolTip: "Discard a scene"
+                label: qsTr("Delete")
+                toolTip: qsTr("Discard a scene")
 
                 onClicked: confirm_pop.open()
 
                 STDialog {
                     id: confirm_pop
-                    title: "Confirm Deletion"
+                    title: qsTr("Confirm Deletion")
 
                     ColumnLayout {
                         Label {
-                            text: "Are you sure you wish to delete the following scene?"
+                            text: qsTr("Are you sure you wish to delete the following scene?")
                         }
 
                         Label {

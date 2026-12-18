@@ -76,6 +76,7 @@ ApplicationWindow {
 
     CorePanel {
         blur_source: simulation_scene
+        projectedAxes: simulation_scene.projectedAxes
         anchors.fill: parent
     }
 

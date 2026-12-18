@@ -1,10 +1,12 @@
 #pragma once
 
+#include "data/entity.h"
 #include "data/mesh.h"
 #include "support/grid2d.h"
 
 #include <QColor>
 #include <QImage>
+#include <QList>
 #include <QMetaType>
 #include <QObject>
 #include <QSize>
@@ -16,6 +18,14 @@
 #include <vector>
 
 namespace SolTrace::GUI::Analysis {
+
+namespace FluxContribution {
+Q_NAMESPACE
+QML_ELEMENT
+
+enum Mode { All, ImmediatelyFrom, From };
+Q_ENUM_NS(Mode)
+}
 
 /// Settings and provenance retained with a generated flux map.
 struct FluxMapGenerationInfo {
@@ -29,6 +39,8 @@ struct FluxMapGenerationInfo {
     double   dni                        = 1000.0;
     bool     include_direct_sun_rays    = true;
     bool     terminal_interactions_only = false;
+    FluxContribution::Mode contribution_mode = FluxContribution::All;
+    QList<Data::Entity> upstream_elements;
     QString  color_map_id;
     QString  color_map_name;
     QString  color_map_source;

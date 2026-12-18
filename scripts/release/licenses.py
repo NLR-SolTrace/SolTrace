@@ -11,7 +11,7 @@ import urllib.request
 from pathlib import Path
 from typing import Mapping
 
-from .common import ReleaseError, enabled, require_path
+from .common import ReleaseError, enabled, require_path, run
 
 
 LICENSE_PREFIXES = ("license", "copying", "notice", "eula", "third-party")
@@ -175,6 +175,21 @@ def bundle(
     for root, prefix in sources:
         count = copy_discovered(root, soltrace_dir, prefix)
         print(f"Copied {count} {prefix} license file(s)")
+    sidecar = (install_dir / f"{app_name}.app" / "Contents" / "MacOS" / "soltrace-mcp"
+               if platform == "macos" else
+               install_dir / "bin" / ("soltrace-mcp.exe" if platform == "windows" else "soltrace-mcp"))
+    if sidecar.is_file():
+        manifest = workspace / "mcp-sidecar" / "Cargo.toml"
+        metadata = json.loads(run(
+            ["cargo", "metadata", "--locked", "--format-version", "1", "--manifest-path", manifest],
+            capture=True,
+        ).stdout)
+        for package in metadata["packages"]:
+            if package.get("source") is None:
+                continue
+            root = Path(package["manifest_path"]).parent
+            prefix = f"Rust__{package['name']}-{package['version']}"
+            copy_discovered(root, soltrace_dir, prefix)
     return destination
 
 

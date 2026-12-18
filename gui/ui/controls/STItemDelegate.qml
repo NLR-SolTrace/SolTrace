@@ -32,5 +32,7 @@ ItemDelegate {
                          :
                            "transparent"
         radius: 14
+        border.color: control.Material.accentColor
+        border.width: control.visualFocus ? 2 : 0
     }
 }

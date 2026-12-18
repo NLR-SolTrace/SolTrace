@@ -3,6 +3,7 @@
 #include "scripting/script_db_interface.h"
 #include "scripting/script_references.h"
 
+#include <QCoreApplication>
 #include <QDebug>
 #include <QJSEngine>
 #include <QJSValue>
@@ -44,16 +45,24 @@ void report(ScriptLogHandler const& handler,
 
 ScriptExecutionResult script_error(QString const&          phase,
                                    QJSValue const&         value,
-                                   ScriptLogHandler const& handler) {
+                                   ScriptLogHandler const& handler,
+                                   QStringList const&      evaluation_stack = {}) {
     auto const error_name = value.property("name").toString();
     auto const line       = value.property("lineNumber").toInt();
     auto const detail     = value.toString();
+    auto const stack_value = value.property("stack");
+    auto const stack      = stack_value.isString() ? stack_value.toString()
+                                                   : QString { };
     auto const heading =
-        QStringLiteral("Script %1 exception: %2")
+        QCoreApplication::translate("ScriptExecutor", "Script %1 exception: %2")
             .arg(phase,
-                 error_name.isEmpty() ? QStringLiteral("Error") : error_name);
+                 error_name.isEmpty()
+                     ? QCoreApplication::translate("ScriptExecutor", "Error")
+                     : error_name);
     auto const location =
-        QStringLiteral("Line number %1: %2").arg(line).arg(detail);
+        QCoreApplication::translate("ScriptExecutor", "Line number %1: %2")
+            .arg(line)
+            .arg(detail);
 
     qCritical().noquote() << "[Script]" << heading;
     qCritical().noquote() << "[Script]" << location;
@@ -64,6 +73,8 @@ ScriptExecutionResult script_error(QString const&          phase,
         .success = false,
         .error   = heading + QLatin1Char('\n') + location,
         .line    = line,
+        .stack   = !stack.isEmpty() ? stack
+                       : evaluation_stack.join(QLatin1Char('\n')),
     };
 }
 
@@ -114,7 +125,8 @@ ScriptExecutionResult
 ScriptExecutor::execute(ScriptExecutionRequest const& request,
                         ScriptLogHandler const&       log_handler) {
     if (!request.database) {
-        auto const message = QStringLiteral("No database available.");
+        auto const message = QCoreApplication::translate(
+            "ScriptExecutor", "No database available.");
         qCritical().noquote() << "[Script]" << message;
         report(log_handler, ScriptLogLevel::Error, message);
         return { .success = false, .error = message };
@@ -154,8 +166,8 @@ ScriptExecutor::execute(ScriptExecutionRequest const& request,
         auto* simulation_api = request.simulation_api_factory(engine.get());
 
         if (!simulation_api) {
-            auto const message =
-                QStringLiteral("Simulation script API creation failed.");
+            auto const message = QCoreApplication::translate(
+                "ScriptExecutor", "Simulation script API creation failed.");
             report(log_handler, ScriptLogLevel::Error, message);
             return { .success = false, .error = message };
         }
@@ -171,8 +183,8 @@ ScriptExecutor::execute(ScriptExecutionRequest const& request,
             request.scene_api_factory(database_api.get(), engine.get());
 
         if (!scene_api) {
-            auto const message =
-                QStringLiteral("Scene script API creation failed.");
+            auto const message = QCoreApplication::translate(
+                "ScriptExecutor", "Scene script API creation failed.");
             report(log_handler, ScriptLogLevel::Error, message);
             return { .success = false, .error = message };
         }
@@ -181,6 +193,13 @@ ScriptExecutor::execute(ScriptExecutionRequest const& request,
 
         engine->globalObject().setProperty(QStringLiteral("scenes"),
                                            engine->newQObject(scene_api));
+    }
+
+    if (request.flux_api_factory) {
+        auto* flux = request.flux_api_factory(engine.get());
+        if (!flux) return {.success = false, .error = QStringLiteral("Flux API unavailable")};
+        if (!flux->parent()) flux->setParent(engine.get());
+        engine->globalObject().setProperty(QStringLiteral("flux"), engine->newQObject(flux));
     }
 
     auto console = std::make_unique<ScriptConsole>();
@@ -198,12 +217,15 @@ ScriptExecutor::execute(ScriptExecutionRequest const& request,
         engine->evaluate(request.source, request.source_name, 1, &stack_trace);
     if (callable.isError() || !stack_trace.isEmpty()) {
         return script_error(
-            QStringLiteral("evaluation"), callable, log_handler);
+            QCoreApplication::translate("ScriptExecutor", "evaluation"),
+            callable,
+            log_handler,
+            stack_trace);
     }
 
     if (!callable.isCallable()) {
-        auto const message =
-            QStringLiteral("Script did not produce a callable function.");
+        auto const message = QCoreApplication::translate(
+            "ScriptExecutor", "Script did not produce a callable function.");
         qCritical().noquote() << "[Script]" << message;
         report(log_handler, ScriptLogLevel::Error, message);
         return { .success = false, .error = message };
@@ -217,7 +239,10 @@ ScriptExecutor::execute(ScriptExecutionRequest const& request,
 
     auto result = callable.call(arguments);
     if (result.isError()) {
-        return script_error(QStringLiteral("runtime"), result, log_handler);
+        return script_error(
+            QCoreApplication::translate("ScriptExecutor", "runtime"),
+            result,
+            log_handler);
     }
 
     return { .success = true };

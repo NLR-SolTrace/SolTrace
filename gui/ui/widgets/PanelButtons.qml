@@ -16,7 +16,7 @@ RowLayout {
         Layout.preferredHeight: implicitWidth
 
         icon: "\uf00d"
-        toolTip: "Close Panel"
+        toolTip: qsTr("Close Panel")
         onClicked: root.target.visible = false
     }
 }

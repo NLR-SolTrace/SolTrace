@@ -12,7 +12,7 @@ Item {
     implicitHeight: workflow_layout.implicitHeight + 18
 
     readonly property string active_name: App.file_source.current_database ?
-                                             App.file_source.current_database.name : "None"
+                                             App.file_source.current_database.name : qsTr("None")
     readonly property string active_result_name: App.simulation.current_simulation_result_name
 
     signal closeClicked()
@@ -40,7 +40,7 @@ Item {
 
             Label {
                 id: wf_label
-                text: "Workflow"
+                text: qsTr("Workflow")
                 font.bold: true
 
                 anchors.fill: parent
@@ -71,11 +71,11 @@ Item {
 
             WorkflowLargeItem {
                 icon: "\uf56f"
-                title: "1. Load"
-                value: "Load"
+                title: qsTr("1. Load")
+                value: qsTr("Load")
                 active: App.view.workflow_phase === ViewModule.Load
 
-                description: "Load scene"
+                description: qsTr("Load scene")
 
                 onActivated: {
                     App.view.simulation_content_view = false
@@ -99,11 +99,11 @@ Item {
 
             WorkflowLargeItem {
                 icon: "\uf7d9"
-                title: "2. Configure"
+                title: qsTr("2. Configure")
                 value: root.active_name
                 active: App.view.workflow_phase === ViewModule.Configure
 
-                description: "Arrange and define the trace scenario"
+                description: qsTr("Arrange and define the trace scenario")
 
                 onActivated: {
                     App.view.simulation_content_view = false
@@ -123,11 +123,11 @@ Item {
 
             WorkflowLargeItem {
                 icon: "\uf04b"
-                title: "3. Trace"
+                title: qsTr("3. Trace")
                 value: root.active_name
                 active: App.view.workflow_phase === ViewModule.Simulate
 
-                description: "Execute a ray trace of a scene"
+                description: qsTr("Execute a ray trace of a scene")
 
                 onActivated: {
                     App.view.simulation_content_view = false
@@ -147,11 +147,11 @@ Item {
 
             WorkflowLargeItem {
                 icon: "\uf1fe"
-                title: "4. Analyze"
+                title: qsTr("4. Analyze")
                 value: root.active_result_name
                 active: App.view.workflow_phase === ViewModule.Analyze
 
-                description: "Analyze traced rays"
+                description: qsTr("Analyze traced rays")
 
                 onActivated: {
                     App.view.simulation_content_view = true

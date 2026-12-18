@@ -109,13 +109,13 @@ ListView {
         RowLayout {
             STIconButton {
                 icon: "\uf56f"
-                label: "From CSV"
+                label: qsTr("From CSV")
 
                 onClicked: import_dialog.open()
 
                 FileDialog {
                     id: import_dialog
-                    nameFilters: ["CSV files (*.csv)"]
+                    nameFilters: [qsTr("CSV files (*.csv)")]
                     currentFolder: StandardPaths.standardLocations(StandardPaths.DocumentsLocation)[0]
                     onAccepted: App.sun.shape.import_custom_distribution(currentFile)
                 }
@@ -123,13 +123,13 @@ ListView {
 
             STIconButton {
                 icon: "\uf56e"
-                label: "To CSV"
+                label: qsTr("To CSV")
 
                 onClicked: export_dialog.open()
 
                 FileDialog {
                     id: export_dialog
-                    nameFilters: ["CSV files (*.csv)"]
+                    nameFilters: [qsTr("CSV files (*.csv)")]
                     fileMode: FileDialog.SaveFile
                     currentFolder: StandardPaths.standardLocations(StandardPaths.DocumentsLocation)[0]
                     onAccepted: App.sun.shape.export_custom_distribution(currentFile)

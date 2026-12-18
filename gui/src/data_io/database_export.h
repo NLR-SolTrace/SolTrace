@@ -4,6 +4,8 @@
 
 #include "simulation_data.hpp"
 
+#include <QString>
+
 #include <memory>
 #include <unordered_map>
 
@@ -21,6 +23,9 @@ struct DatabaseExport {
 
     /// A cloned database from where this data came from
     std::unique_ptr<Database> source_database;
+
+    /// A warning for surfaces exported with fallback optics.
+    QString material_warning;
 
     DatabaseExport() = default;
 

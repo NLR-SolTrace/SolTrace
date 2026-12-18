@@ -19,9 +19,8 @@ namespace SolTrace::GUI::Data {
 
 /// UI presentation hint for a surface parameter.
 enum SurfaceParameterType {
-    GenericSurfaceParameter     = 0,
-    AngleSurfaceParameter       = 1,
-    FocalLengthSurfaceParameter = 2,
+    GenericSurfaceParameter = 0,
+    AngleSurfaceParameter   = 1,
 };
 
 /// One editable surface parameter exposed to QML.
@@ -74,8 +73,8 @@ public:
     /// Populate rows from an existing SolTrace surface.
     void set_from(SD::Surface const&);
 
-    /// Write edited rows back into a SolTrace surface object.
-    void write_back(SD::Surface&) const;
+    /// Update the surface and replace a zero-curvature parabola with a plane.
+    void write_back(SD::surface_ptr&) const;
 
 private slots:
     void parameters_changed(entt::entity);

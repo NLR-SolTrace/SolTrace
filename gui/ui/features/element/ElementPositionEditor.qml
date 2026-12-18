@@ -8,7 +8,7 @@ ColumnLayout {
 
     property var module
     property string targetProperty: "position"
-    property string resetText: "Reset"
+    property string resetText: qsTr("Reset")
 
     property real xPosition: 0
     property real yPosition: 0

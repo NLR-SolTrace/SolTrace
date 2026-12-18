@@ -5,6 +5,11 @@ find_package(Qt6 6.11 REQUIRED COMPONENTS
 )
 
 set(GUI_UNIT_TEST_SRC
+    ../../../gui/src/analysis/rays/ray_clip.cpp
+    ../../../gui/src/analysis/rays/ray_volume_raster.cpp
+    ../../../gui/src/analysis/volume/volume_to_mesh.cpp
+    ../../../gui/src/data/simulationresult.cpp
+    ray_volume_test.cpp
     ../../../gui/src/data/entity.h
     ../../../gui/src/data/components.cpp
     ../../../gui/src/data_io/conversion.cpp
@@ -13,6 +18,7 @@ set(GUI_UNIT_TEST_SRC
     ../../../gui/src/data_io/database_import.cpp
     ../../../gui/src/data_io/database_export.cpp
     ../../../gui/src/data_io/database_notification.cpp
+    ../../../gui/src/editing/opticaleditor.cpp
     ../../../gui/src/modules/database_module.cpp
     ../../../gui/src/scripting/script_db_interface.cpp
     ../../../gui/src/scripting/script_executor.cpp
@@ -60,6 +66,7 @@ target_link_libraries(GUIUnitTests
         Qt6::Gui
         Qt6::Qml
         Qt6::Quick
+        Qt6::Widgets
         EnTT
         magic_enum
         simdata

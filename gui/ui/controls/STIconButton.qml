@@ -15,7 +15,7 @@ Rectangle {
     property real iconSize: 16
     property real spacing: 6
     property string toolTip: ""
-    readonly property alias containsMouse: mouse_area.containsMouse
+    readonly property alias containsMouse: action.hovered
     readonly property bool hasLabel: label.length > 0
 
     width: implicitWidth
@@ -24,13 +24,13 @@ Rectangle {
     radius: height / 2
 
     color: {
-        if (mouse_area.containsPress) return Material.highlightedRippleColor
-        if (mouse_area.containsMouse) return Material.rippleColor
+        if (action.down) return Material.highlightedRippleColor
+        if (action.hovered) return Material.rippleColor
         return "transparent"
     }
 
-    border.color: Material.dividerColor
-    border.width: mouse_area.containsPress ? 1 : 0
+    border.color: action.visualFocus ? Material.accentColor : Material.dividerColor
+    border.width: action.visualFocus ? 2 : action.down ? 1 : 0
 
     implicitHeight: Math.max(icon_label.implicitHeight,
                              text_label.implicitHeight) + padding
@@ -67,10 +67,10 @@ Rectangle {
         }
     }
 
-    MouseArea {
-        id: mouse_area
+    STActionTarget {
+        id: action
         anchors.fill: control
-        hoverEnabled: true
+        text: control.toolTip || control.label
         onClicked: control.clicked()
     }
 

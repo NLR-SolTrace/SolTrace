@@ -13,7 +13,7 @@ ColumnLayout {
         id: camera_button
         icon: AppData.view.sim.camera === SimulationViewState.WASD
               ? "\uf047" : "\ue4bb"
-        toolTip: "Camera Mode"
+        toolTip: qsTr("Camera Mode")
 
         onClicked: camera_popup.open()
 
@@ -61,7 +61,7 @@ ColumnLayout {
     STIconButton {
         id: view_tools_button
         icon: "\uf279"
-        toolTip: "View Tools"
+        toolTip: qsTr("View Tools")
 
         onClicked: view_tools_popup.open()
 
@@ -85,7 +85,7 @@ ColumnLayout {
     STIconButton {
         id: alignment_button
         icon: "\uf568"
-        toolTip: "Alignment"
+        toolTip: qsTr("Alignment")
 
         onClicked: camera_alignment_popup.open()
 
@@ -167,16 +167,16 @@ ColumnLayout {
     }
 
     STIconButton {
-        id: background_button
+        id: appearance_button
         icon: "\uf6c4"
-        toolTip: "Scene Background"
+        toolTip: qsTr("Scene Appearance")
 
-        onClicked: background_popup.open()
+        onClicked: appearance_popup.open()
 
         SceneViewPopup {
-            id: background_popup
-            title: qsTr("Scene Background")
-            icon: background_button.icon
+            id: appearance_popup
+            title: qsTr("Scene Appearance")
+            icon: appearance_button.icon
 
             GridLayout {
                 Layout.fillWidth: true
@@ -196,6 +196,19 @@ ColumnLayout {
                     ]
                     currentIndex: App.view.sim.sky
                     onActivated: App.view.sim.sky = currentIndex
+                }
+
+                STPropertyLabel {
+                    visible: App.view.sim.sky === SimulationViewState.Blueprint
+                    text: qsTr("Blueprint Preset")
+                }
+
+                STComboBox {
+                    Layout.fillWidth: true
+                    visible: App.view.sim.sky === SimulationViewState.Blueprint
+                    model: [qsTr("Classic Blue"), qsTr("Dark"), qsTr("Paper")]
+                    currentIndex: App.view.sim.blueprint_preset
+                    onActivated: App.view.sim.blueprint_preset = currentIndex
                 }
 
                 STPropertyLabel {
@@ -223,6 +236,27 @@ ColumnLayout {
                     wrapMode: Text.WordWrap
                     opacity: 0.7
                 }
+
+                STSwitch {
+                    Layout.fillWidth: true
+                    Layout.columnSpan: 2
+                    text: qsTr("Show Grid")
+                    checked: App.view.sim.show_grid
+                    onToggled: App.view.sim.show_grid = checked
+                }
+
+                STPropertyLabel {
+                    text: qsTr("Grid Spacing")
+                }
+
+                STDoubleSpinBox {
+                    Layout.fillWidth: true
+                    from: 0.01
+                    to: 1000000
+                    decimals: 2
+                    value: App.view.sim.grid_spacing
+                    onValueModified: App.view.sim.grid_spacing = value
+                }
             }
         }
     }
@@ -230,7 +264,7 @@ ColumnLayout {
     STIconButton {
         id: performance_button
         icon: "\uf625"
-        toolTip: "Performance"
+        toolTip: qsTr("Performance")
 
         onClicked: performance_popup.open()
 
@@ -269,14 +303,6 @@ ColumnLayout {
                     onValueModified: {
                         App.view.sim.geometry_subdivision_scale = value
                     }
-                }
-
-                STSwitch {
-                    Layout.fillWidth: true
-                    Layout.columnSpan: 2
-                    text: qsTr("Show Grid")
-                    checked: App.view.sim.show_grid
-                    onToggled: App.view.sim.show_grid = checked
                 }
             }
         }

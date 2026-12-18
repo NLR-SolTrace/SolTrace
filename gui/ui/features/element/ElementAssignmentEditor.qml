@@ -14,15 +14,26 @@ STFormPanel {
     Label {
         Layout.fillWidth: true
 
-        visible: root.module.current_material_name.length === 0
-                 || root.module.current_geometry_name.length === 0
-        text: qsTr("Assign a material and geometry for this element to render and participate in a simulation.")
+        visible: root.module.current_geometry_name.length === 0
+        text: qsTr("Assign geometry to show this element in the 3D view.")
+        color: Material.color(Material.Yellow)
+        wrapMode: Label.WrapAtWordBoundaryOrAnywhere
+    }
+
+    Label {
+        Layout.fillWidth: true
+
+        visible: !root.module.virtual_element
+                 && root.module.current_geometry_name.length > 0
+                 && root.module.current_material_name.length === 0
+        text: qsTr("No material assigned. This surface will use a fully absorbing material on export or trace.")
         color: Material.color(Material.Yellow)
         wrapMode: Label.WrapAtWordBoundaryOrAnywhere
     }
 
     STFormRow {
         label: qsTr("Material")
+        visible: !root.module.virtual_element
 
         STButton {
             Layout.fillWidth: true

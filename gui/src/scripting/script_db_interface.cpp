@@ -14,6 +14,7 @@
 
 #include "sun.hpp"
 
+#include <algorithm>
 #include <cmath>
 #include <exception>
 #include <optional>
@@ -204,12 +205,14 @@ bool read_user_distribution(QJsonValue const&    value,
     return !angles.empty() && angles.size() == intensities.size();
 }
 
+constexpr double DEFAULT_GAUSSIAN_SIGMA = 2.73;
+
 void ensure_sun(SolTrace::GUI::Data::RaySourceResource& resource) {
     if (!resource.source) {
         resource.source = SD::make_ray_source<SD::Sun>();
         resource.source->set_position(0.0, 0.0, 1.0);
         resource.source->set_shape(
-            SD::SunShape::GAUSSIAN, 4.65, 4.65, 0.1, { }, { });
+            SD::SunShape::GAUSSIAN, DEFAULT_GAUSSIAN_SIGMA, 4.65, 0.1, { }, { });
         resource.source->set_gen_type(SD::GenType::RANDOM);
     }
 }
@@ -228,7 +231,7 @@ void patch_sun_shape(SD::ray_source_ptr const& source,
     auto half_width = source->get_half_width();
     auto csr        = source->get_circumsolar_ratio();
 
-    if (std::isnan(sigma)) { sigma = 2.73; }
+    if (std::isnan(sigma)) { sigma = DEFAULT_GAUSSIAN_SIGMA; }
     if (std::isnan(half_width)) { half_width = 4.65; }
     if (std::isnan(csr)) { csr = 0.1; }
 
@@ -660,6 +663,85 @@ QVector<SolTrace::GUI::Data::Entity> ScriptDBInterface::get_all_elements() {
         m_database->as_registry());
 }
 
+QJsonValue ScriptDBInterface::entity_id(Data::Entity entity) {
+    return valid(entity) ? QJsonValue(static_cast<qint64>(
+                               entt::to_integral(entity.value)))
+                         : QJsonValue(QJsonValue::Null);
+}
+
+Data::Entity ScriptDBInterface::entity_from_id(QJsonValue id) {
+    const auto number = id.toDouble(-1);
+    if (number < 0 || number > UINT32_MAX || std::trunc(number) != number)
+        return { };
+    Data::Entity entity { static_cast<entt::entity>(
+        static_cast<uint32_t>(number)) };
+    return valid(entity) ? entity : Data::Entity { };
+}
+
+QJsonObject ScriptDBInterface::get_scene_summary() {
+    if (!m_database) return { };
+    return {
+        { "name", m_database->name() },
+        { "element_count", get_all_elements().size() },
+        { "geometry_count", get_all_geometries().size() },
+        { "material_count", get_all_materials().size() },
+        { "tag_count", get_all_tags().size() },
+        { "ray_source", get_ray_source() },
+    };
+}
+
+QJsonObject ScriptDBInterface::get_element(Data::Entity entity) {
+    if (!valid(entity) ||
+        !m_database->as_registry().all_of<Data::ElementComponent>(entity))
+        return { };
+    QJsonArray tags;
+    for (auto tag : get_tags(entity))
+        tags.append(get_identity(tag));
+    const auto geometry = get_geometry_of(entity);
+    const auto material = get_material_of(entity);
+    return {
+        { "id", entity_id(entity) },
+        { "name", get_identity(entity) },
+        { "parent", entity_id(get_parent(entity)) },
+        { "tags", tags },
+        { "invisible", get_invisible(entity) },
+        { "disabled",
+          m_database->as_registry().all_of<Data::DisabledComponent>(entity) },
+        { "transform", get_transform(entity) },
+        { "geometry_id", entity_id(geometry) },
+        { "geometry", get_geometry_properties(geometry) },
+        { "material_id", entity_id(material) },
+        { "material", get_material_properties(material) },
+    };
+}
+
+QJsonObject ScriptDBInterface::get_elements(QJsonObject filter) {
+    const auto name   = filter.value("name").toString();
+    const auto tag    = filter.value("tag").toString();
+    const auto tag_id = find_tag(tag);
+    const int  offset = std::max(0, filter.value("offset").toInt(0));
+    const int  limit  = std::clamp(filter.value("limit").toInt(100), 1, 1000);
+    QJsonArray entries;
+    int        count = 0;
+    for (auto entity : get_all_elements()) {
+        const auto identity = get_identity(entity);
+        if (!name.isEmpty() && !identity.contains(name, Qt::CaseInsensitive))
+            continue;
+        if (!tag.isEmpty() && !get_tags(entity).contains(tag_id)) continue;
+        if (count++ < offset || entries.size() >= limit) continue;
+        entries.append(QJsonObject {
+            { "id", entity_id(entity) },
+            { "name", identity },
+            { "parent", entity_id(get_parent(entity)) },
+            { "geometry_id", entity_id(get_geometry_of(entity)) },
+            { "material_id", entity_id(get_material_of(entity)) },
+        });
+    }
+    return { { "elements", entries },
+             { "total", count },
+             { "offset", offset } };
+}
+
 SolTrace::GUI::Data::Entity ScriptDBInterface::create() {
     if (!m_database) return { };
 
@@ -1041,22 +1123,53 @@ void ScriptDBInterface::set_geometry_properties(
     QJsonObject                 object) {
     if (!m_database || !m_database->valid(entity)) return;
 
-    m_database->geometry_parameters.try_patch(
-        entity, [&](SolTrace::GUI::Data::GeometryComponent& geometry) {
-            try {
-                if (object.value("aperture").isObject()) {
-                    geometry.aperture = SD::Aperture::make_aperture_from_json(
-                        to_njson(object.value("aperture").toObject()));
+    auto const aperture_object = object.value("aperture");
+    auto const surface_object = object.value("surface");
+    try {
+        SD::aperture_ptr aperture;
+        SD::surface_ptr surface;
+        if (aperture_object.isObject()) {
+            aperture = SD::Aperture::make_aperture_from_json(
+                to_njson(aperture_object.toObject()));
+        }
+        if (surface_object.isObject()) {
+            auto node = to_njson(surface_object.toObject());
+            if (node.value("surface_type", "") == "PARABOLA") {
+                if (!node.contains("vertex_curv_x") &&
+                    !node.contains("vertex_curv_y")) {
+                    // Existing scripts may still supply focal lengths.
+                    auto curvature = [&node](char const* key) {
+                        auto const& value = node.at(key);
+                        if (value.is_null()) return 0.0;
+                        auto const focal_length = value.get<double>();
+                        return focal_length == 0.0
+                                   ? 0.0
+                                   : SD::Parabola::curvature_from_focal_length(
+                                         focal_length);
+                    };
+                    node["vertex_curv_x"] = curvature("focal_length_x");
+                    node["vertex_curv_y"] = curvature("focal_length_y");
                 }
-
-                if (object.value("surface").isObject()) {
-                    geometry.surface = SD::make_surface_from_json(
-                        to_njson(object.value("surface").toObject()));
+                if (node.at("vertex_curv_x").get<double>() == 0.0 &&
+                    node.at("vertex_curv_y").get<double>() == 0.0) {
+                    node = { { "surface_type", "FLAT" } };
                 }
-            } catch (std::exception const& e) {
-                qWarning() << "Failed to set geometry properties:" << e.what();
             }
-        });
+            surface = SD::make_surface_from_json(node);
+        }
+
+        m_database->geometry_parameters.try_patch(
+            entity, [&](SolTrace::GUI::Data::GeometryComponent& geometry) {
+                if (aperture_object.isObject()) {
+                    geometry.aperture = std::move(aperture);
+                }
+                if (surface_object.isObject()) {
+                    geometry.surface = std::move(surface);
+                }
+            });
+    } catch (std::exception const& e) {
+        qWarning() << "Failed to set geometry properties:" << e.what();
+    }
 }
 
 void ScriptDBInterface::remove_geometry(SolTrace::GUI::Data::Entity entity) {

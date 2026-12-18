@@ -184,7 +184,7 @@ InlineTreeEditor {
         }
 
         CreateNewItemButton {
-            title: "New Element"
+            title: qsTr("New Element")
             icon: "\uf055"
             label: ""
             toolTip: title
@@ -198,7 +198,7 @@ InlineTreeEditor {
         }
 
         CreateNewItemButton {
-            title: "New Child Element"
+            title: qsTr("New Child Element")
             icon: "\uf0fe"
             label: ""
             toolTip: title

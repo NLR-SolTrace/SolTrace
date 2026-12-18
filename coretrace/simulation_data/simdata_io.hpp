@@ -55,7 +55,8 @@ EnumT get_enum_from_string(const std::string& str,
 
     return unknown;
 }
-bool load_stinput_file(SimulationData& sd, std::string filename);
+bool load_stinput_file(SimulationData& sd, std::string filename,
+                       std::string* error = nullptr);
 
 } // namespace SolTrace::Data
 

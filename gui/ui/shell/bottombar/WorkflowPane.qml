@@ -17,6 +17,7 @@ Item {
     implicitHeight: mode_row.implicitHeight
 
     required property var blur_source
+    required property int available_width
     property bool show_header: true
     property int last_db_count: AppData.file_source.rowCount()
     property bool highlighted: false
@@ -26,9 +27,11 @@ Item {
 
     signal openClicked()
 
-    function selectWorkflow(index) {
-        App.view.simulation_content_view = index === 3
-        App.view.workflow_phase = index + 1
+    function selectWorkflow(phase) {
+        App.view.simulation_content_view = phase === ViewModule.Analyze
+        App.view.workflow_phase = phase
+        if (!App.view.left_panel.visible)
+            App.view.open_left_panel(root.available_width)
     }
 
     component WorkflowItem: Rectangle {
@@ -49,11 +52,12 @@ Item {
         anchors.verticalCenter: parent.verticalCenter
         radius: 12
 
-        color: workflow_item_mouse.containsMouse
+        color: workflowAction.hovered
                ? Material.rippleColor
                : App.theme.glassColor
-        border.width: 1
-        border.color: Material.dividerColor
+        border.width: workflowAction.visualFocus ? 2 : 1
+        border.color: workflowAction.visualFocus ? Material.accentColor
+                                                 : Material.dividerColor
 
         opacity: active ? 1 : .75
 
@@ -68,10 +72,8 @@ Item {
 
         Behavior on width {
             NumberAnimation {
-                duration: 350
-                easing.type: Easing.OutElastic
-                easing.amplitude: 0.4
-                easing.period: 0.3
+                duration: 180
+                easing.type: Easing.OutCubic
             }
         }
 
@@ -84,10 +86,10 @@ Item {
             visible: workflow_item.active
         }
 
-        MouseArea {
-            id: workflow_item_mouse
+        STActionTarget {
+            id: workflowAction
             anchors.fill: parent
-            hoverEnabled: true
+            text: workflow_item.label
             onClicked: workflow_item.activated()
         }
 
@@ -124,6 +126,7 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 visible: workflow_item.has_menu
                 text: "\uf0d7"
+                accessibleName: qsTr("%1 menu").arg(workflow_item.label)
                 font.family: "Font Awesome 7 Free"
                 opacity: workflow_item.active ? 1.0 : 0.5
                 onClicked: workflow_item.menuRequested()
@@ -191,7 +194,7 @@ Item {
 
         Label {
             anchors.verticalCenter: parent.verticalCenter
-            text: "Workflow"
+            text: qsTr("Workflow")
             visible: root.show_header
 
             //font.family: "CMU Serif"
@@ -254,14 +257,11 @@ Item {
             id: load_item
 
             step: 1
-            label: active ? "Load Scene" : "Load"
+            label: active ? qsTr("Load Scene") : qsTr("Load")
             active: App.view.workflow_phase === ViewModule.Load
             has_menu: active
 
-            onActivated: {
-                App.view.simulation_content_view = false
-                App.view.workflow_phase = ViewModule.Load
-            }
+            onActivated: root.selectWorkflow(ViewModule.Load)
             onMenuRequested: file_menu.open()
 
             WorkflowFileMenu {
@@ -288,16 +288,15 @@ Item {
             id: configure_item
 
             step: 2
-            label: active ? "Configure Scene" : "Configure"
+            label: active ? qsTr("Configure Scene") : qsTr("Configure")
             active: App.view.workflow_phase === ViewModule.Configure
             has_menu: active
 
             onActivated: {
-                if (App.view.workflow_phase === ViewModule.Configure) {
+                if (active && App.view.left_panel.visible) {
                     data_pop.open()
                 } else {
-                    App.view.simulation_content_view = false
-                    App.view.workflow_phase = ViewModule.Configure
+                    root.selectWorkflow(ViewModule.Configure)
                 }
             }
             onMenuRequested: data_pop.open()
@@ -323,14 +322,11 @@ Item {
             id: trace_item
 
             step: 3
-            label: active ? "Trace Scene" : "Trace"
+            label: active ? qsTr("Trace Scene") : qsTr("Trace")
             active: App.view.workflow_phase === ViewModule.Simulate
             has_menu: active
 
-            onActivated: {
-                App.view.simulation_content_view = false
-                App.view.workflow_phase = ViewModule.Simulate
-            }
+            onActivated: root.selectWorkflow(ViewModule.Simulate)
             onMenuRequested: data_pop.open()
         }
 
@@ -353,16 +349,15 @@ Item {
             id: analyze_item
 
             step: 4
-            label: active ? "Analyze Results" : "Analyze"
+            label: active ? qsTr("Analyze Results") : qsTr("Analyze")
             active: App.view.workflow_phase === ViewModule.Analyze
             has_menu: active
 
             onActivated: {
-                if (App.view.workflow_phase === ViewModule.Analyze) {
+                if (active && App.view.left_panel.visible) {
                     results_pop.open()
                 } else {
-                    App.view.simulation_content_view = true
-                    App.view.workflow_phase = ViewModule.Analyze
+                    root.selectWorkflow(ViewModule.Analyze)
                 }
             }
             onMenuRequested: results_pop.open()
@@ -384,7 +379,7 @@ Item {
             qsTr("4  Analyze Results")
         ]
         currentIndex: Math.max(0, App.view.workflow_phase - 1)
-        onActivated: root.selectWorkflow(currentIndex)
+        onActivated: index => root.selectWorkflow(index + 1)
     }
 
     Item {

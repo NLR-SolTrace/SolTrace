@@ -21,7 +21,8 @@ Switch {
         y: parent.height / 2 - height / 2
         radius: 13
         color: root.checked ? Material.color(Material.Green) : root.idle_color
-        border.color: Material.dividerColor
+        border.color: root.visualFocus ? root.Material.accentColor : Material.dividerColor
+        border.width: root.visualFocus ? 2 : 1
 
         RectangularShadow {
             anchors.fill: parent

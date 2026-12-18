@@ -77,6 +77,7 @@ struct ScriptExecutionRequest {
     // Possibly over-engineered here, but fun
     ScriptSceneObjectMaker scene_api_factory;
     ScriptObjectMaker      simulation_api_factory;
+    ScriptObjectMaker      flux_api_factory;
 };
 
 /// Structured outcome of one stateless JavaScript invocation.
@@ -84,6 +85,7 @@ struct ScriptExecutionResult {
     bool    success = false;
     QString error;
     int     line = -1;
+    QString stack;
 };
 
 /// Creates a fresh JavaScript engine for every invocation and destroys all

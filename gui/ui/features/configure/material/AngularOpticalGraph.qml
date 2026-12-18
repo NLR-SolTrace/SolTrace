@@ -47,8 +47,9 @@ Rectangle {
         id: graph
         anchors.fill: parent
         marginTop: 10
-        marginLeft: 20
-        marginRight: 6
+        // Qt Graphs reserves more axis space than these short labels need.
+        marginLeft: -12
+        marginRight: 16
         marginBottom: 16
 
         theme: GraphsTheme {
@@ -70,13 +71,16 @@ Rectangle {
 
         axisX: ValueAxis {
             min: 0
-            max: 3141.592
+            max: 1600
+            tickInterval: 400
             titleVisible: false
         }
 
         axisY: ValueAxis {
             min: 0
             max: 1
+            tickInterval: 0.5
+            labelFormat: "%g"
             titleVisible: false
         }
 

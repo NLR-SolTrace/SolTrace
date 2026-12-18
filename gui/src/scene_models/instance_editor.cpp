@@ -485,7 +485,7 @@ void AnInstanceEditor::set_parent(SolTrace::GUI::Data::Entity newParent) {
 
     if (!m_host || !m_host->set_parent(m_entity, newParent)) {
         emit notify(ANotification::error(
-            "That parent would create an invalid element hierarchy."));
+            tr("That parent would create an invalid element hierarchy.")));
         return;
     }
 
@@ -579,7 +579,7 @@ void AnInstanceEditor::look_at_world_position(QVector3D targetPosition) {
 
     if (glm::length(direction) < 1e-8) {
         emit notify(ANotification::error(
-            "Choose a different target position for this element."));
+            tr("Choose a different target position for this element.")));
         return;
     }
 

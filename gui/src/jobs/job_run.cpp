@@ -1,6 +1,5 @@
 #include "job_run.h"
 
-#include "analysis/rays/ray_volume_raster.h"
 #include "job_run_thread.h"
 #include "native_runner/native_runner.hpp"
 #include "simulation_result.hpp"
@@ -52,7 +51,7 @@ RunningJob::RunningJob(SimDataPtr          data,
         auto future = promise.future();
         if (future.resultCount() == 0) {
             emit this->error(
-                QStringLiteral("The simulation did not return a result."));
+                RunningJob::tr("The simulation did not return a result."));
             return;
         }
 

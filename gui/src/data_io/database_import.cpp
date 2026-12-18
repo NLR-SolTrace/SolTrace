@@ -5,6 +5,7 @@
 #include "support/math_utility.h"
 
 #include <algorithm>
+#include <cmath>
 #include <unordered_map>
 
 #define GLM_ENABLE_EXPERIMENTAL 1
@@ -203,7 +204,7 @@ struct MaterialMap {
         map;
 };
 
-static void import_optics(
+static void import_surface(
     Database&                                            reg,
     entt::entity                                         entity,
     SD::Element const&                                   item,
@@ -213,66 +214,45 @@ static void import_optics(
 
     auto& registry = reg.as_registry();
 
-    auto property_sptr = item.get_optical_property_set();
+    auto const aperture      = item.get_aperture();
+    auto const surface       = item.get_surface();
+    auto const property_sptr = item.get_optical_property_set();
+    if (!property_sptr && !aperture && !surface) return;
 
-    // If it has no optical data, skip importing optics.
-    if (!property_sptr and !item.get_aperture() and !item.get_surface()) {
-        // does not have geometry.
-        qDebug() << "Skipping optics on" << entt::to_integral(entity);
-        return;
-    }
-
-    // It should have all or nothing
-    if (!property_sptr or !item.get_aperture() or !item.get_surface()) {
+    if (!aperture || !surface) {
 
         emplace_patch<ImportErrorComponent>(reg, entity, [](auto& c) {
-            c.reason += "Missing aperture and surface";
+            c.reason += "Missing aperture or surface";
         });
         qWarning() << "Entity" << entt::to_integral(entity)
                    << "missing surface properties";
         return;
     }
 
-    // auto local_mat = MaterialComponent {
-    //     .optics_front = *item.get_front_optical_properties(),
-    //     .optics_back  = *item.get_back_optical_properties(),
-    // };
-
     auto local_geom = GeometryComponent {
-        .aperture = item.get_aperture(),
-        .surface  = item.get_surface(),
+        .aperture = aperture,
+        .surface  = surface,
     };
 
-    if (auto group = material_groups.map.find(property_sptr);
-        group != material_groups.map.end()) {
-        // we have such a group
-
-        reg.assign_material(entity, group->second);
-
-    } else {
-        // no such group
-
-        auto new_group_params = MaterialComponent { *property_sptr };
-
-        auto new_group = MaterialGroupComponent { };
-
-        auto group_entity = reg.create();
-
-        registry.emplace<MaterialGroupComponent>(group_entity, new_group);
-        registry.emplace<MaterialComponent>(group_entity, new_group_params);
-        auto material_name = QString::fromStdString(property_sptr->get_name());
-        if (material_name.isEmpty()) {
-            material_name = QString("Material %1").arg(group_counter);
+    // The exported optics for a ray probe are internal to the simulation data.
+    if (property_sptr && !item.is_virtual()) {
+        auto [group, added] = material_groups.map.try_emplace(property_sptr);
+        if (added) {
+            auto const group_entity = reg.create();
+            registry.emplace<MaterialGroupComponent>(group_entity);
+            registry.emplace<MaterialComponent>(
+                group_entity, MaterialComponent { *property_sptr });
+            auto material_name =
+                QString::fromStdString(property_sptr->get_name());
+            if (material_name.isEmpty()) {
+                material_name = QString("Material %1").arg(group_counter);
+            }
+            registry.emplace<IdentityComponent>(
+                group_entity, IdentityComponent { .name = material_name });
+            ++group_counter;
+            group->second = group_entity;
         }
-
-        registry.emplace<IdentityComponent>(
-            group_entity, IdentityComponent { .name = material_name });
-
-        group_counter++;
-
-        material_groups.map.try_emplace(property_sptr, group_entity);
-
-        reg.assign_material(entity, group_entity);
+        reg.assign_material(entity, group->second);
     }
 
     if (auto group = geometry_groups.find(local_geom);
@@ -311,7 +291,9 @@ struct StageComponent {
     TransformComponent this_in_stage;
 };
 
-void Database::import(SD::SimulationData& data, bool legacy_import) {
+void Database::import(SD::SimulationData&   data,
+                      bool                  legacy_import,
+                      Support::TaskControl* control) {
 
     // Assuming we are not re-using registries, which we are not for the moment
     auto imported_tag = create_tag("imported", true);
@@ -342,6 +324,15 @@ void Database::import(SD::SimulationData& data, bool legacy_import) {
     std::unordered_map<GeometryComponent, entt::entity> geometry_groups;
 
     size_t group_counter = 0;
+
+    size_t     imported_elements = 0;
+    auto const total_elements    = data.get_number_of_elements();
+    auto const report_every      = total_elements < 10 ? 1 : total_elements / 10;
+
+    if (control) {
+        control->setProgressValueAndText(
+            50, QObject::tr("Building scene…"));
+    }
 
     for (auto iter = data.get_iterator(); !data.is_at_end(iter); ++iter) {
         auto const& element = *(iter->second);
@@ -429,12 +420,32 @@ void Database::import(SD::SimulationData& data, bool legacy_import) {
             }
         }
 
-        import_optics(*this,
+        import_surface(*this,
                       ent,
                       element,
                       material_groups,
                       geometry_groups,
                       group_counter);
+
+        // The simulation's element count excludes composite containers.
+        if (control && total_elements && !element.is_composite()) {
+            ++imported_elements;
+            if (imported_elements % report_every == 0 ||
+                imported_elements == total_elements) {
+                auto const fraction =
+                    double(imported_elements) / total_elements;
+                control->setProgressValueAndText(
+                    int(std::lerp(50, 75, fraction)),
+                    QObject::tr("Building scene · %1 of %2 elements")
+                        .arg(imported_elements)
+                        .arg(total_elements));
+            }
+        }
+    }
+
+    if (control) {
+        control->setProgressValueAndText(
+            80, QObject::tr("Applying stage transforms…"));
     }
 
     {
@@ -458,6 +469,11 @@ void Database::import(SD::SimulationData& data, bool legacy_import) {
         }
 
         m_registry.clear<StageComponent>();
+    }
+
+    if (control) {
+        control->setProgressValueAndText(
+            90, QObject::tr("Applying ray source and settings…"));
     }
 
     ray_source_resource.set(RaySourceResource {

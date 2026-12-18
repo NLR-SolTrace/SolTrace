@@ -22,6 +22,16 @@ ColumnLayout {
         return values
     }
 
+    function daysInMonth(year, month) {
+        return new Date(Date.UTC(year, month, 0)).getUTCDate()
+    }
+
+    function clampDay(year, month) {
+        const maxDay = daysInMonth(year, month)
+        if (App.sun.calc_data.day > maxDay)
+            App.sun.calc_data.day = maxDay
+    }
+
     function apply_changes() {
         root.error_string = App.sun.apply_calculator(
             App.sun.calc_data.calculator,
@@ -115,10 +125,8 @@ ColumnLayout {
                 ]
                 currentIndex: App.sun.calc_data.month - 1
                 onActivated: {
+                    root.clampDay(App.sun.calc_data.year, currentIndex + 1)
                     App.sun.calc_data.month = currentIndex + 1
-                    const maxDay = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][currentIndex]
-                    if (App.sun.calc_data.day > maxDay)
-                        App.sun.calc_data.day = maxDay
                 }
 
                 ToolTip.visible: hovered
@@ -129,7 +137,7 @@ ColumnLayout {
                 Layout.minimumWidth: 90
                 Layout.preferredWidth: 90
                 from: 1
-                to: [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][App.sun.calc_data.month - 1]
+                to: root.daysInMonth(App.sun.calc_data.year, App.sun.calc_data.month)
                 decimals: 0
                 value: App.sun.calc_data.day
                 onValueModified: App.sun.calc_data.day = value
@@ -145,7 +153,10 @@ ColumnLayout {
                 to: 2200
                 decimals: 0
                 value: App.sun.calc_data.year
-                onValueModified: App.sun.calc_data.year = value
+                onValueModified: {
+                    root.clampDay(value, App.sun.calc_data.month)
+                    App.sun.calc_data.year = value
+                }
                 textFromValue: function(value, locale) {
                     return String(Math.round(value))
                 }

@@ -13,6 +13,7 @@
 #    include "optix_runner/optix_runner.hpp"
 #endif
 
+#include <QCoreApplication>
 #include <QtConcurrentRun>
 #include <QtGlobal>
 
@@ -22,7 +23,7 @@ namespace SolTrace::GUI::Jobs {
 
 // Qconcurrent will auto call start and finish on the promise
 
-#define SOLTRACE_SECTION(FUNC, VALUE, TEXT)                                    \
+#define SOLTRACE_SECTION(FUNC, VALUE, TEXT, FAILURE)                           \
     qDebug() << Q_FUNC_INFO << TEXT;                                           \
     promise.setProgressValueAndText(VALUE, TEXT);                              \
     promise.suspendIfRequested();                                              \
@@ -30,7 +31,7 @@ namespace SolTrace::GUI::Jobs {
     result = current_runner->FUNC;                                             \
     if (result == SolTrace::Runner::RunnerStatus::ERROR) {                     \
         qWarning() << Q_FUNC_INFO << "failed at" << TEXT << (int)result;       \
-        promise.emplaceResult(QString(TEXT " failed"));                        \
+        promise.emplaceResult(FAILURE);                                        \
         return;                                                                \
     }
 
@@ -39,7 +40,7 @@ namespace SolTrace::GUI::Jobs {
     promise.setProgressValueAndText(VALUE, TEXT);                              \
     promise.suspendIfRequested();                                              \
     if (promise.isCanceled()) {                                                \
-        promise.emplaceResult("Cancelled at " TEXT);                           \
+        promise.emplaceResult(QStringLiteral("Cancelled at %1").arg(TEXT));    \
         return;                                                                \
     }
 
@@ -74,9 +75,12 @@ make_runner(ThreadRunnerBackend backend) {
 
 void construct_result(QPromise<SimResult>&                promise,
                       SimDataPtr                          exported_source,
-                      SolTrace::Result::SimulationResult& result) {
+                      SolTrace::Result::SimulationResult& result,
+                      bool                                max_rays_reached) {
 
-    SECTION(90, "Building lookup tables");
+    SECTION(
+        90,
+        QCoreApplication::translate("TraceProgress", "Building lookup tables"));
 
     SolTrace::GUI::Data::SimulationResultConversion opts {
         .result = result,
@@ -86,9 +90,10 @@ void construct_result(QPromise<SimResult>&                promise,
 
     auto destination = SolTrace::GUI::Data::SimulationResult::convert(opts);
 
+    destination->max_rays_reached = max_rays_reached;
     destination->database = std::move(exported_source->source_database);
 
-    SECTION(100, "Done");
+    SECTION(100, QCoreApplication::translate("TraceProgress", "Done"));
 
     promise.emplaceResult(std::move(destination));
 }
@@ -135,18 +140,31 @@ void execute_thread_runner(QPromise<SimResult>&      promise,
                  << data->data->get_number_of_rays()
                  << data->data->get_max_number_rays_traced();
 
-        SOLTRACE_SECTION(initialize(), 0, "Starting simulation");
+        SOLTRACE_SECTION(
+            initialize(),
+            0,
+            QCoreApplication::translate("TraceProgress", "Starting simulation"),
+            QCoreApplication::translate("TraceProgress",
+                                        "Starting simulation failed"));
 
 
         SOLTRACE_SECTION(
-            setup_simulation(data->data.get()), 0, "Setup simulation");
+            setup_simulation(data->data.get()),
+            0,
+            QCoreApplication::translate("TraceProgress", "Setup simulation"),
+            QCoreApplication::translate("TraceProgress",
+                                        "Setup simulation failed"));
 
         qDebug() << Q_FUNC_INFO << "setup complete";
 
 #if defined(Q_OS_WASM) && !defined(__EMSCRIPTEN_PTHREADS__)
-        promise.setProgressValueAndText(10, "Running...");
+        promise.setProgressValueAndText(
+            10, QCoreApplication::translate("TraceProgress", "Running..."));
         auto run_result = current_runner->run_simulation();
-        promise.setProgressValueAndText(90, "Simulation complete");
+        promise.setProgressValueAndText(
+            90,
+            QCoreApplication::translate("TraceProgress",
+                                        "Simulation complete"));
 #else
         // run simulation will indeed run, but we need to stuff it into another
         // thread so we can poll status.
@@ -170,7 +188,10 @@ void execute_thread_runner(QPromise<SimResult>&      promise,
 
             // If cancelled, we set the flag, wait, and bail
             if (promise.isCanceled()) {
-                promise.setProgressValueAndText(100, "Cancelling...");
+                promise.setProgressValueAndText(
+                    100,
+                    QCoreApplication::translate("TraceProgress",
+                                                "Cancelling..."));
 
                 // User cancelled, set flag
                 current_runner->cancel_simulation();
@@ -196,8 +217,9 @@ void execute_thread_runner(QPromise<SimResult>&      promise,
             if (last_progress != progress) {
                 // we have reserved progress points 10 to 90 for sim run
 
-                promise.setProgressValueAndText(std::lerp(10, 90, progress),
-                                                "Running...");
+                promise.setProgressValueAndText(
+                    std::lerp(10, 90, progress),
+                    QCoreApplication::translate("TraceProgress", "Running..."));
                 last_progress = progress;
                 qDebug() << "sim progress " << std::lerp(10, 90, progress);
             }
@@ -214,29 +236,40 @@ void execute_thread_runner(QPromise<SimResult>&      promise,
 
         switch (run_result) {
         case SolTrace::Runner::RunnerStatus::CANCEL:
-            promise.setProgressValueAndText(100, "Cancelled");
+            promise.setProgressValueAndText(
+                100, QCoreApplication::translate("TraceProgress", "Cancelled"));
             promise.emplaceResult(QStringLiteral("Cancelled"));
             return;
         case SolTrace::Runner::RunnerStatus::ERROR:
-            promise.setProgressValueAndText(100, "Simulation failed");
-            promise.emplaceResult(QStringLiteral("The simulation failed."));
+            promise.setProgressValueAndText(
+                100,
+                QCoreApplication::translate("TraceProgress",
+                                            "Simulation failed"));
+            promise.emplaceResult(QCoreApplication::translate(
+                "TraceProgress", "The simulation failed."));
             return;
         case SolTrace::Runner::RunnerStatus::RUNNING:
             // we really shouldnt get here
             qWarning("Sim result declares running, but was finished??");
             break;
-        case SolTrace::Runner::RunnerStatus::SUCCESS: break;
+        case SolTrace::Runner::RunnerStatus::SUCCESS:
+        case SolTrace::Runner::RunnerStatus::MAXRAYS: break;
         case SolTrace::Runner::RunnerStatus::TIMEOUT:
-            promise.setProgressValueAndText(100, "Simulation timed out");
-            promise.emplaceResult(QStringLiteral("The simulation timed out."));
+            promise.setProgressValueAndText(
+                100,
+                QCoreApplication::translate("TraceProgress",
+                                            "Simulation timed out"));
+            promise.emplaceResult(QCoreApplication::translate(
+                "TraceProgress", "The simulation timed out."));
             return;
-        case SolTrace::Runner::RunnerStatus::MAXRAYS:
-            qWarning() << Q_FUNC_INFO << "Max ray count reached; results are partial.";
-            break;
         default:
-            promise.setProgressValueAndText(100, "Simulation failed");
-            promise.emplaceResult(
-                QStringLiteral("The simulation failed for an unknown reason."));
+            promise.setProgressValueAndText(
+                100,
+                QCoreApplication::translate("TraceProgress",
+                                            "Simulation failed"));
+            promise.emplaceResult(QCoreApplication::translate(
+                "TraceProgress",
+                "The simulation failed for an unknown reason."));
             return;
         }
 
@@ -249,14 +282,20 @@ void execute_thread_runner(QPromise<SimResult>&      promise,
             report_simulation(&soltrace_result,
                               SolTrace::Runner::RunnerStatistics::RAY_RECORDS),
             90,
-            "Report simulation");
+            QCoreApplication::translate("TraceProgress", "Report simulation"),
+            QCoreApplication::translate("TraceProgress",
+                                        "Report simulation failed"));
 
         qDebug() << Q_FUNC_INFO
                  << "Launched:" << current_runner->get_number_rays_launched();
         qDebug() << Q_FUNC_INFO
                  << "Traced:" << current_runner->get_number_rays_traced();
 
-        return construct_result(promise, data, soltrace_result);
+        construct_result(
+            promise,
+            data,
+            soltrace_result,
+            run_result == SolTrace::Runner::RunnerStatus::MAXRAYS);
 
     } catch (std::exception& e) {
         promise.emplaceResult(QString(e.what()));

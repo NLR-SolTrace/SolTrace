@@ -18,8 +18,8 @@ STPopup {
     closePolicy: Popup.CloseOnEscape
 
     width: 320
-    x: Math.max(12, parent.width - width - 24)
-    y: Math.max(12, Math.min(90, parent.height - height - 12))
+    x: Math.max(12, (parent?.width ?? width) - width - 24)
+    y: Math.max(12, Math.min(90, (parent?.height ?? height) - height - 12))
 
     onOpened: {
         previousMouseMode = App.view.mouse_mode

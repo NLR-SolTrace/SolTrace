@@ -268,12 +268,18 @@ jobs:
           --asset-regex '${{ matrix.embree_asset_regex }}'
           --runner-temp "${{ runner.temp }}"
 
+      - name: Set up Rust for MCP companion
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+
       - name: Configure
         run: >
           cmake -S "${{ github.workspace }}"
           -B "${{ env.BUILD_DIR }}"
           -DCMAKE_BUILD_TYPE="${{ env.BUILD_TYPE }}"
           -DSOLTRACE_BUILD_GUI=ON
+          -DSOLTRACE_BUILD_MCP=ON
           -DSOLTRACE_BUILD_TESTS=OFF
           -DSOLTRACE_BUILD_EMBREE_SUPPORT=${{ matrix.embree_enabled }}
           -DSOLTRACE_BUILD_OPTIX_SUPPORT=${{ matrix.optix_enabled }}

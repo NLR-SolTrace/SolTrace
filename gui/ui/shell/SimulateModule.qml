@@ -36,8 +36,8 @@ ColumnLayout {
     }
 
     WorkflowStepper {
-        previous: "Configure Scene"
-        next: "Analyze Results"
+        previous: qsTr("Configure Scene")
+        next: qsTr("Analyze Results")
         currentIndex: ViewModule.Simulate
     }
 }

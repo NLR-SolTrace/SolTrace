@@ -44,9 +44,9 @@ Item {
                 radius: height / 2
                 color: root.color
 
-                border.color:  Material.dividerColor
-
-                border.width: 1
+                border.color: colorAction.visualFocus ? Material.accentColor
+                                                      : Material.dividerColor
+                border.width: colorAction.visualFocus ? 2 : 1
             }
         }
 
@@ -59,8 +59,10 @@ Item {
         }
     }
 
-    MouseArea {
+    STActionTarget {
+        id: colorAction
         anchors.fill: parent
+        text: root.label || qsTr("Choose color")
         onClicked: colorDialog.open()
     }
 

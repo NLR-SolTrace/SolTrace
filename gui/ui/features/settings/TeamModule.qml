@@ -28,11 +28,11 @@ STScrollView {
         spacing: 12
 
         Header {
-            text: "SolTrace Team"
+            text: qsTr("SolTrace Team")
         }
 
         TeamGallery {
-            title: "Principal Investigator"
+            title: qsTr("Principal Investigator")
             Layout.fillWidth: true
             model: ListModel {
                 Component.onCompleted: root.addMembers(this, ["w_hamilton"])
@@ -40,7 +40,7 @@ STScrollView {
         }
 
         TeamGallery {
-            title: "Backend Team"
+            title: qsTr("Backend Team")
             Layout.fillWidth: true
             model: ListModel {
                 Component.onCompleted: root.addMembers(this,
@@ -49,7 +49,7 @@ STScrollView {
         }
 
         TeamGallery {
-            title: "Frontend Team"
+            title: qsTr("Frontend Team")
             Layout.fillWidth: true
             model: ListModel {
                 Component.onCompleted: root.addMembers(this,

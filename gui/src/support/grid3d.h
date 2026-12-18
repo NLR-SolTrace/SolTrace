@@ -61,14 +61,14 @@ public:
     /*!
      * \brief The number of grid points.
      */
-    inline unsigned size() const { return m_data.size(); }
+    inline size_t size() const { return static_cast<size_t>(m_data.size()); }
 
     /*!
      * \brief Compute the linear offset of a given point.
      *
      * This can be used to index into an array
      */
-    inline unsigned index(size_t x, size_t y, size_t z) const {
+    inline size_t index(size_t x, size_t y, size_t z) const {
         return x + m_dimensions[0] * (y + m_dimensions[1] * z);
     }
 
@@ -122,9 +122,9 @@ public:
      * This will throw if out of bounds.
      */
     T& at(size_t x, size_t y, size_t z) {
-        auto i = index(x, y, z);
-        if (i >= size()) throw std::out_of_range("Grid index out of range");
-        return m_data[i];
+        if (x >= size_x() || y >= size_y() || z >= size_z())
+            throw std::out_of_range("Grid index out of range");
+        return m_data[index(x, y, z)];
     }
 
     /*!
@@ -133,9 +133,9 @@ public:
      * This will throw if out of bounds.
      */
     T const& at(size_t x, size_t y, size_t z) const {
-        auto i = index(x, y, z);
-        if (i >= size()) throw std::out_of_range("Grid index out of range");
-        return m_data[i];
+        if (x >= size_x() || y >= size_y() || z >= size_z())
+            throw std::out_of_range("Grid index out of range");
+        return m_data[index(x, y, z)];
     }
 
     /*!
@@ -164,12 +164,12 @@ public:
     /*!
      * \brief Access the underlying storage.
      */
-    std::span<T>& as_vector() { return m_data; }
+    std::span<T> as_vector() { return {m_data.data(), size()}; }
 
     /*!
      * \brief Access the underlying storage.
      */
-    std::span<T> const& as_vector() const { return m_data; }
+    std::span<T const> as_vector() const { return {m_data.constData(), size()}; }
 
     /*!
      * \brief Get a pointer to the first element in the grid.

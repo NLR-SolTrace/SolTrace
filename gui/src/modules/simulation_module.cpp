@@ -16,20 +16,20 @@ Q_LOGGING_CATEGORY(simulationLog, "soltrace.gui.simulation")
 SimulationRunnerModel::SimulationRunnerModel(QObject* parent)
     : StructModelAdapter { parent } {
     store_push_append(SimulationRunnerRecord {
-        .name   = "Legacy Runner",
+        .name   = tr("Legacy Runner"),
         .runner = SimulationModule::CPU,
     });
 
 #ifdef SOLTRACE_HAS_EMBREE_RUNNER
     store_push_append(SimulationRunnerRecord {
-        .name   = "Embree Runner",
+        .name   = tr("Embree Runner"),
         .runner = SimulationModule::Embree,
     });
 #endif
 
 #ifdef SOLTRACE_HAS_OPTIX_RUNNER
     store_push_append(SimulationRunnerRecord {
-        .name   = "NVIDIA GPU Runner",
+        .name   = tr("NVIDIA GPU Runner"),
         .runner = SimulationModule::GPU,
     });
 #endif
@@ -100,30 +100,27 @@ void SimulationModule::job_done() {
     auto results = from->take();
 
     if (!results) {
-        emit notify(ANotification::error(
-            "The simulation completed, but no results were produced."));
+        m_last_run_status = "failed";
+        m_last_run_error = tr("The simulation completed, but no results were produced.");
+        emit notify(ANotification::error(m_last_run_error));
         return;
     }
 
+    m_last_run_status = "complete";
+    m_last_run_result_id = results->id.toString(QUuid::WithoutBraces);
     publish_completed_result(results);
 }
 
 void SimulationModule::publish_completed_result(
     SolTrace::GUI::Data::SimulationResultPtr results) {
-    if (m_running_requested_max_ray_count > 0 &&
-        results->sun_ray_count >= m_running_requested_max_ray_count &&
-        static_cast<uint64_t>(results->records.size()) <
-            m_running_requested_ray_count) {
-        emit notify(ANotification::warning(
-            QString(
-                "Simulation reached the maximum traced ray limit (%1) before "
-                "collecting the requested %2 result rays. Increase Max # Rays "
-                "Traced to collect more rays.")
-                .arg(m_running_requested_max_ray_count)
-                .arg(m_running_requested_ray_count)));
+    if (results->max_rays_reached) {
+        emit notify(ANotification::warning(tr(
+            "Simulation reached the ray launch limit. Partial results are "
+            "available in Analyze. Increase Ray Launch Limit to collect "
+            "more rays.")));
     } else {
-        emit notify(ANotification::info(QString(
-            "A simulation has completed. Check analysis for new data.")));
+        emit notify(ANotification::info(
+            tr("A simulation has completed. Check analysis for new data.")));
     }
 
     m_completed_sims.push_back(results);
@@ -149,13 +146,15 @@ void SimulationModule::job_failed(QString const& message) {
         return;
     }
 
+    m_last_run_status = "failed";
+    m_last_run_error = message;
     set_is_running(false);
     m_running = nullptr;
     set_progress(0);
-    set_current_stage("Idle");
+    set_current_stage(tr("Idle"));
 
     if (message.startsWith(QStringLiteral("Cancelled"))) {
-        emit notify(ANotification::info("Simulation cancelled."));
+        emit notify(ANotification::info(tr("Simulation cancelled.")));
     } else {
         emit notify(ANotification::error(message));
     }
@@ -174,8 +173,13 @@ SimulationModule::SimulationModule(QObject* parent)
 #ifdef Q_OS_WASM
     set_max_threads(1);
     set_ray_count(500);
-    set_max_ray_count(500);
 #endif
+    connect(this, &SimulationModule::ray_count_changed, this, [this] {
+        if (max_ray_count_auto()) {
+            set_max_ray_count(automatic_max_ray_count(ray_count()));
+        }
+    });
+    use_automatic_max_ray_count();
 
 #ifdef SOLTRACE_HAS_EMBREE_RUNNER
     set_runner(Runner::Embree);
@@ -219,32 +223,38 @@ void SimulationModule::run() {
     qCDebug(simulationLog) << Q_FUNC_INFO;
     if (!m_current_database) {
         emit notify(ANotification::warning(
-            "Create or Load Scene before running a simulation."));
+            tr("Create or Load Scene before running a simulation.")));
         return;
     }
 
     if (m_running) {
         emit notify(ANotification::error(
-            "A simulation is already running. Wait for it to finish before "
-            "starting another one."));
+            tr("A simulation is already running. Wait for it to finish before "
+               "starting another one.")));
         return;
     }
 
+    m_last_run_status = "starting";
+    m_last_run_error.clear();
+    m_last_run_result_id.clear();
+    m_last_run_runner = static_cast<int>(runner());
     qCDebug(simulationLog) << Q_FUNC_INFO << "Launch";
     auto exported_result = prepare_simulation_data();
 
     if (!exported_result) {
         auto err = exported_result.get_failure();
+        m_last_run_status = "failed";
+        m_last_run_error = err;
 
         emit notify(ANotification::error(
-            QString("Could not start the simulation: %1").arg(err)));
+            tr("Could not start the simulation: %1").arg(err)));
         return;
     }
 
     auto sim_data = exported_result.get_success();
-
-    m_running_requested_ray_count     = m_ray_count;
-    m_running_requested_max_ray_count = m_max_ray_count;
+    if (!sim_data->material_warning.isEmpty()) {
+        emit notify(ANotification::warning(sim_data->material_warning));
+    }
 
     auto backend = selected_backend();
     qCDebug(simulationLog) << Q_FUNC_INFO << magic_enum::enum_name(backend);
@@ -252,6 +262,7 @@ void SimulationModule::run() {
     m_running = new SolTrace::GUI::Jobs::RunningJob(
         sim_data, effective_thread_count(), backend, this);
     connect_running_job(m_running);
+    m_last_run_status = "running";
     set_is_running(true);
 }
 
@@ -357,7 +368,7 @@ void SimulationModule::delete_result(int index) {
     if (!deleting_current) return;
 
     SolTrace::GUI::Data::SimulationResultPtr replacement;
-    QString replacement_name = "No Simulation Result";
+    QString replacement_name = tr("No Simulation Result");
     if (m_results->rowCount() > 0) {
         auto replacement_index = std::min(index, m_results->rowCount() - 1);
         replacement            = m_results->result_at(replacement_index);
@@ -383,7 +394,7 @@ void SimulationModule::rename_result(int index, QString const& name) {
 void SimulationModule::export_result(int index) {
     if (!m_results->result_at(index)) return;
 
-    emit notify(ANotification::info("Result export is not available yet."));
+    emit notify(ANotification::info(tr("Result export is not available yet.")));
 }
 
 void SimulationModule::duplicate_current_result_for_edit() {
@@ -392,14 +403,24 @@ void SimulationModule::duplicate_current_result_for_edit() {
     emit edit_result_copy_requested(m_current_result);
 }
 
+uint32_t SimulationModule::automatic_max_ray_count(uint32_t count) const {
+    int64_t rounded_max = 10;
+    while (rounded_max <= count) { rounded_max *= 10; }
+    return std::min<int64_t>(rounded_max, ray_count_limit());
+}
+
 void SimulationModule::update_ray_count(int new_count) {
-    if (new_count > max_ray_count()) { set_max_ray_count(new_count * 10); }
-    set_ray_count(new_count);
+    set_ray_count(std::clamp(new_count, 1, ray_count_limit()));
 }
 
 void SimulationModule::update_max_ray_count(int new_max) {
-    if (new_max < ray_count()) { set_ray_count(new_max); }
-    set_max_ray_count(new_max);
+    set_max_ray_count(std::clamp(new_max, 1, ray_count_limit()));
+    set_max_ray_count_auto(false);
+}
+
+void SimulationModule::use_automatic_max_ray_count() {
+    set_max_ray_count(automatic_max_ray_count(ray_count()));
+    set_max_ray_count_auto(true);
 }
 
 } // namespace SolTrace::GUI::App

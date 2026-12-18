@@ -32,9 +32,7 @@ Item {
             return
         }
 
-        if (!App.file_source.save_current_dialog()) {
-            saveFileDialog.open()
-        }
+        App.file_source.save_current_dialog()
     }
 
     function load_recent(file_path) {
@@ -96,26 +94,6 @@ Item {
             App.file_source.load_url(selectedFile)
         }
     }
-
-    FileDialog {
-        id: saveFileDialog
-
-        fileMode: FileDialog.SaveFile
-        defaultSuffix: "json"
-        nameFilters: ["JSON files (*.json)"]
-
-        onAccepted: App.file_source.save_current(saveFileDialog.selectedFile)
-
-        Settings {
-            id: save_file_history
-
-            category: "save_file_history"
-
-            property alias last_selected_file: saveFileDialog.selectedFile
-            property alias last_selected_folder: saveFileDialog.currentFolder
-        }
-    }
-
 
     FileDialog {
         id: exampleFileDialog

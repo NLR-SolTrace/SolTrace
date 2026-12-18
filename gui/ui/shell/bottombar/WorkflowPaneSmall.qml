@@ -58,7 +58,7 @@ ShadowedGlassRectangle {
 
         STIconButton {
             icon: "\uf07c"
-            toolTip: "Load Scene"
+            toolTip: qsTr("Load Scene")
             opacity: App.view.workflow_phase === ViewModule.Load ? 1.0 : 0.5
 
             onClicked: {
@@ -85,7 +85,7 @@ ShadowedGlassRectangle {
 
         STIconButton {
             icon: "\uf1de"
-            toolTip: "Configure Scene"
+            toolTip: qsTr("Configure Scene")
             opacity: App.view.workflow_phase === ViewModule.Configure ? 1.0 : 0.5
 
             onClicked: {
@@ -108,7 +108,7 @@ ShadowedGlassRectangle {
 
         STIconButton {
             icon: "\uf04b"
-            toolTip: "Trace Scene"
+            toolTip: qsTr("Trace Scene")
             opacity: App.view.workflow_phase === ViewModule.Simulate ? 1.0 : 0.5
 
             onClicked: {
@@ -131,7 +131,7 @@ ShadowedGlassRectangle {
 
         STIconButton {
             icon: "\uf080"
-            toolTip: "Analyze Results"
+            toolTip: qsTr("Analyze Results")
             opacity: App.view.workflow_phase === ViewModule.Analyze ? 1.0 : 0.5
 
             onClicked: {

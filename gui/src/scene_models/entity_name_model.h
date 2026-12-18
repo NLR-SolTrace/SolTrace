@@ -4,8 +4,10 @@
 #include "support/qt_helpers.h"
 #include "support/structmodel.h"
 
+#include <QJSValue>
 #include <QObject>
 #include <QPointer>
+#include <QSortFilterProxyModel>
 #include <QString>
 
 namespace SolTrace::GUI::Data {
@@ -24,6 +26,34 @@ struct EntityNamePair {
     /// Build a display row for an entity using the database name hierarchy.
     static EntityNamePair record_for_entity(Database&                   db,
                                             SolTrace::GUI::Data::Entity entity);
+};
+
+/// Filters the shared name and entity roles used by scene lists and pickers.
+class EntityListFilter : public QSortFilterProxyModel {
+    Q_OBJECT
+    QML_ELEMENT
+    Q_PROPERTY(QJSValue accept_entity READ accept_entity WRITE set_accept_entity
+                   NOTIFY accept_entity_changed)
+
+    Q_WRITABLE_PROPERTY(QString, name_filter, { })
+    Q_WRITABLE_PROPERTY(QList<SolTrace::GUI::Data::Entity>, excluded_entities, { })
+
+private:
+    QJSValue m_accept_entity;
+
+protected:
+    bool filterAcceptsRow(int source_row,
+                          QModelIndex const& source_parent) const override;
+
+public:
+    explicit EntityListFilter(QObject* parent = nullptr);
+
+    QJSValue accept_entity() const { return m_accept_entity; }
+    void set_accept_entity(QJSValue const& callback);
+    Q_INVOKABLE int proxy_row(int source_row) const;
+
+signals:
+    void accept_entity_changed();
 };
 
 /// Observe an entity's name.
