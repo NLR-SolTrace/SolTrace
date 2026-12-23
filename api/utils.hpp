@@ -118,6 +118,8 @@ inline SimulationResult* get_result(st_context *cxt)
 inline p_callback get_cb(st_context_v2_t pcxt)
 {
     st_context *cxt = reinterpret_cast<st_context*>(pcxt);
+    if (!cxt || cxt == nullptr) 
+        return nullptr;
     return cxt->p_cb;
 }
 

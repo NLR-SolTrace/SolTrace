@@ -9,6 +9,7 @@ set(STAPI_V2_TEST_SRC
     abi_tests.cpp
 	data_tests.cpp
     json_io.cpp
+    null_tests.cpp
 	results_tests.cpp
 	runner_tests.cpp
 )

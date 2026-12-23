@@ -23,6 +23,9 @@ STAPI_V2 st_return_t st_add_optical_properties_set(st_context_v2_t 				pcxt,
 												   uint_fast64_t 				*optic_id) noexcept
 {
 return st_guard::guarded(st_utils::get_cb(pcxt), "st_add_optical_properties_set", [&]() -> st_return_t {
+    st_context *cxt = st_utils::get_context(pcxt);
+    SimulationData *data = st_utils::get_data(cxt);
+    
     auto bad_type_char = [](char type) 
     {
         return type != 'g' && type != 'p' && type != 'f' && type != 'd';
@@ -52,8 +55,7 @@ return st_guard::guarded(st_utils::get_cb(pcxt), "st_add_optical_properties_set"
                        back->slope_error,
                        back->specularity_error);
     
-    st_context *cxt = st_utils::get_context(pcxt);
-    SimulationData *data = st_utils::get_data(cxt);
+
     OpticalPropertySetReference res = data->add_optical_property_set(opt);
 
     if (res.id < 0) return st_return_code::DATA_INSERTION_FAILURE;

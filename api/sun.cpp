@@ -243,6 +243,8 @@ return st_guard::guarded(st_utils::get_cb(pcxt), "st_sun_position", [&]() -> st_
 		y: +zenith
 		z: +north
 	*/
+    if (!x || x == nullptr || !y || y == nullptr || !z || z == nullptr)
+        return st_return_code::FAILURE;
 
 	double Declination, HourAngle, Elevation, Azimuth;
 

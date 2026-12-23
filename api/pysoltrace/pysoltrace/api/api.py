@@ -88,7 +88,7 @@ class STAPIv2:
         # raises SessionClosedError if already freed
         self.__session.reset()
         if not self.__benchmarking:
-            sys.stdout.write(f'Reset context ({self.__session.ptr:#x})\n')
+            sys.stdout.write(f'Reset context ({self.__session.pcxt:#x})\n')
 
     @st_function
     def set_callback(self, cb: ctypes.CFUNCTYPE):

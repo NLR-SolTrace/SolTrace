@@ -10,6 +10,9 @@
 STAPI_V2 st_return_t st_create_context(st_context_v2_t* pcxt, p_callback cb) noexcept
 {
 return st_guard::guarded(nullptr, "st_create_context", [&]() -> st_return_t {
+    if (!pcxt || pcxt == nullptr)
+        throw st_utils::ContextException(st_return_code::CONTEXT_NOT_FOUND);
+        
     st_context* cxt = new st_context();
     cxt->p_data     = new SimulationData();
     cxt->p_cb       = cb;
