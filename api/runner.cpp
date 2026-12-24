@@ -148,6 +148,11 @@ return st_guard::guarded(st_utils::get_cb(pcxt), "st_sim_setup", [&]() -> st_ret
         if (cxt->p_cb) cxt->p_cb("set up runner", e.what());
         return st_return_code::RUNNER_SETUP_ERROR;
     }
+    catch (...)
+    {
+        if (cxt->p_cb) cxt->p_cb("set up runner", "Unknown C++ exception");
+        return st_return_code::RUNNER_SETUP_ERROR;
+    }
     
     // auto t_setup_end = std::chrono::steady_clock::now();
     if (sts != RunnerStatus::SUCCESS)

@@ -83,7 +83,6 @@ TEST(RunnerTests, RunnersReport)
     
         CLEANUP_TEST_CXT();
     });
-    
 }
 
 TEST(RunnerTests, RunMoveRun)

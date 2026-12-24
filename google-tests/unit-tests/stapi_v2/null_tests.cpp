@@ -3,6 +3,101 @@
 #include "../../../api/stapi_abi.h"
 #include "across_builds.hpp"
 
+TEST(NullTests, NoDataSetUp)
+{
+    api_testing::over_runners([] (st_runner_type_t t)
+    {
+        st_context_v2_t pcxt;
+        st_return_t code = st_create_context(&pcxt);
+        EXPECT_EQ(code, st_return_code::SUCCESS);
+        EXPECT_NE(pcxt, nullptr);
+
+        // if nothing is set up, returns runner setup error
+        code = st_sim_setup(pcxt, t, nullptr);
+        ASSERT_EQ(code, st_return_code::RUNNER_SETUP_ERROR);
+
+        // smoke test that context can still run after set up error
+        std::string root = load_json();
+        code = st_read_input_json(pcxt, root.c_str());
+        EXPECT_EQ(code, st_return_code::SUCCESS);
+        
+        code = st_sim_setup(pcxt, t, nullptr);
+        EXPECT_EQ(code, st_return_code::SUCCESS);
+        
+        code = st_sim_run_v2(pcxt);
+        EXPECT_EQ(code, st_return_code::SUCCESS);
+        
+        code = st_sim_report(pcxt, st_runner_statistics::GROUPED_COUNTS);
+        EXPECT_EQ(code, st_return_code::SUCCESS);
+    });
+}
+
+TEST(NullTests, NoSunSetUp)
+{
+    api_testing::over_runners([] (st_runner_type_t t)
+    {
+        st_context_v2_t pcxt;
+        st_return_t code = st_create_context(&pcxt);
+        EXPECT_EQ(code, st_return_code::SUCCESS);
+        EXPECT_NE(pcxt, nullptr);
+    
+        // set up parameters
+        st_sim_rays(pcxt, 1000, 10000);
+        st_sim_seed(pcxt, 608);
+        st_sim_errors(pcxt, false, false);
+        
+        // skip setting up sun
+        // args_sun sun_args = { 0, 0, 0, 1000, 4.65, 'p' };
+        // st_add_sun(pcxt, &sun_args, nullptr, nullptr);
+        
+        // set up absorber
+        uint_fast64_t abs_opt_id;
+        args_optical_properties_set abs_set = { "absorber", 1.1, 1.1, 2 };
+        args_optical_properties_face abs_f = { 0, 0, 0, 0, 'g' };
+        args_optical_properties_face abs_b = { 0, 0, 0, 0, 'g' };
+    
+        st_add_optical_properties_set(pcxt, &abs_set, &abs_f, &abs_b, &abs_opt_id);
+    
+        uint_fast64_t abs_el_id;
+        args_element absorber_el = { 0, 0, 0, 0, 0, -100, 0, true, false };
+        args_geometry absorber_geom = { { 2, 2 }, { 1 }, 'r', 't' };
+    
+        st_add_element(pcxt, &absorber_el, abs_opt_id, &absorber_geom, &abs_el_id);
+    
+        // set up reflector
+        uint_fast64_t refl_opt_id;
+        args_optical_properties_set refl_set = { "reflector", 1.1, 1.1, 2 };
+        args_optical_properties_face refl_f = { 0, 1, 0, 0, 'g' };
+        args_optical_properties_face refl_b = { 0, 1, 0, 0, 'g' };
+    
+        st_add_optical_properties_set(pcxt, &refl_set, &refl_f, &refl_b, &refl_opt_id);
+    
+        uint_fast64_t refl_el_id;
+        args_element reflector_el = { 10, 0, 0, 0, 0, 10, 0, true, false };
+        args_geometry reflector_geom = { { 2, 2 }, {}, 'r', 'f' };
+    
+        st_add_element(pcxt, &reflector_el, refl_opt_id, &reflector_geom, &refl_el_id);
+    
+        // if nothing is set up, returns runner setup error
+        code = st_sim_setup(pcxt, t, nullptr);
+        ASSERT_EQ(code, st_return_code::RUNNER_SETUP_ERROR);
+    
+        // smoke test that context can still run after set up error
+        args_sun sun_args = { 0, 0, 0, 1000, 4.65, 'p' };
+        st_add_sun(pcxt, &sun_args, nullptr, nullptr);
+        
+        code = st_sim_setup(pcxt, t, nullptr);
+        EXPECT_EQ(code, st_return_code::SUCCESS);
+        
+        code = st_sim_run_v2(pcxt);
+        EXPECT_EQ(code, st_return_code::SUCCESS);
+        
+        code = st_sim_report(pcxt, st_runner_statistics::RAY_RECORDS);
+        EXPECT_EQ(code, st_return_code::SUCCESS);
+
+    });
+}
+
 TEST(NullTests, CreateContext)
 {
     ASSERT_NO_THROW(st_create_context(nullptr, nullptr));

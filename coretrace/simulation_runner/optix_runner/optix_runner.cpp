@@ -125,7 +125,14 @@ RunnerStatus OptixRunner::setup_parameters(const SimulationData* data)
 RunnerStatus OptixRunner::setup_sun(const SimulationData* data)
 {
     // Get RaySource data (this runner assumes there is only the Sun)
-    assert(data->get_number_of_ray_sources() == 1);
+    if (data->get_number_of_ray_sources() > 1)
+    {
+        throw std::invalid_argument("NativeRunner: Only 1 ray source is supported.");
+    }
+    else if (data->get_number_of_ray_sources() <= 0)
+    {
+        throw std::invalid_argument("NativeRunner: Ray source is required.");
+    }
 
     // Verify that the only ray source is a Sun
     auto src = data->get_ray_source();
