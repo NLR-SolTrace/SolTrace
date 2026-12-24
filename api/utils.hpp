@@ -1,8 +1,10 @@
 #pragma once
 
-#include <filesystem>
-#include <string>
 #include <exception>
+#include <filesystem>
+#include <memory>
+#include <string>
+
 #include "stapi_v2.h"
 
 #include "../coretrace/simulation_data/simulation_data_export.hpp"

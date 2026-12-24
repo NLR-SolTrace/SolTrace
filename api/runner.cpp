@@ -64,19 +64,19 @@ return st_guard::guarded(st_utils::get_cb(pcxt), "st_sim_setup", [&]() -> st_ret
     RunnerStatus sts;
     st_return_t  rt;
     rt = st_return_code::SUCCESS;
-    SimulationRunner *runner;
+    std::unique_ptr<SimulationRunner> runner;
 
 #ifdef STAPI_V2_EMBREE_SUPPORT
     if (use_embree)
     {
-        runner = new SolTrace::EmbreeRunner::EmbreeRunner();
+        runner = std::make_unique<SolTrace::EmbreeRunner::EmbreeRunner>();
     }
     else
 #endif
 #ifdef STAPI_V2_OPTIX_SUPPORT
         if (use_optix)
     {
-        runner = new OptixRunner();
+        runner = std::make_unique<OptixRunner>();
     }
     else
 #endif
@@ -94,13 +94,12 @@ return st_guard::guarded(st_utils::get_cb(pcxt), "st_sim_setup", [&]() -> st_ret
         }
 #endif
         runner_type = st_runner_type_t::NATIVE;
-        runner = new NativeRunner();
+        runner = std::make_unique<NativeRunner>();
     }
 
     sts = runner->initialize();
     if (sts != RunnerStatus::SUCCESS)
     {
-        delete runner;
         return st_return_code::RUNNER_INILIALIZE_FAILURE;
     }
 
@@ -109,19 +108,26 @@ return st_guard::guarded(st_utils::get_cb(pcxt), "st_sim_setup", [&]() -> st_ret
        in either case, set the number of threads for the runner */
     if (!use_optix || rt == st_return_code::WARNING_FELLBACK_FROM_OPTIX)
     {
-        NativeRunner *temp_native = dynamic_cast<NativeRunner*>(runner);
+        std::unique_ptr<NativeRunner> temp_native = std::unique_ptr<NativeRunner>(
+            dynamic_cast<NativeRunner*>(runner.release()));
 
         temp_native->set_number_of_threads(_num_threads);
-        // by default disable stages
-        temp_native->disable_stages();
-
+        
         if (_as_power_tower) temp_native->enable_power_tower();
-        else                 temp_native->disable_power_tower();
+        else
+        {
+            // disable stages, unless power tower is specified
+            temp_native->disable_stages();
+            temp_native->disable_power_tower();
+        }
+
+        runner = std::move(temp_native);
     }
     // otherwise using optix runner
 #ifdef STAPI_V2_OPTIX_SUPPORT
     else {
-        OptixRunner *temp_optix = dynamic_cast<OptixRunner*>(runner);
+        std::unique_ptr<OptixRunner> temp_optix = std::unique_ptr<OptixRunner>(
+            dynamic_cast<OptixRunner*>(runner.release()));
         temp_optix->set_max_ray_depth(_max_depth);
         
         // if context is located, add for ptx discovery, include ifdef guard b/c need to access OptixRunner
@@ -129,23 +135,23 @@ return st_guard::guarded(st_utils::get_cb(pcxt), "st_sim_setup", [&]() -> st_ret
         {
             temp_optix->set_additional_ptx_directory(cxt->location);
         }
+
+        runner = std::move(temp_optix);
     }
 #endif
 
     // auto t_setup_start = std::chrono::steady_clock::now();
     
     try { sts = runner->setup_simulation(data); }
-    catch (std::runtime_error &e)
+    catch (std::exception &e)
     {
         if (cxt->p_cb) cxt->p_cb("set up runner", e.what());
-        delete runner;
         return st_return_code::RUNNER_SETUP_ERROR;
     }
     
     // auto t_setup_end = std::chrono::steady_clock::now();
     if (sts != RunnerStatus::SUCCESS)
     {
-        delete runner;
         return st_return_code::RUNNER_SETUP_FAILURE;
     }
     else
@@ -154,7 +160,7 @@ return st_guard::guarded(st_utils::get_cb(pcxt), "st_sim_setup", [&]() -> st_ret
         delete cxt->p_results;
         
         cxt->runner_type = runner_type;
-        cxt->p_runner = runner;
+        cxt->p_runner = runner.release();
         cxt->p_results = nullptr;
 
         return rt;
