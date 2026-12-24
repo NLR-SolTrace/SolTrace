@@ -47,7 +47,10 @@ def setup_static_dll(path: str = ''):
                                             ctypes.POINTER(ctypes.c_uint64)]
 
     pdll.st_abi_check_version.restype  = glue.st_return_t
-    pdll.st_abi_check_version.argtypes = []
+    pdll.st_abi_check_version.argtypes = [ctypes.c_uint32,
+                                          ctypes.c_uint32,
+                                          ctypes.c_uint32,
+                                          ctypes.c_uint32]
 
     pdll.st_is_success.restype  = glue.st_return_t
     pdll.st_is_success.argtypes = [ctypes.c_uint32]
@@ -68,10 +71,3 @@ def setup_static_dll(path: str = ''):
     return pdll
 
 STATIC_DLL = setup_static_dll(find_dll())
-
-class context:
-    __slots__ = ('_pdll', '_pcxt')
-    
-    def __init__(self, pdll, pcxt):
-        self._pdll: ctypes.CDLL = pdll
-        self._pcxt: int = pcxt

@@ -32,7 +32,7 @@ _TAB = ' ' * 4
 _COMMENT_RE = re.compile(r"/\*.*?\*/|//[^\n]*", re.DOTALL)
 
 # for st_* functions
-_STAPI_V2_FUNC_RE = re.compile(r'STAPI_V2\s*(?:inline\s+)?\s*st_return_t (?P<func>[A-Za-z_]\w*)\((?P<args>[\w\s,*=_0-9\[\]]*)\) noexcept')
+_STAPI_V2_FUNC_RE = re.compile(r'STAPI_V2\s*(?:inline\s+)?\s*st_return_t (?P<func>[A-Za-z_]\w*)\((?P<args>[\w\s,*=_0-9\[\]]*)\) (?:noexcept|STAPI_NOEXCEPT)\s*')
 
 # for #define's with version info
 _VERSION_DEFINE_RE = re.compile(r'#define\s+(?P<name>ST_A(?:B|P)I_VERSION(?:[\w])*)\s+(?P<def>[0-9])')

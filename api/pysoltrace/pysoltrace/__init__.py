@@ -1,6 +1,6 @@
 __version__ = "0.0.1"
 
-import os, sys
+import ctypes, os, sys
 from enum import IntEnum
 from pathlib import Path
 
@@ -29,7 +29,49 @@ from pysoltrace import soltrace_json
 from pysoltrace import math_utils # Point
 from pysoltrace import soltrace_constants # glue
 from pysoltrace import soltrace_structs # glue
-from pysoltrace.api import api, STAPIv2Exception, STAPIv2Warning # soltrace_constants, soltrace_structs
+from pysoltrace.api import api, STAPIv2Exception, STAPIv2Warning, SessionClosedError # soltrace_constants, soltrace_structs
+
+def ensure_abi():
+    abi_info = api.get_abi_info()
+
+    # check abi version, api version, and pointer size
+    if abi_info['abi_version'] != glue.ST_ABI_VERSION:
+        raise ImportError('Binary ABI version is not the same as the Python glue.')
+    if abi_info['version_major'] != glue.ST_API_VERSION_MAJOR \
+       or abi_info['version_minor'] != glue.ST_API_VERSION_MINOR \
+       or abi_info['version_patch'] != glue.ST_API_VERSION_PATCH:
+        raise ImportError('Binary API version is not the same as the Python glue.')
+    if abi_info['pointer_size'] != ctypes.sizeof(ctypes.c_void_p):
+        raise ImportError('Expected pointer size of binary is not the same as current system.')
+
+    # check struct sizes and offsets
+    for struct_id in glue.st_struct_id:
+        # if at end, stop
+        if struct_id.value == glue.st_struct_id.ST_STRUCT_COUNT.value:
+            break
+
+        # get struct class
+        struct_class_name = struct_id.name.lower()
+        try:
+            struct = getattr(glue, struct_class_name)
+        except AttributeError:
+            struct = getattr(glue, f'{struct_class_name}_t')
+
+        # check struct size
+        struct_size = api.struct_size(struct_id.value)
+        c_sizeof = ctypes.sizeof(struct)
+        if c_sizeof != struct_size:
+            raise ImportError(f'Binary expects {struct_class_name} to be size {struct_size}, but it is {c_sizeof}')
+
+        # check struct offsets
+        for i in range(len(struct._fields_)):
+            field_offset = api.struct_field_offset(struct_id.value, i)
+            field = getattr(struct, struct._fields_[i][0])
+
+            if field.offset != field_offset:
+                raise ImportError(f'Binary expects {struct_class_name}.{struct._fields_[i][0]} to be offset by {field_offset}, but it is {field.offset}')
+
+ensure_abi()
 
 from pysoltrace.legacy import legacy as PySolTrace # api, soltrace_json, math_utils, Point
 
@@ -39,7 +81,6 @@ __all__ = [
     'BACKEND',
     'glue',
     'glue_type',
-    'found_in',
     'math_utils',
     'Point',
     'PySolTrace',
@@ -49,6 +90,7 @@ __all__ = [
     'api',
     'STAPIv2Exception',
     'STAPIv2Warning',
+    'SessionClosedError',
     # 'cst'
 ]
 

@@ -55,20 +55,23 @@ typedef struct st_abi_info {
 /* Fills *out (up to out->struct_size bytes, so the struct can grow later).
  * Returns 0 on success, non-zero if out is NULL or out->struct_size is too small.
  * [ASSUMED] map the non-zero value onto your st_return_t (INVALID_ARGUMENTS). */
-STAPI_V2 st_return_t st_get_abi_info(uint32_t struct_size, st_abi_info_t *out) noexcept;
+STAPI_V2 st_return_t st_get_abi_info(uint32_t struct_size, st_abi_info_t *out) STAPI_NOEXCEPT;
 
 /* sizeof() of a boundary struct as the LIBRARY compiled it. 0 = unknown id. */
-STAPI_V2 st_return_t st_struct_size(uint32_t struct_id, uint64_t *size) noexcept;
+STAPI_V2 st_return_t st_struct_size(uint32_t struct_id, uint64_t *size) STAPI_NOEXCEPT;
 
 /* [ADDED] offsetof() of field `index` (declaration order) of a boundary struct.
  * 0xFFFFFFFFFFFFFFFF = unknown id or index. Catches reordered or retyped fields that keep
  * the total size the same, which a size-only check cannot see. */
-STAPI_V2 st_return_t st_struct_field_offset(uint32_t struct_id, uint32_t index, uint64_t *offset) noexcept;
+STAPI_V2 st_return_t st_struct_field_offset(uint32_t struct_id, uint32_t index, uint64_t *offset) STAPI_NOEXCEPT;
 
 /* ---- Host-side helpers (header-only, no extra link dependency) ---- */
 
 /* Version-level check. Returns st_return_code::SUCCESS if library and header agree, else st_return_code::FAILURE. */
-STAPI_V2 st_return_t st_abi_check_version() noexcept;
+STAPI_V2 st_return_t st_abi_check_version(uint32_t abi_version,
+                                          uint32_t api_major,
+                                          uint32_t api_minor,
+                                          uint32_t pointer_size) STAPI_NOEXCEPT;
 
 #ifdef __cplusplus
 }

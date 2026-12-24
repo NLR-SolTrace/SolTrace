@@ -99,3 +99,10 @@ class SessionContext:
 
     def __exit__(self, *exc) -> None:
         self.close()
+
+class context:
+    __slots__ = ('_pdll', '_session')
+    
+    def __init__(self, pdll, session):
+        self._pdll: ctypes.CDLL = pdll
+        self._session: SessionContext = session

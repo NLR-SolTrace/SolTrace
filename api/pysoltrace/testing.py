@@ -15,7 +15,7 @@ from pysoltrace import api, \
                        STAPIv2Exception, \
                        soltrace_constants as _STC, \
                        soltrace_structs as _STS, \
-                       glue, BACKEND
+                       glue, SessionClosedError
 
 locate = lambda rel: (Path(__file__).parent / rel).resolve()
 
@@ -340,9 +340,20 @@ class STAPIv2TestCase(unittest.TestCase):
             self.assertEqual(getattr(value, field[0]),
                              getattr(check, field[0]))
 
+class UseAfterFreeTests(unittest.TestCase):
+    def test_use_after_free(self):
+        stapi = api(testing=True)
+        stapi.free()
+
+        with self.assertRaises(SessionClosedError) as ex:
+            stapi.data.element.num()
+
 class ABITests(STAPIv2TestCase):
     def test_abi_check_version(self):
-        self.assertTrue(api.check_abi_version())
+        self.assertTrue(api.check_abi_version(glue.ST_ABI_VERSION,
+                                              glue.ST_API_VERSION_MAJOR,
+                                              glue.ST_API_VERSION_MINOR,
+                                              ctypes.sizeof(ctypes.c_void_p)))
 
     def test_get_abi_info(self):
         info = api.get_abi_info()
@@ -350,7 +361,56 @@ class ABITests(STAPIv2TestCase):
         self.assertEqual(info['version_major'], glue.ST_API_VERSION_MAJOR)
         self.assertEqual(info['version_minor'], glue.ST_API_VERSION_MINOR)
         self.assertEqual(info['version_patch'], glue.ST_API_VERSION_PATCH)
+        self.assertEqual(info['pointer_size'], ctypes.sizeof(ctypes.c_void_p))
 
+    def size_offset(self, struct, struct_id):
+        struct_size = api.struct_size(struct_id.value)
+        
+        self.assertEqual(struct_size, ctypes.sizeof(struct))
+
+        # check struct offsets
+        for i in range(len(struct._fields_)):
+            field_offset = api.struct_field_offset(struct_id.value, i)
+            field = getattr(struct, struct._fields_[i][0])
+
+            self.assertEqual(field_offset, field.offset)
+
+    def test_size_offset_abi_info(self):
+        self.size_offset(glue.st_abi_info_t, glue.st_struct_id.ST_ABI_INFO)
+
+    def test_size_offset_simulation_parameters(self):
+        self.size_offset(glue.args_simulation_parameters, glue.st_struct_id.ARGS_SIMULATION_PARAMETERS)
+        
+    def test_size_offset_optical_properties_face(self):
+        self.size_offset(glue.args_optical_properties_face, glue.st_struct_id.ARGS_OPTICAL_PROPERTIES_FACE)
+        
+    def test_size_offset_optical_properties_set(self):
+        self.size_offset(glue.args_optical_properties_set, glue.st_struct_id.ARGS_OPTICAL_PROPERTIES_SET)
+        
+    def test_size_offset_element(self):
+        self.size_offset(glue.args_element, glue.st_struct_id.ARGS_ELEMENT)
+        
+    def test_size_offset_geometry(self):
+        self.size_offset(glue.args_geometry, glue.st_struct_id.ARGS_GEOMETRY)
+        
+    def test_size_offset_sun(self):
+        self.size_offset(glue.args_sun, glue.st_struct_id.ARGS_SUN)
+        
+    def test_size_offset_sun_location(self):
+        self.size_offset(glue.args_sun_location, glue.st_struct_id.ARGS_SUN_LOCATION)
+        
+    def test_size_offset_sun_datetime(self):
+        self.size_offset(glue.args_sun_datetime, glue.st_struct_id.ARGS_SUN_DATETIME)
+        
+    def test_size_offset_runner_configuration(self):
+        self.size_offset(glue.args_runner_configuration, glue.st_struct_id.ARGS_RUNNER_CONFIGURATION)
+        
+    def test_size_offset_results_data(self):
+        self.size_offset(glue.args_results_data, glue.st_struct_id.ARGS_RESULTS_DATA)
+        
+    def test_size_offset_group_result(self):
+        self.size_offset(glue.args_group_result, glue.st_struct_id.ARGS_GROUP_RESULT)
+        
 class ConstantsTests(STAPIv2TestCase):
     def test_error_code_msg(self):
         self.assertIn(glue.st_return_code.FAILURE, _STC.ST_RETURN_CODE_ERROR_MSG)

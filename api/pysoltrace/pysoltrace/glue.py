@@ -282,7 +282,10 @@ def setup_dll(path: str = '') -> ctypes.CDLL:
                                             ctypes.POINTER(ctypes.c_uint64)]
 
     pdll.st_abi_check_version.restype  = st_return_t
-    pdll.st_abi_check_version.argtypes = []
+    pdll.st_abi_check_version.argtypes = [ctypes.c_uint32,
+                                          ctypes.c_uint32,
+                                          ctypes.c_uint32,
+                                          ctypes.c_uint32]
 
     pdll.st_is_success.restype  = st_return_t
     pdll.st_is_success.argtypes = [ctypes.c_uint32]

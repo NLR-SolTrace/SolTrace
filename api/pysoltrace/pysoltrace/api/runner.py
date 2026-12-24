@@ -3,7 +3,8 @@ from typing import Literal
 
 from pysoltrace import glue, soltrace_structs as _STS
 from pysoltrace.api.utils import st_function
-from pysoltrace.api.dll import context, STATIC_DLL
+from pysoltrace.api.dll import STATIC_DLL
+from pysoltrace.api.session_context import context
 
 ############################################
 # functions for SolTrace runner management #
@@ -32,14 +33,14 @@ class runner(context):
               runner_type: Literal[0, 1, 2],
               config: _STS.runner_configuration | None = None) -> None:
         _config = config if config != None else _STS.runner_configuration()
-        return self._pdll.st_sim_setup(self._pcxt,
+        return self._pdll.st_sim_setup(self._session.pcxt,
                                       runner_type,
                                       ctypes.byref(_config.ctype))
 
     @st_function
     def run(self) -> None:
-        return self._pdll.st_sim_run_v2(self._pcxt)
+        return self._pdll.st_sim_run_v2(self._session.pcxt)
 
     @st_function
     def report(self, level: int = 0) -> None:
-        return self._pdll.st_sim_report(self._pcxt, level)
+        return self._pdll.st_sim_report(self._session.pcxt, level)

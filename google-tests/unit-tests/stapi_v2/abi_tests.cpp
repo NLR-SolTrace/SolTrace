@@ -5,7 +5,11 @@
 
 TEST(ABI, ABICheckVersion)
 {
-    ASSERT_TRUE(st_abi_check_version() == st_return_code::SUCCESS);
+    ASSERT_EQ(st_abi_check_version(ST_ABI_VERSION,
+                                   ST_API_VERSION_MAJOR,
+                                   ST_API_VERSION_MINOR,
+                                   static_cast<uint32_t>(sizeof(void*))),
+              st_return_code::SUCCESS);
 }
 
 TEST(ABI, GetABIInfo)

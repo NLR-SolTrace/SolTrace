@@ -2,7 +2,7 @@ import ctypes
 
 from pysoltrace import glue, Point, soltrace_structs as _STS
 from pysoltrace.api.utils import st_function
-from pysoltrace.api.dll import context
+from pysoltrace.api.session_context import context
 
 ###################################
 # functions to add/modify the sun #
@@ -20,7 +20,7 @@ class sun(context):
             f'got {len(angle)} and {len(intensity)}'
         _angle     = (ctypes.c_double * len(angle))(*angle)
         _intensity = (ctypes.c_double * len(angle))(*intensity)
-        return self._pdll.st_add_sun(self._pcxt,
+        return self._pdll.st_add_sun(self._session.pcxt,
                                     ctypes.byref(args.ctype),
                                     _angle,
                                     _intensity)
@@ -33,7 +33,7 @@ class sun(context):
                     if expect_userdata else ctypes.pointer(ctypes.c_double())
         intensity = ctypes.cast((ctypes.c_double * npoints)(), ctypes.POINTER(ctypes.c_double)) \
                     if expect_userdata else ctypes.pointer(ctypes.c_double())
-        code = self._pdll.st_get_sun(self._pcxt,
+        code = self._pdll.st_get_sun(self._session.pcxt,
                                     ctypes.byref(args),
                                     ctypes.byref(angle),
                                     ctypes.byref(intensity),
@@ -48,20 +48,20 @@ class sun(context):
         if isinstance(shape, str): shape = shape[0].encode()
         assert isinstance(shape, bytes) and len(shape) == 1, \
             "Sun shape type must be a single character byte string."
-        return self._pdll.st_sun_shape(self._pcxt,
+        return self._pdll.st_sun_shape(self._session.pcxt,
                                       shape,
                                       sigma_halfwidth_csr)
 
     @st_function
     def xyz(self, x: float, y: float, z: float) -> None:
-        return self._pdll.st_sun_xyz(self._pcxt, x, y, z)
+        return self._pdll.st_sun_xyz(self._session.pcxt, x, y, z)
 
     @st_function
     def position(self, lat: float, day: float, hour: float) -> Point:
         px = ctypes.c_double()
         py = ctypes.c_double()
         pz = ctypes.c_double()
-        code = self._pdll.st_sun_position(self._pcxt,
+        code = self._pdll.st_sun_position(self._session.pcxt,
                                           lat, day, hour,
                                           ctypes.byref(px),
                                           ctypes.byref(py),
@@ -78,7 +78,7 @@ class sun(context):
             f'got {len(angle)} and {len(intensity)}'
         _angle     = (ctypes.c_double * npoints)(*angle)
         _intensity = (ctypes.c_double * npoints)(*intensity)
-        return self._pdll.st_sun_userdata(self._pcxt,
+        return self._pdll.st_sun_userdata(self._session.pcxt,
                                          npoints,
                                          _angle,
                                          _intensity)
@@ -90,7 +90,7 @@ class sun(context):
                dt:   _STS.sun_datetime) -> tuple[float, float]:
         az  = ctypes.c_double()
         zen = ctypes.c_double()
-        code = self._pdll.st_get_sun_az_zen(self._pcxt,
+        code = self._pdll.st_get_sun_az_zen(self._session.pcxt,
                                            calc,
                                            ctypes.byref(loc.ctype),
                                            ctypes.byref(dt.ctype),
@@ -105,7 +105,7 @@ class sun(context):
               dt:   _STS.sun_datetime) -> tuple[float, float]:
         az = ctypes.c_double()
         el = ctypes.c_double()
-        code = self._pdll.st_get_sun_az_el(self._pcxt,
+        code = self._pdll.st_get_sun_az_el(self._session.pcxt,
                                           calc,
                                           ctypes.byref(loc.ctype),
                                           ctypes.byref(dt.ctype),
@@ -121,7 +121,7 @@ class sun(context):
         sun_x = ctypes.c_double()
         sun_y = ctypes.c_double()
         sun_z = ctypes.c_double()
-        code = self._pdll.st_get_sun_vector(self._pcxt,
+        code = self._pdll.st_get_sun_vector(self._session.pcxt,
                                            calc,
                                            ctypes.byref(loc.ctype),
                                            ctypes.byref(dt.ctype),

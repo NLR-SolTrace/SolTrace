@@ -301,15 +301,19 @@ return st_guard::guarded(nullptr, "st_struct_field_offset", [&]() -> st_return_t
 });
 }
 
-STAPI_V2 st_return_t st_abi_check_version() noexcept
+STAPI_V2 st_return_t st_abi_check_version(uint32_t abi_version,
+                                          uint32_t api_major,
+                                          uint32_t api_minor,
+                                          uint32_t pointer_size) noexcept
 {
 return st_guard::guarded(nullptr, "st_abi_check_version", [&]() -> st_return_t {
     st_abi_info_t info;
     if (st_get_abi_info((uint32_t)sizeof(info), &info) != 0)
         return st_return_code::FAILURE;
-    bool check = info.abi_version == ST_ABI_VERSION
-                 && info.version_major == ST_API_VERSION_MAJOR
-                 && info.pointer_size == (uint32_t)sizeof(void *);
+    bool check = info.abi_version == abi_version
+                 && info.version_major == api_major
+                 && info.version_minor == api_minor
+                 && info.pointer_size == pointer_size;
     return check ? st_return_code::SUCCESS : st_return_code::FAILURE;
 });
 }

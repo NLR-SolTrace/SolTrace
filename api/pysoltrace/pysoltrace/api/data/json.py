@@ -2,7 +2,7 @@ from pathlib import Path, WindowsPath
 import orjson
 
 from pysoltrace.api.utils import st_function
-from pysoltrace.api.dll import context
+from pysoltrace.api.session_context import context
 
 ##############################################################
 # functions for simulation data management thru json strings #
@@ -20,7 +20,7 @@ class json(context):
             _json = bytes(input_json.resolve())
             loader = self._pdll.st_read_input_json_file
 
-        return loader(self._pcxt, _json)
+        return loader(self._session.pcxt, _json)
 
     @st_function
     def dump(self, filename: str):
@@ -30,4 +30,4 @@ class json(context):
         if isinstance(_filename, str): _filename = _filename.encode()
         elif isinstance(_filename, Path): _filename = str(_filename).encode()
 
-        return self._pdll.st_export_json_file(self._pcxt, _filename)
+        return self._pdll.st_export_json_file(self._session.pcxt, _filename)

@@ -8,9 +8,9 @@ from colorama import just_fix_windows_console, Fore, Back, Style
 just_fix_windows_console()
 
 from pysoltrace import soltrace_constants as _STC, glue
-from pysoltrace.api.dll import context, find_dll as _find_dll, STATIC_DLL as _STATIC_DLL
+from pysoltrace.api.dll import find_dll as _find_dll, STATIC_DLL as _STATIC_DLL
 from pysoltrace.api.utils import check_return_code, st_function, STAPIv2Exception, STAPIv2Warning
-from pysoltrace.api.session_context import SessionContext
+from pysoltrace.api.session_context import SessionContext, context
 from pysoltrace.api.runner import runner
 from pysoltrace.api.data import data
 from pysoltrace.api.parameters import parameters
@@ -46,11 +46,10 @@ class STAPIv2:
                                                dll_f.parent,
                                                quiet = testing or benchmarking)
 
-        pcxt = self.__session.pcxt
-        self.parameters = parameters(self.__pdll, pcxt)
-        self.data       = data(self.__pdll, pcxt)
-        self.runner     = runner(self.__pdll, pcxt)
-        self.result     = result(self.__pdll, pcxt)
+        self.parameters = parameters(self.__pdll, self.__session)
+        self.data       = data(self.__pdll, self.__session)
+        self.runner     = runner(self.__pdll, self.__session)
+        self.result     = result(self.__pdll, self.__session)
         
         self.__testing      = testing
         self.__benchmarking = benchmarking
@@ -95,8 +94,11 @@ class STAPIv2:
         return self.__pdll.st_set_callback(self.__session.pcxt, cb)
 
     @staticmethod
-    def check_abi_version() -> bool:
-        return _STATIC_DLL.st_abi_check_version() == glue.st_return_code.SUCCESS
+    def check_abi_version(abi_version: int, api_major: int, api_minor: int, pointer_size: int) -> bool:
+        return _STATIC_DLL.st_abi_check_version(abi_version,
+                                                api_major,
+                                                api_minor,
+                                                pointer_size) == glue.st_return_code.SUCCESS
     
     @staticmethod
     def get_abi_info() -> glue.st_abi_info_t:
@@ -105,6 +107,20 @@ class STAPIv2:
         code = _STATIC_DLL.st_get_abi_info(size, info)
         check_return_code(code)
         return info.value
+
+    @staticmethod
+    def struct_size(id: int):
+        size = ctypes.c_uint64()
+        code = _STATIC_DLL.st_struct_size(id, ctypes.byref(size))
+        check_return_code(code)
+        return size.value
+    
+    @staticmethod
+    def struct_field_offset(id: int, field: int):
+        offset = ctypes.c_uint64()
+        code = _STATIC_DLL.st_struct_field_offset(id, field, ctypes.byref(offset))
+        check_return_code(code)
+        return offset.value
     
     @staticmethod
     def is_runner_installed(type: int) -> bool:

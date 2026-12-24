@@ -49,8 +49,8 @@ from datetime import datetime
 
 from pysoltrace import api, soltrace_json as st_json, math_utils, Point, soltrace_structs as _STS, STAPIv2Warning, soltrace_constants as _STC
 
-_default_list_arg = lambda arg: arg if arg != None else []
-_default_cls_arg = lambda arg, default_cls, *args: arg if arg != None else default_cls(*args)
+_default_list_arg = lambda arg: arg if arg is not None else []
+_default_cls_arg = lambda arg, default_cls, *args: arg if arg is not None else default_cls(*args)
 
 def _format_class(prefix, 
                   pairs, 

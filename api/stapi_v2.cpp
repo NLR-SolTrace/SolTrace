@@ -91,3 +91,31 @@ return st_guard::guarded(st_utils::get_cb(pcxt), "st_set_callback", [&]() -> st_
     return st_return_code::SUCCESS;
 });
 }
+
+////////////////////////////////////////////////
+// functions for checking st_return_code enum //
+////////////////////////////////////////////////
+
+/* returns st_return_code::SUCCESS if code is st_return_code::SUCCESS and st_return_code::FAILURE otherwise */
+STAPI_V2 st_return_t st_is_success(st_return_t code) noexcept
+{
+	return code == st_return_code::SUCCESS
+		   ? st_return_code::SUCCESS
+		   : st_return_code::FAILURE;
+}
+
+/* returns st_return_code::SUCCESS if code is an error code and st_return_code::FAILURE otherwise */
+STAPI_V2 st_return_t st_is_error(st_return_t code) noexcept
+{
+	return code > st_return_code::SUCCESS && code < st_return_code::WARNING_FELLBACK_FROM_EMBREE
+		   ? st_return_code::SUCCESS
+		   : st_return_code::FAILURE;
+}
+
+/* returns st_return_code::SUCCESS if code is a warning code and st_return_code::FAILURE otherwise */
+STAPI_V2 st_return_t st_is_warning(st_return_t code) noexcept
+{
+    return code >= st_return_code::WARNING_FELLBACK_FROM_EMBREE && code < st_return_code::RETURN_COUNT
+		   ? st_return_code::SUCCESS
+		   : st_return_code::FAILURE;
+}
