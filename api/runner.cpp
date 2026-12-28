@@ -202,7 +202,8 @@ return st_guard::guarded(st_utils::get_cb(pcxt), "st_sim_run_v2", [&]() -> st_re
     st_context *cxt = st_utils::get_context(pcxt);
     SimulationRunner *runner = st_utils::get_runner(cxt);
 
-    if (!runner->is_ready_to_run()) return st_return_code::RUNNER_NOT_READY_TO_RUN;
+    if (runner->runnable() != RunnerStatus::SUCCESS)
+        return st_return_code::RUNNER_NOT_READY_TO_RUN;
 
     RunnerStatus sts = runner->run_simulation();
     

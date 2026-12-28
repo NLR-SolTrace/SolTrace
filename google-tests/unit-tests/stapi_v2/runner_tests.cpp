@@ -45,7 +45,7 @@ TEST(RunnerTests, RunnersSetup)
             st_sim_setup(pcxt, (st_runner_type_t)t, nullptr),
             st_return_code::SUCCESS);
         
-            CLEANUP_TEST_CXT();
+        CLEANUP_TEST_CXT();
     });
 }
 
@@ -93,6 +93,27 @@ TEST(RunnerTests, RunMoveRun)
         LOAD_TEST_JSON();
 
         test_move_element(pcxt, (st_runner_type_t)t);
+    
+        CLEANUP_TEST_CXT();
+    });
+}
+
+TEST(RunnerTests, RunRerun)
+{
+    api_testing::over_runners([] (st_runner_type_t t)
+    {
+        SETUP_TEST_CXT();
+        LOAD_TEST_JSON();
+    
+        if (t != st_runner_type_t::OPTIX)
+            st_sim_rays(pcxt, 1000, 10000);
+
+        ASSERT_EQ(st_sim_setup(pcxt, st_runner_type_t::NATIVE, nullptr),
+                  st_return_code::SUCCESS);
+        ASSERT_EQ(st_sim_run_v2(pcxt),
+                  st_return_code::SUCCESS);
+        ASSERT_EQ(st_sim_run_v2(pcxt),
+                  st_return_code::SUCCESS);
     
         CLEANUP_TEST_CXT();
     });

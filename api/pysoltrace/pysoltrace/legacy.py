@@ -67,13 +67,6 @@ def _format_class(prefix,
 
     return f'{prefix}{buf_str}' + f'\n{buf_str}'.join([fmt(k, v) for k, v in pairs])
 
-# i think these underscore classes can go one layer up
-# interfacing with SolTrace thru these formats: 
-#  - stinput
-#  - json
-#  - an individial member
-#  - all members -> look at what happens after sscanf portions of simdata_io.cpp and expose
-
 ######################
 # Optical Face class #
 ######################
@@ -898,7 +891,7 @@ class legacy:
         #     Argument used by the multi-threading call. Do not manually specify this value.
 
         # pdll = self.__load_dll()
-        if self.stapi != None: self.stapi.free()
+        if self.stapi is not None: self.stapi.free()
 
         self.stapi = api(testing = self.testing)
 
