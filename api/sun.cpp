@@ -137,10 +137,11 @@ return st_guard::guarded(st_utils::get_cb(pcxt), "st_get_sun", [&]() -> st_retur
             std::vector<double> _intensity;
             sun->get_user_data(_angle, _intensity);
 
+            // set npoints even if arg is incorrect
+            args->npoints = _angle.size();
+
             if (npoints == 0 || npoints != _angle.size())
                 return st_return_code::ST_RC_INVALID_ARGUMENTS;
-            
-            args->npoints = _angle.size();
 
             std::copy(_angle.begin(), _angle.end(), *angle);
             std::copy(_intensity.begin(), _intensity.end(), *intensity);

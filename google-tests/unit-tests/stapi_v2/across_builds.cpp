@@ -918,7 +918,7 @@ void call_stapi_v2_element_optic(st_context_v2_t pcxt)
     args_optical_properties_face rt_f, rt_b;
 
     ASSERT_EQ(
-        st_get_optical_properties_set(pcxt, id, &rt_set, &rt_f, &rt_b),
+        st_get_optical_properties_set(pcxt, opt_id, &rt_set, &rt_f, &rt_b),
         st_return_code::ST_RC_SUCCESS);
 
     ASSERT_EQ(std::string(rt_set.name), std::string(other_set.name));

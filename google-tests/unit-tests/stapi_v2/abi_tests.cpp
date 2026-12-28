@@ -25,10 +25,10 @@ TEST(ABI, GetABIInfo)
     ASSERT_EQ(info.pointer_size, static_cast<uint32_t>(sizeof(void*)));
 
     st_abi_info_t small_info;
-    uint32_t init_version_major = small_info.version_major;
-    uint32_t init_version_minor = small_info.version_minor;
-    uint32_t init_version_patch = small_info.version_patch;
-    uint32_t init_pointer_size = small_info.pointer_size;
+    uint32_t init_version_major = info.version_major;
+    uint32_t init_version_minor = info.version_minor;
+    uint32_t init_version_patch = info.version_patch;
+    uint32_t init_pointer_size = info.pointer_size;
     ASSERT_EQ(st_get_abi_info(4, &small_info), st_return_code::ST_RC_SUCCESS);
     ASSERT_EQ(small_info.abi_version, ST_ABI_VERSION);
     ASSERT_EQ(small_info.version_major, init_version_major);

@@ -559,7 +559,7 @@ class ParametersTests(STAPIv2TestCase):
         rt_params = self.stapi.parameters.get()
         self.assertEqual(rt_params['tolerance'], .1)
 
-    def test_set_tolerance_parameter(self):
+    def test_set_seed_parameter(self):
         self.stapi.parameters.seed(608)
 
         rt_params = self.stapi.parameters.get()

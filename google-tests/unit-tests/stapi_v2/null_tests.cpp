@@ -100,307 +100,307 @@ TEST(NullTests, NoSunSetUp)
 
 TEST(NullTests, CreateContext)
 {
-    ASSERT_NO_THROW(st_create_context(nullptr, nullptr));
+    ASSERT_EQ(st_create_context(nullptr, nullptr), st_return_code::ST_RC_CONTEXT_NOT_FOUND);
 }
 
 TEST(NullTests, ResetContext)
 {
-    ASSERT_NO_THROW(st_reset_context(nullptr));
+    ASSERT_EQ(st_reset_context(nullptr), st_return_code::ST_RC_CONTEXT_NOT_FOUND);
 }
 
 TEST(NullTests, FreeContext)
 {
-    ASSERT_NO_THROW(st_free_context(nullptr));
+    ASSERT_EQ(st_free_context(nullptr), st_return_code::ST_RC_CONTEXT_NOT_FOUND);
 }
 
 TEST(NullTests, LocateContext)
 {
-    ASSERT_NO_THROW(st_locate_context(nullptr, nullptr));
+    ASSERT_EQ(st_locate_context(nullptr, nullptr), st_return_code::ST_RC_CONTEXT_NOT_FOUND);
 }
 
 TEST(NullTests, SetCallback)
 {
-    ASSERT_NO_THROW(st_set_callback(nullptr, nullptr));
+    ASSERT_EQ(st_set_callback(nullptr, nullptr), st_return_code::ST_RC_CONTEXT_NOT_FOUND);
 }
 
 TEST(NullTests, ReadInputJson)
 {
-    ASSERT_NO_THROW(st_read_input_json(nullptr, nullptr));
+    ASSERT_EQ(st_read_input_json(nullptr, nullptr), st_return_code::ST_RC_CONTEXT_NOT_FOUND);
 }
 
 TEST(NullTests, ReadInputJsonFile)
 {
-    ASSERT_NO_THROW(st_read_input_json_file(nullptr, nullptr));
+    ASSERT_EQ(st_read_input_json_file(nullptr, nullptr), st_return_code::ST_RC_CONTEXT_NOT_FOUND);
 }
 
 TEST(NullTests, SetSimulationParameters)
 {
-    ASSERT_NO_THROW(st_set_simulation_parameters(nullptr, nullptr));
+    ASSERT_EQ(st_set_simulation_parameters(nullptr, nullptr), st_return_code::ST_RC_CONTEXT_NOT_FOUND);
 }
 
 TEST(NullTests, SimRays)
 {
-    ASSERT_NO_THROW(st_sim_rays(nullptr, 10, 1000));
+    ASSERT_EQ(st_sim_rays(nullptr, 10, 1000), st_return_code::ST_RC_CONTEXT_NOT_FOUND);
 }
 
 TEST(NullTests, SimErrors)
 {
-    ASSERT_NO_THROW(st_sim_errors(nullptr, true, true));
+    ASSERT_EQ(st_sim_errors(nullptr, true, true), st_return_code::ST_RC_CONTEXT_NOT_FOUND);
 }
 
 TEST(NullTests, SimLocation)
 {
-    ASSERT_NO_THROW(st_sim_location(nullptr, 0, 0));
+    ASSERT_EQ(st_sim_location(nullptr, 0, 0), st_return_code::ST_RC_CONTEXT_NOT_FOUND);
 }
 
 TEST(NullTests, SimTolerance)
 {
-    ASSERT_NO_THROW(st_sim_tolerance(nullptr, 0));
+    ASSERT_EQ(st_sim_tolerance(nullptr, 0), st_return_code::ST_RC_CONTEXT_NOT_FOUND);
 }
 
 TEST(NullTests, SimSeed)
 {
-    ASSERT_NO_THROW(st_sim_seed(nullptr, 0));
+    ASSERT_EQ(st_sim_seed(nullptr, 0), st_return_code::ST_RC_CONTEXT_NOT_FOUND);
 }
 
 TEST(NullTests, GetSimulationParameters)
 {
-    ASSERT_NO_THROW(st_get_simulation_parameters(nullptr, nullptr));
+    ASSERT_EQ(st_get_simulation_parameters(nullptr, nullptr), st_return_code::ST_RC_CONTEXT_NOT_FOUND);
 }
 
 TEST(NullTests, NumOptics)
 {
-    ASSERT_NO_THROW(st_num_optics(nullptr, nullptr));
+    ASSERT_EQ(st_num_optics(nullptr, nullptr), st_return_code::ST_RC_CONTEXT_NOT_FOUND);
 }
 
 TEST(NullTests, AddOpticalPropertiesSet)
 {
-    ASSERT_NO_THROW(st_add_optical_properties_set(nullptr, nullptr, nullptr, nullptr, nullptr));
+    ASSERT_EQ(st_add_optical_properties_set(nullptr, nullptr, nullptr, nullptr, nullptr), st_return_code::ST_RC_CONTEXT_NOT_FOUND);
 }
 
 TEST(NullTests, GetOpticalPropertiesSet)
 {
-    ASSERT_NO_THROW(st_get_optical_properties_set(nullptr, 0, nullptr, nullptr, nullptr));
+    ASSERT_EQ(st_get_optical_properties_set(nullptr, 0, nullptr, nullptr, nullptr), st_return_code::ST_RC_CONTEXT_NOT_FOUND);
 }
 
 TEST(NullTests, DeleteOptic)
 {
-    ASSERT_NO_THROW(st_delete_optic(nullptr, 0));
+    ASSERT_EQ(st_delete_optic(nullptr, 0), st_return_code::ST_RC_CONTEXT_NOT_FOUND);
 }
 
 TEST(NullTests, ClearOptics)
 {
-    ASSERT_NO_THROW(st_clear_optics(nullptr));
+    ASSERT_EQ(st_clear_optics(nullptr), st_return_code::ST_RC_CONTEXT_NOT_FOUND);
 }
 
 TEST(NullTests, NumElements)
 {
-    ASSERT_NO_THROW(st_num_elements(nullptr, nullptr));
+    ASSERT_EQ(st_num_elements(nullptr, nullptr), st_return_code::ST_RC_CONTEXT_NOT_FOUND);
 }
 
 TEST(NullTests, AddElement)
 {
-    ASSERT_NO_THROW(st_add_element(nullptr, nullptr, 0, nullptr, nullptr));
+    ASSERT_EQ(st_add_element(nullptr, nullptr, 0, nullptr, nullptr), st_return_code::ST_RC_CONTEXT_NOT_FOUND);
 }
 
 TEST(NullTests, GetElement)
 {
-    ASSERT_NO_THROW(st_get_element(nullptr, 0, nullptr, nullptr, nullptr));
+    ASSERT_EQ(st_get_element(nullptr, 0, nullptr, nullptr, nullptr), st_return_code::ST_RC_CONTEXT_NOT_FOUND);
 }
 
 TEST(NullTests, GetElementArea)
 {
-    ASSERT_NO_THROW(st_get_element_area(nullptr, 0, nullptr));
+    ASSERT_EQ(st_get_element_area(nullptr, 0, nullptr), st_return_code::ST_RC_CONTEXT_NOT_FOUND);
 }
 
 TEST(NullTests, DeleteElement)
 {
-    ASSERT_NO_THROW(st_delete_element(nullptr, 0));
+    ASSERT_EQ(st_delete_element(nullptr, 0), st_return_code::ST_RC_CONTEXT_NOT_FOUND);
 }
 
 TEST(NullTests, ClearElements)
 {
-    ASSERT_NO_THROW(st_clear_elements(nullptr));
+    ASSERT_EQ(st_clear_elements(nullptr), st_return_code::ST_RC_CONTEXT_NOT_FOUND);
 }
 
 TEST(NullTests, ElementEnabled)
 {
-    ASSERT_NO_THROW(st_element_enabled(nullptr, 0, true));
+    ASSERT_EQ(st_element_enabled(nullptr, 0, true), st_return_code::ST_RC_CONTEXT_NOT_FOUND);
 }
 
 TEST(NullTests, ElementVirtual)
 {
-    ASSERT_NO_THROW(st_element_virtual(nullptr, 0, true));
+    ASSERT_EQ(st_element_virtual(nullptr, 0, true), st_return_code::ST_RC_CONTEXT_NOT_FOUND);
 }
 
 TEST(NullTests, ElementXYZ)
 {
-    ASSERT_NO_THROW(st_element_xyz(nullptr, 0, 0, 0, 0));
+    ASSERT_EQ(st_element_xyz(nullptr, 0, 0, 0, 0), st_return_code::ST_RC_CONTEXT_NOT_FOUND);
 }
 
 TEST(NullTests, ElementAim)
 {
-    ASSERT_NO_THROW(st_element_aim(nullptr, 0, 0, 0, 0));
+    ASSERT_EQ(st_element_aim(nullptr, 0, 0, 0, 0), st_return_code::ST_RC_CONTEXT_NOT_FOUND);
 }
 
 TEST(NullTests, ElementZRot)
 {
-    ASSERT_NO_THROW(st_element_zrot(nullptr, 0, 0));
+    ASSERT_EQ(st_element_zrot(nullptr, 0, 0), st_return_code::ST_RC_CONTEXT_NOT_FOUND);
 }
 
 TEST(NullTests, ElementAperture)
 {
     double dummy[8] = {0, 0, 0, 0, 0, 0, 0, 0};
-    ASSERT_NO_THROW(st_element_aperture(nullptr, 0, 'a', dummy));
+    ASSERT_EQ(st_element_aperture(nullptr, 0, 'a', dummy), st_return_code::ST_RC_CONTEXT_NOT_FOUND);
 }
 
 TEST(NullTests, ElementSurface)
 {
     double dummy[8] = {0, 0, 0, 0, 0, 0, 0, 0};
-    ASSERT_NO_THROW(st_element_surface(nullptr, 0, 's', dummy));
+    ASSERT_EQ(st_element_surface(nullptr, 0, 's', dummy), st_return_code::ST_RC_CONTEXT_NOT_FOUND);
 }
 
 TEST(NullTests, ElementGeometry)
 {
-    ASSERT_NO_THROW(st_element_geometry(nullptr, 0, nullptr));
+    ASSERT_EQ(st_element_geometry(nullptr, 0, nullptr), st_return_code::ST_RC_CONTEXT_NOT_FOUND);
 }
 
 TEST(NullTests, GetApertureArea)
 {
-    ASSERT_NO_THROW(st_get_aperture_area(nullptr, nullptr, nullptr));
+    ASSERT_EQ(st_get_aperture_area(nullptr, nullptr, nullptr), st_return_code::ST_RC_CONTEXT_NOT_FOUND);
 }
 
 TEST(NullTests, ElementOptic)
 {
-    ASSERT_NO_THROW(st_element_optic(nullptr, 0, 0));
+    ASSERT_EQ(st_element_optic(nullptr, 0, 0), st_return_code::ST_RC_CONTEXT_NOT_FOUND);
 }
 
 TEST(NullTests, ElementGroup)
 {
-    ASSERT_NO_THROW(st_element_group(nullptr, 0, 0));
+    ASSERT_EQ(st_element_group(nullptr, 0, 0), st_return_code::ST_RC_CONTEXT_NOT_FOUND);
 }
 
 TEST(NullTests, AddSun)
 {
-    ASSERT_NO_THROW(st_add_sun(nullptr, nullptr, nullptr, nullptr));
+    ASSERT_EQ(st_add_sun(nullptr, nullptr, nullptr, nullptr), st_return_code::ST_RC_CONTEXT_NOT_FOUND);
 }
 
 TEST(NullTests, GetSun)
 {
-    ASSERT_NO_THROW(st_get_sun(nullptr, nullptr, nullptr, nullptr, 0));
+    ASSERT_EQ(st_get_sun(nullptr, nullptr, nullptr, nullptr, 0), st_return_code::ST_RC_CONTEXT_NOT_FOUND);
 }
 
 TEST(NullTests, SunShape)
 {
-    ASSERT_NO_THROW(st_sun_shape(nullptr, 'g', 0));
+    ASSERT_EQ(st_sun_shape(nullptr, 'g', 0), st_return_code::ST_RC_CONTEXT_NOT_FOUND);
 }
 
 TEST(NullTests, SunXYZ)
 {
-    ASSERT_NO_THROW(st_sun_xyz(nullptr, 0, 0, 0));
+    ASSERT_EQ(st_sun_xyz(nullptr, 0, 0, 0), st_return_code::ST_RC_CONTEXT_NOT_FOUND);
 }
 
 TEST(NullTests, SunPosition)
 {
-    ASSERT_NO_THROW(st_sun_position(nullptr, 0, 0, 0, nullptr, nullptr, nullptr));
+    ASSERT_EQ(st_sun_position(nullptr, 0, 0, 0, nullptr, nullptr, nullptr), st_return_code::ST_RC_FAILURE);
 }
 
 TEST(NullTests, SunUserdata)
 {
-    ASSERT_NO_THROW(st_sun_userdata(nullptr, 0, nullptr, nullptr));
+    ASSERT_EQ(st_sun_userdata(nullptr, 0, nullptr, nullptr), st_return_code::ST_RC_CONTEXT_NOT_FOUND);
 }
 
 TEST(NullTests, GetSunAzZen)
 {
-    ASSERT_NO_THROW(st_get_sun_az_zen(nullptr, 0, nullptr, nullptr, nullptr, nullptr));
+    ASSERT_EQ(st_get_sun_az_zen(nullptr, 0, nullptr, nullptr, nullptr, nullptr), st_return_code::ST_RC_CONTEXT_NOT_FOUND);
 }
 
 TEST(NullTests, GetSunAzEl)
 {
-    ASSERT_NO_THROW(st_get_sun_az_el(nullptr, 0, nullptr, nullptr, nullptr, nullptr));
+    ASSERT_EQ(st_get_sun_az_el(nullptr, 0, nullptr, nullptr, nullptr, nullptr), st_return_code::ST_RC_CONTEXT_NOT_FOUND);
 }
 
 TEST(NullTests, GetSunVector)
 {
-    ASSERT_NO_THROW(st_get_sun_vector(nullptr, 0, nullptr, nullptr, nullptr, nullptr, nullptr));
+    ASSERT_EQ(st_get_sun_vector(nullptr, 0, nullptr, nullptr, nullptr, nullptr, nullptr), st_return_code::ST_RC_CONTEXT_NOT_FOUND);
 }
 
 TEST(NullTests, ExportJSONFile)
 {
-    ASSERT_NO_THROW(st_export_json_file(nullptr, nullptr));
+    ASSERT_EQ(st_export_json_file(nullptr, nullptr), st_return_code::ST_RC_CONTEXT_NOT_FOUND);
 }
 
 TEST(NullTests, SimSetup)
 {
-    ASSERT_NO_THROW(st_sim_setup(nullptr, st_runner_type_t::ST_RUNNER_NATIVE, nullptr));
+    ASSERT_EQ(st_sim_setup(nullptr, st_runner_type_t::ST_RUNNER_NATIVE, nullptr), st_return_code::ST_RC_CONTEXT_NOT_FOUND);
 }
 
 TEST(NullTests, SimRunV2)
 {
-    ASSERT_NO_THROW(st_sim_run_v2(nullptr));
+    ASSERT_EQ(st_sim_run_v2(nullptr), st_return_code::ST_RC_CONTEXT_NOT_FOUND);
 }
 
 TEST(NullTests, SimReport)
 {
-    ASSERT_NO_THROW(st_sim_report(nullptr, 0));
+    ASSERT_EQ(st_sim_report(nullptr, 0), st_return_code::ST_RC_CONTEXT_NOT_FOUND);
 }
 
 TEST(NullTests, WriteResultsCSV)
 {
-    ASSERT_NO_THROW(st_write_results_csv(nullptr, nullptr, 12));
+    ASSERT_EQ(st_write_results_csv(nullptr, nullptr, 12), st_return_code::ST_RC_CONTEXT_NOT_FOUND);
 }
 
 TEST(NullTests, WriteGroupResultsJSON)
 {
-    ASSERT_NO_THROW(st_write_group_results_json(nullptr, nullptr, 12, 4));
+    ASSERT_EQ(st_write_group_results_json(nullptr, nullptr, 12, 4), st_return_code::ST_RC_CONTEXT_NOT_FOUND);
 }
 
 TEST(NullTests, NumIntersections)
 {
-    ASSERT_NO_THROW(st_num_intersections(nullptr, nullptr));
+    ASSERT_EQ(st_num_intersections(nullptr, nullptr), st_return_code::ST_RC_CONTEXT_NOT_FOUND);
 }
 
 TEST(NullTests, Locations)
 {
-    ASSERT_NO_THROW(st_locations(nullptr, nullptr, nullptr, nullptr, 0));
+    ASSERT_EQ(st_locations(nullptr, nullptr, nullptr, nullptr, 0), st_return_code::ST_RC_CONTEXT_NOT_FOUND);
 }
 
 TEST(NullTests, Cosines)
 {
-    ASSERT_NO_THROW(st_cosines(nullptr, nullptr, nullptr, nullptr, 0));
+    ASSERT_EQ(st_cosines(nullptr, nullptr, nullptr, nullptr, 0), st_return_code::ST_RC_CONTEXT_NOT_FOUND);
 }
 
 TEST(NullTests, ElementMap)
 {
-    ASSERT_NO_THROW(st_elementmap(nullptr, nullptr, 0));
+    ASSERT_EQ(st_elementmap(nullptr, nullptr, 0), st_return_code::ST_RC_CONTEXT_NOT_FOUND);
 }
 
 TEST(NullTests, StageMap)
 {
-    ASSERT_NO_THROW(st_stagemap(nullptr, nullptr, 0));
+    ASSERT_EQ(st_stagemap(nullptr, nullptr, 0), st_return_code::ST_RC_CONTEXT_NOT_FOUND);
 }
 
 TEST(NullTests, RayNumbers)
 {
-    ASSERT_NO_THROW(st_raynumbers(nullptr, nullptr, 0));
+    ASSERT_EQ(st_raynumbers(nullptr, nullptr, 0), st_return_code::ST_RC_CONTEXT_NOT_FOUND);
 }
 
 TEST(NullTests, SunStats)
 {
-    ASSERT_NO_THROW(st_sun_stats(nullptr, nullptr, nullptr, nullptr, nullptr));
+    ASSERT_EQ(st_sun_stats(nullptr, nullptr, nullptr, nullptr, nullptr), st_return_code::ST_RC_CONTEXT_NOT_FOUND);
 }
 
 TEST(NullTests, GetResultsData)
 {
-    ASSERT_NO_THROW(st_get_results_data(nullptr, nullptr));
+    ASSERT_EQ(st_get_results_data(nullptr, nullptr), st_return_code::ST_RC_CONTEXT_NOT_FOUND);
 }
 
 TEST(NullTests, NumGroups)
 {
-    ASSERT_NO_THROW(st_num_groups(nullptr, nullptr));
+    ASSERT_EQ(st_num_groups(nullptr, nullptr), st_return_code::ST_RC_CONTEXT_NOT_FOUND);
 }
 
 TEST(NullTests, GetGroupedResultsData)
 {
-    ASSERT_NO_THROW(st_get_grouped_results_data(nullptr, nullptr, 0));
+    ASSERT_EQ(st_get_grouped_results_data(nullptr, nullptr, 0), st_return_code::ST_RC_CONTEXT_NOT_FOUND);
 }
