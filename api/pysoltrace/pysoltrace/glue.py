@@ -62,35 +62,35 @@ st_uint_t = ctypes.c_uint32
 st_return_t = ctypes.c_uint32
 
 class st_return_code(IntEnum):
-    SUCCESS                                      = 0
-    FAILURE                                      = 1
-    CANCEL                                       = 2
-    CONTEXT_NOT_FOUND                            = 3
-    DATA_NOT_FOUND                               = 4
-    RUNNER_NOT_FOUND                             = 5
-    RESULT_NOT_FOUND                             = 6
-    INVALID_ARGUMENTS                            = 7
-    DATA_INSERTION_FAILURE                       = 8
-    DATA_VALUE_NOT_FOUND                         = 9
-    RUNNER_INILIALIZE_FAILURE                    = 10
-    RUNNER_NUMBER_THREADS_SEEDS_MISMATCH_FAILURE = 11
-    RUNNER_SETUP_ERROR                           = 12
-    RUNNER_SETUP_FAILURE                         = 13
-    RUNNER_NOT_READY_TO_RUN                      = 14
-    RUNNER_NOT_READY_TO_REPORT                   = 15
-    RESULT_NOT_REPORTED                          = 16
-    RESULT_CAPACITY_TOO_SMALL                    = 17
-    EXCEPTION                                    = 18
-    BAD_ALLOCATION                               = 19
-    UKNOWN_CPP_EXCEPTION                         = 20
-    WARNING_FELLBACK_FROM_EMBREE                 = 21
-    WARNING_FELLBACK_FROM_OPTIX                  = 22
-    WARNING_ARGUMENT_IGNORED_BY_RUNNER           = 23
-    WARNING_MAX_RAYS                             = 24
-    WARNING_SUN_SHAPE_IGNORED                    = 25
-    WARNING_GROUP_IGNORED                        = 26
-    WARNING_NOT_FOUND                            = 27
-    RETURN_COUNT                                 = 28
+    SUCCESS                            = 0
+    FAILURE                            = 1
+    CANCEL                             = 2
+    CONTEXT_NOT_FOUND                  = 3
+    DATA_NOT_FOUND                     = 4
+    RUNNER_NOT_FOUND                   = 5
+    RESULT_NOT_FOUND                   = 6
+    INVALID_ARGUMENTS                  = 7
+    DATA_INSERTION_FAILURE             = 8
+    DATA_VALUE_NOT_FOUND               = 9
+    RUNNER_INILIALIZE_FAILURE          = 10
+    RUNNER_SETUP_ERROR                 = 11
+    RUNNER_SETUP_FAILURE               = 12
+    RUNNER_NOT_READY_TO_RUN            = 13
+    RUNNER_NOT_READY_TO_REPORT         = 14
+    RESULT_NOT_REPORTED                = 15
+    RESULT_CAPACITY_TOO_SMALL          = 16
+    EXCEPTION                          = 17
+    BAD_ALLOCATION                     = 18
+    UKNOWN_CPP_EXCEPTION               = 19
+    WARNING_FELLBACK_FROM_EMBREE       = 20
+    WARNING_FELLBACK_FROM_OPTIX        = 21
+    WARNING_ARGUMENT_IGNORED_BY_RUNNER = 22
+    WARNING_MAX_RAYS                   = 23
+    WARNING_SUN_SHAPE_IGNORED          = 24
+    WARNING_GROUP_IGNORED              = 25
+    WARNING_NOT_FOUND                  = 26
+    WARNING_TOLERANCE_PLACE_HOLDER     = 27
+    RETURN_COUNT                       = 28
 
 class st_runner_type_t(IntEnum):
     NATIVE       = 0
@@ -242,6 +242,7 @@ class args_group_result(ctypes.Structure, value_mixin):
         ("reflect_sun_previous",    ctypes.c_uint64),
         ("transmit_sun_previous",   ctypes.c_uint64),
         ("virtual_sun_previous",    ctypes.c_uint64),
+        ("previous_group_capacity", ctypes.c_size_t),
         ("group_id",                ctypes.c_int32),
     ]
 

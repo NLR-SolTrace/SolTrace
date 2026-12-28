@@ -1863,10 +1863,18 @@ void call_stapi_v2_get_grouped_results_data(st_context_v2_t  pcxt,
         dummy_data[i].reflect_previous_group  = new uint_fast64_t[num_groups];
         dummy_data[i].transmit_previous_group = new uint_fast64_t[num_groups];
         dummy_data[i].virtual_previous_group  = new uint_fast64_t[num_groups];
+        dummy_data[i].previous_group_capacity = num_groups;
     }
     
     ASSERT_EQ(st_get_grouped_results_data(pcxt, dummy_data, 0),
               st_return_code::RESULT_CAPACITY_TOO_SMALL);
+    
+    dummy_data[0].previous_group_capacity = 0;
+    
+    ASSERT_EQ(st_get_grouped_results_data(pcxt, dummy_data, num_groups),
+        st_return_code::RESULT_CAPACITY_TOO_SMALL);
+    
+    dummy_data[0].previous_group_capacity = num_groups;
     
     ASSERT_EQ(st_get_grouped_results_data(pcxt, dummy_data, num_groups),
               st_return_code::SUCCESS);

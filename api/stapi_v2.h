@@ -172,7 +172,6 @@ typedef enum st_return_code : st_return_t {
 	DATA_INSERTION_FAILURE,
 	DATA_VALUE_NOT_FOUND,
 	RUNNER_INILIALIZE_FAILURE,
-	RUNNER_NUMBER_THREADS_SEEDS_MISMATCH_FAILURE,
 	RUNNER_SETUP_ERROR,
 	RUNNER_SETUP_FAILURE,
 	RUNNER_NOT_READY_TO_RUN,
@@ -542,6 +541,7 @@ typedef struct args_group_result {
 	uint64_t *virtual_previous_group;
 	uint64_t absorb_count, reflect_count, transmit_count, virtual_count;
 	uint64_t absorb_sun_previous, reflect_sun_previous, transmit_sun_previous, virtual_sun_previous;
+	size_t   previous_group_capacity;
 	int32_t  group_id;
 } args_group_result;
 STAPI_V2 st_return_t st_get_grouped_results_data(st_context_v2_t   pcxt,

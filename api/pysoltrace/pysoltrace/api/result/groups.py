@@ -27,6 +27,7 @@ class groups(context):
         if n == 0: return []
 
         results = (glue.args_group_result * n)(*[group_result(n).ctype for _ in range(n)])
+        for r in results: r.previous_group_capacity = n
 
         code = self._pdll.st_get_grouped_results_data(self._session.pcxt, results, n)
 

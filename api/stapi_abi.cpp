@@ -55,7 +55,7 @@ static_assert(sizeof(args_sun_location)            == 32,  "args_sun_location la
 static_assert(sizeof(args_sun_datetime)            == 24,  "args_sun_datetime layout changed: bump ST_ABI_VERSION");
 static_assert(sizeof(args_runner_configuration)    == 24,  "args_runner_configuration layout changed: bump ST_ABI_VERSION");
 static_assert(sizeof(args_results_data)            == 80,  "args_results_data layout changed: bump ST_ABI_VERSION");
-static_assert(sizeof(args_group_result)            == 104, "args_group_result layout changed: bump ST_ABI_VERSION");
+static_assert(sizeof(args_group_result)            == 112, "args_group_result layout changed: bump ST_ABI_VERSION");
 
 #define OFF(T, f) static_cast<uint64_t>(offsetof(T, f))
 
@@ -171,6 +171,7 @@ static const uint64_t k_group_result_offsets[] = {
     OFF(args_group_result, reflect_sun_previous),
     OFF(args_group_result, transmit_sun_previous),
     OFF(args_group_result, virtual_sun_previous),
+    OFF(args_group_result, previous_group_capacity),
     OFF(args_group_result, group_id),
 };
 

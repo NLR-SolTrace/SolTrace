@@ -411,8 +411,11 @@ TEST(ABI, ArgsGroupResultOffsets)
     ASSERT_EQ(offset, api_testing::struct_offset(&args_group_result::virtual_sun_previous));
     
     ASSERT_EQ(st_struct_field_offset(st_struct_id::ARGS_GROUP_RESULT, 12, &offset), st_return_code::SUCCESS);
+    ASSERT_EQ(offset, api_testing::struct_offset(&args_group_result::previous_group_capacity));
+    
+    ASSERT_EQ(st_struct_field_offset(st_struct_id::ARGS_GROUP_RESULT, 13, &offset), st_return_code::SUCCESS);
     ASSERT_EQ(offset, api_testing::struct_offset(&args_group_result::group_id));
     
-    ASSERT_EQ(st_struct_field_offset(st_struct_id::ARGS_GROUP_RESULT, 13, &offset), st_return_code::INVALID_ARGUMENTS);
+    ASSERT_EQ(st_struct_field_offset(st_struct_id::ARGS_GROUP_RESULT, 14, &offset), st_return_code::INVALID_ARGUMENTS);
     ASSERT_EQ(st_struct_field_offset(st_struct_id::ARGS_GROUP_RESULT, -1, &offset), st_return_code::INVALID_ARGUMENTS);
 }

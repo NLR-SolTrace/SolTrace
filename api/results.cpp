@@ -294,6 +294,12 @@ return st_guard::guarded(st_utils::get_cb(pcxt), "st_get_grouped_results_data",[
     std::vector<GroupResult> groups = result->get_grouped_results();
     if (capacity < groups.size())
         return st_return_code::RESULT_CAPACITY_TOO_SMALL;
+        
+    for (size_t i = 0; i < groups.size(); ++i)
+    {
+        if (data[i].previous_group_capacity < groups.size())
+            return st_return_code::RESULT_CAPACITY_TOO_SMALL;
+    }
 
     for (size_t i = 0; i < groups.size(); ++i)
     {
@@ -308,7 +314,7 @@ return st_guard::guarded(st_utils::get_cb(pcxt), "st_get_grouped_results_data",[
         data[i].virtual_sun_previous  = groups[i].virtual_sun_previous;
         
         // same number of elements in _previous_group vectors as number of groups
-        for (size_t j = 0; j < groups.size(); ++j)
+        for (size_t j = 0; j < data[i].previous_group_capacity; ++j)
         {
             data[i].absorb_previous_group[j]   = groups[i].absorb_previous_group[j];
             data[i].reflect_previous_group[j]  = groups[i].reflect_previous_group[j];
