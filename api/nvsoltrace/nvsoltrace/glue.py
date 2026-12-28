@@ -62,55 +62,55 @@ st_uint_t = ctypes.c_uint32
 st_return_t = ctypes.c_uint32
 
 class st_return_code(IntEnum):
-    SUCCESS                            = 0
-    FAILURE                            = 1
-    CANCEL                             = 2
-    CONTEXT_NOT_FOUND                  = 3
-    DATA_NOT_FOUND                     = 4
-    RUNNER_NOT_FOUND                   = 5
-    RESULT_NOT_FOUND                   = 6
-    INVALID_ARGUMENTS                  = 7
-    DATA_INSERTION_FAILURE             = 8
-    DATA_VALUE_NOT_FOUND               = 9
-    RUNNER_INILIALIZE_FAILURE          = 10
-    RUNNER_SETUP_ERROR                 = 11
-    RUNNER_SETUP_FAILURE               = 12
-    RUNNER_NOT_READY_TO_RUN            = 13
-    RUNNER_NOT_READY_TO_REPORT         = 14
-    RESULT_NOT_REPORTED                = 15
-    RESULT_CAPACITY_TOO_SMALL          = 16
-    EXCEPTION                          = 17
-    BAD_ALLOCATION                     = 18
-    UKNOWN_CPP_EXCEPTION               = 19
-    WARNING_FELLBACK_FROM_EMBREE       = 20
-    WARNING_FELLBACK_FROM_OPTIX        = 21
-    WARNING_ARGUMENT_IGNORED_BY_RUNNER = 22
-    WARNING_MAX_RAYS                   = 23
-    WARNING_SUN_SHAPE_IGNORED          = 24
-    WARNING_GROUP_IGNORED              = 25
-    WARNING_NOT_FOUND                  = 26
-    WARNING_TOLERANCE_PLACE_HOLDER     = 27
-    RETURN_COUNT                       = 28
+    ST_RC_SUCCESS                            = 0
+    ST_RC_FAILURE                            = 1
+    ST_RC_CANCEL                             = 2
+    ST_RC_CONTEXT_NOT_FOUND                  = 3
+    ST_RC_DATA_NOT_FOUND                     = 4
+    ST_RC_RUNNER_NOT_FOUND                   = 5
+    ST_RC_RESULT_NOT_FOUND                   = 6
+    ST_RC_INVALID_ARGUMENTS                  = 7
+    ST_RC_DATA_INSERTION_FAILURE             = 8
+    ST_RC_DATA_VALUE_NOT_FOUND               = 9
+    ST_RC_RUNNER_INILIALIZE_FAILURE          = 10
+    ST_RC_RUNNER_SETUP_ERROR                 = 11
+    ST_RC_RUNNER_SETUP_FAILURE               = 12
+    ST_RC_RUNNER_NOT_READY_TO_RUN            = 13
+    ST_RC_RUNNER_NOT_READY_TO_REPORT         = 14
+    ST_RC_RESULT_NOT_REPORTED                = 15
+    ST_RC_RESULT_CAPACITY_TOO_SMALL          = 16
+    ST_RC_EXCEPTION                          = 17
+    ST_RC_BAD_ALLOCATION                     = 18
+    ST_RC_UKNOWN_CPP_EXCEPTION               = 19
+    ST_RC_WARNING_FELLBACK_FROM_EMBREE       = 20
+    ST_RC_WARNING_FELLBACK_FROM_OPTIX        = 21
+    ST_RC_WARNING_ARGUMENT_IGNORED_BY_RUNNER = 22
+    ST_RC_WARNING_MAX_RAYS                   = 23
+    ST_RC_WARNING_SUN_SHAPE_IGNORED          = 24
+    ST_RC_WARNING_GROUP_IGNORED              = 25
+    ST_RC_WARNING_NOT_FOUND                  = 26
+    ST_RC_WARNING_TOLERANCE_PLACE_HOLDER     = 27
+    ST_RC_COUNT                              = 28
 
 class st_runner_type_t(IntEnum):
-    NATIVE       = 0
-    OPTIX        = 1
-    EMBREE       = 2
-    RUNNER_COUNT = 3
+    ST_RUNNER_NATIVE = 0
+    ST_RUNNER_OPTIX  = 1
+    ST_RUNNER_EMBREE = 2
+    ST_RUNNER_COUNT  = 3
 
 class st_spcm(IntEnum):
-    LEGACY           = 0
-    DUFFIE           = 1
-    SOLPOS           = 2
-    SPA_ORIGINAL     = 3
-    SPA              = 4
-    CALCULATOR_COUNT = 5
+    ST_SPCM_LEGACY       = 0
+    ST_SPCM_DUFFIE       = 1
+    ST_SPCM_SOLPOS       = 2
+    ST_SPCM_SPA_ORIGINAL = 3
+    ST_SPCM_SPA          = 4
+    ST_SPCM_COUNT        = 5
 
 class st_runner_statistics(IntEnum):
-    RAY_RECORDS      = 0
-    GROUPED_COUNTS   = 1
-    ALL              = 2
-    STATISTICS_COUNT = 3
+    ST_RS_RAY_RECORDS    = 0
+    ST_RS_GROUPED_COUNTS = 1
+    ST_RS_ALL            = 2
+    ST_RS_COUNT          = 3
 
 st_context_v2_t = ctypes.c_void_p
 
@@ -143,7 +143,7 @@ class args_optical_properties_set(ctypes.Structure, value_mixin):
         ("type",                   ctypes.c_uint32),
     ]
 
-class args_element(has_defaults, value_mixin):
+class args_element(ctypes.Structure, value_mixin):
     _fields_ = [
         ("x",            ctypes.c_double),
         ("y",            ctypes.c_double),
@@ -155,10 +155,6 @@ class args_element(has_defaults, value_mixin):
         ("enabled_flag", ctypes.c_bool),
         ("virtual_flag", ctypes.c_bool),
         ("group",        ctypes.c_int32),
-    ]
-
-    _field_defaults_ = [
-        ("group", -1),
     ]
 
 class args_geometry(ctypes.Structure, value_mixin):
@@ -179,7 +175,7 @@ class args_sun(ctypes.Structure, value_mixin):
         ("shape",               ctypes.c_char),
     ]
 
-class args_sun_location(has_defaults, value_mixin):
+class args_sun_location(ctypes.Structure, value_mixin):
     _fields_ = [
         ("latitude",  ctypes.c_double),
         ("longitude", ctypes.c_double),
@@ -187,11 +183,7 @@ class args_sun_location(has_defaults, value_mixin):
         ("altitude",  ctypes.c_double),
     ]
 
-    _field_defaults_ = [
-        ("altitude", 0.0),
-    ]
-
-class args_sun_datetime(has_defaults, value_mixin):
+class args_sun_datetime(ctypes.Structure, value_mixin):
     _fields_ = [
         ("year",   ctypes.c_int),
         ("month",  ctypes.c_int),
@@ -199,12 +191,6 @@ class args_sun_datetime(has_defaults, value_mixin):
         ("hour",   ctypes.c_int),
         ("minute", ctypes.c_int),
         ("second", ctypes.c_int),
-    ]
-
-    _field_defaults_ = [
-        ("hour",   12),
-        ("minute", 0),
-        ("second", 0),
     ]
 
 class args_runner_configuration(ctypes.Structure, value_mixin):

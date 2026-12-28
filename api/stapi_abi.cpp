@@ -259,7 +259,7 @@ STAPI_V2 st_return_t st_get_abi_info(uint32_t struct_size, st_abi_info_t* out) n
 return st_guard::guarded(nullptr, "st_get_abi_info", [&]() -> st_return_t {
     // need at least abi_version
     if (!out || struct_size < 4)
-        return st_return_code::INVALID_ARGUMENTS;
+        return st_return_code::ST_RC_INVALID_ARGUMENTS;
     
     st_abi_info_t full{};
     full.abi_version   = ST_ABI_VERSION;
@@ -271,7 +271,7 @@ return st_guard::guarded(nullptr, "st_get_abi_info", [&]() -> st_return_t {
     
     // never write past what the caller has
     std::memcpy(out, &full, n);
-    return st_return_code::SUCCESS;
+    return st_return_code::ST_RC_SUCCESS;
 });
 }
 
@@ -281,10 +281,10 @@ return st_guard::guarded(nullptr, "st_struct_size", [&]() -> st_return_t {
     Table t;
     bool found = lookup(id, t);
     
-    if (!found) return st_return_code::INVALID_ARGUMENTS;
+    if (!found) return st_return_code::ST_RC_INVALID_ARGUMENTS;
     
     *size = t.size;
-    return st_return_code::SUCCESS;
+    return st_return_code::ST_RC_SUCCESS;
 });
 }
 
@@ -295,10 +295,10 @@ return st_guard::guarded(nullptr, "st_struct_field_offset", [&]() -> st_return_t
     bool found = lookup(id, t);
 
     if (!found || index >= t.n || index < 0)
-        return st_return_code::INVALID_ARGUMENTS;
+        return st_return_code::ST_RC_INVALID_ARGUMENTS;
     
     *offset = t.offsets[index];
-    return st_return_code::SUCCESS;
+    return st_return_code::ST_RC_SUCCESS;
 });
 }
 
@@ -310,12 +310,12 @@ STAPI_V2 st_return_t st_abi_check_version(uint32_t abi_version,
 return st_guard::guarded(nullptr, "st_abi_check_version", [&]() -> st_return_t {
     st_abi_info_t info;
     if (st_get_abi_info((uint32_t)sizeof(info), &info) != 0)
-        return st_return_code::FAILURE;
+        return st_return_code::ST_RC_FAILURE;
     bool check = info.abi_version == abi_version
                  && info.version_major == api_major
                  && info.version_minor == api_minor
                  && info.pointer_size == pointer_size;
-    return check ? st_return_code::SUCCESS : st_return_code::FAILURE;
+    return check ? st_return_code::ST_RC_SUCCESS : st_return_code::ST_RC_FAILURE;
 });
 }
 

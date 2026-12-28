@@ -1,14 +1,7 @@
-/* stapi_abi.h  --  PLAIN C. Safe to include from C and C++ hosts (SAM, SolarPILOT, ctypes).
- *
- * BOILERPLATE: adapt names to the real stapi_v2.h. Items marked [ASSUMED] are my guesses
- * at your conventions; items marked [ADDED] go beyond what the review asked for.
- *
- * The review (API-10) asked for: "an exported version and struct-size function checked at load".
- * Everything below is a concrete shape for that.
- */
+/* stapi_abi.h  --  PLAIN C. Safe to include from C and C++ hosts (SAM, SolarPILOT, ctypes).*/
 #pragma once
 
-#include <stdint.h>   /* fixed-width types only: uint64_t, not uint_fast64_t (API-8) */
+#include <stdint.h>
 #include "stapi_v2.h"
 
 #ifdef __cplusplus
@@ -50,24 +43,21 @@ typedef struct st_abi_info {
     uint32_t version_patch;
     uint32_t pointer_size;    /* sizeof(void*) in the library: catches 32/64-bit mixups */
     uint32_t reserved;        /* always 0 */
-} st_abi_info_t;              /* 28 bytes, no padding */
+} st_abi_info_t;              /* 24 bytes, no padding */
 
-/* Fills *out (up to out->struct_size bytes, so the struct can grow later).
- * Returns 0 on success, non-zero if out is NULL or out->struct_size is too small.
- * [ASSUMED] map the non-zero value onto your st_return_t (INVALID_ARGUMENTS). */
+/* Fills *out (up to struct_size bytes).
+ * Returns 0 on success, non-zero if out is NULL or struct_size is too small. */
 STAPI_V2 st_return_t st_get_abi_info(uint32_t struct_size, st_abi_info_t *out) STAPI_NOEXCEPT;
 
 /* sizeof() of a boundary struct as the LIBRARY compiled it. 0 = unknown id. */
 STAPI_V2 st_return_t st_struct_size(uint32_t struct_id, uint64_t *size) STAPI_NOEXCEPT;
 
-/* [ADDED] offsetof() of field `index` (declaration order) of a boundary struct.
+/* offsetof() of field `index` (declaration order) of a boundary struct.
  * 0xFFFFFFFFFFFFFFFF = unknown id or index. Catches reordered or retyped fields that keep
  * the total size the same, which a size-only check cannot see. */
 STAPI_V2 st_return_t st_struct_field_offset(uint32_t struct_id, uint32_t index, uint64_t *offset) STAPI_NOEXCEPT;
 
-/* ---- Host-side helpers (header-only, no extra link dependency) ---- */
-
-/* Version-level check. Returns st_return_code::SUCCESS if library and header agree, else st_return_code::FAILURE. */
+/* Version-level check. Returns st_return_code::ST_RC_SUCCESS if library and header agree, else st_return_code::ST_RC_FAILURE. */
 STAPI_V2 st_return_t st_abi_check_version(uint32_t abi_version,
                                           uint32_t api_major,
                                           uint32_t api_minor,

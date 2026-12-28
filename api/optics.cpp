@@ -12,7 +12,7 @@ return st_guard::guarded(st_utils::get_cb(pcxt), "st_num_optics", [&]() -> st_re
     SimulationData *data = st_utils::get_data(cxt);
 
     *num_optics = data->get_number_of_optocal_property_sets();
-    return st_return_code::SUCCESS;
+    return st_return_code::ST_RC_SUCCESS;
 });
 }
 
@@ -33,7 +33,7 @@ return st_guard::guarded(st_utils::get_cb(pcxt), "st_add_optical_properties_set"
 
     if (bad_type_char(front->error_distribution_type) 
         || bad_type_char(back->error_distribution_type)) 
-        return st_return_code::INVALID_ARGUMENTS;
+        return st_return_code::ST_RC_INVALID_ARGUMENTS;
 
     InteractionType inter_type = int_to_interaction(opt_set->type);
     OpticalPropertySet opt(inter_type,
@@ -58,10 +58,10 @@ return st_guard::guarded(st_utils::get_cb(pcxt), "st_add_optical_properties_set"
 
     OpticalPropertySetReference res = data->add_optical_property_set(opt);
 
-    if (res.id < 0) return st_return_code::DATA_INSERTION_FAILURE;
+    if (res.id < 0) return st_return_code::ST_RC_DATA_INSERTION_FAILURE;
 
     *optic_id = res.id;
-    return st_return_code::SUCCESS;
+    return st_return_code::ST_RC_SUCCESS;
 });
 }
 
@@ -78,10 +78,10 @@ return st_guard::guarded(st_utils::get_cb(pcxt), "st_get_optical_properties_set"
     // check that inputs are good
     const OpticalPropertySetReference found_set = st_utils::get_optics_ref_by_id(data, optic_id);
     if (found_set.id == SolTrace::Data::OPTICS_ID_TYPES::OPTICS_ID_UNASSIGNED)
-        return st_return_code::DATA_VALUE_NOT_FOUND;
+        return st_return_code::ST_RC_DATA_VALUE_NOT_FOUND;
 
     auto set = found_set.optical_property_set.lock();
-    if (!set) return st_return_code::DATA_VALUE_NOT_FOUND;
+    if (!set) return st_return_code::ST_RC_DATA_VALUE_NOT_FOUND;
 
     opt_set->name = set->get_name().c_str();
     set->get_refraction_indices(opt_set->refraction_index_front, 
@@ -102,7 +102,7 @@ return st_guard::guarded(st_utils::get_cb(pcxt), "st_get_optical_properties_set"
     back->slope_error = set->get_slope_error(OpticalSide::Back);
     back->specularity_error = set->get_specularity_error(OpticalSide::Back);
 
-    return st_return_code::SUCCESS;
+    return st_return_code::ST_RC_SUCCESS;
 });
 }
 
@@ -115,7 +115,7 @@ return st_guard::guarded(st_utils::get_cb(pcxt), "st_delete_optic", [&]() -> st_
     int removed = data->remove_optical_property_set(idx);
 
     // only warn if requested to remove optical property set that doesn't exist
-    return removed > 0 ? st_return_code::SUCCESS : st_return_code::WARNING_NOT_FOUND;
+    return removed > 0 ? st_return_code::ST_RC_SUCCESS : st_return_code::ST_RC_WARNING_NOT_FOUND;
 });
 }
 
@@ -126,6 +126,6 @@ return st_guard::guarded(st_utils::get_cb(pcxt), "st_clear_optics", [&]() -> st_
     SimulationData *data = st_utils::get_data(cxt);
 
     data->clear_optical_property_sets();
-    return st_return_code::SUCCESS;
+    return st_return_code::ST_RC_SUCCESS;
 });
 }

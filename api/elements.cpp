@@ -12,7 +12,7 @@ return st_guard::guarded(st_utils::get_cb(pcxt), "st_num_elements", [&]() -> st_
     SimulationData *data = st_utils::get_data(cxt);
 
     *num_elements = data->get_number_of_elements();
-    return st_return_code::SUCCESS;
+    return st_return_code::ST_RC_SUCCESS;
 });
 }
 
@@ -101,7 +101,7 @@ st_return_t create_geometry(st_context    *cxt,
     SurfaceType s_type = char_to_surface(geom->surf);
     int32_t num_a_params = num_aperture_params(a_type);
     int32_t num_s_params = num_surface_params(s_type);
-    if (num_a_params < 0 || num_s_params < 0) return st_return_code::INVALID_ARGUMENTS;
+    if (num_a_params < 0 || num_s_params < 0) return st_return_code::ST_RC_INVALID_ARGUMENTS;
 
     std::vector<double> _a_params(std::begin(geom->a_params), std::end(geom->a_params));
     std::vector<double> _s_params(std::begin(geom->s_params), std::end(geom->s_params));
@@ -114,10 +114,10 @@ st_return_t create_geometry(st_context    *cxt,
     catch (const std::invalid_argument& e)
     {
         if (cxt->p_cb) cxt->p_cb("geometry creation", e.what());
-        return st_return_code::INVALID_ARGUMENTS;
+        return st_return_code::ST_RC_INVALID_ARGUMENTS;
     }
 
-    return st_return_code::SUCCESS;
+    return st_return_code::ST_RC_SUCCESS;
 }
 
 STAPI_V2 st_return_t st_add_element(st_context_v2_t pcxt,
@@ -134,13 +134,13 @@ return st_guard::guarded(st_utils::get_cb(pcxt), "st_add_element", [&]() -> st_r
     // checking optics
     const OpticalPropertySetReference existing_set = st_utils::get_optics_ref_by_id(data, opt_id);
     if (existing_set.id == SolTrace::Data::OPTICS_ID_TYPES::OPTICS_ID_UNASSIGNED)
-    return st_return_code::DATA_VALUE_NOT_FOUND;
+    return st_return_code::ST_RC_DATA_VALUE_NOT_FOUND;
     
     aperture_ptr ap;
     surface_ptr surf;
     st_return_t code = create_geometry(cxt, geom, ap, surf);
 
-    if (code > st_return_code::SUCCESS) return code;
+    if (code > st_return_code::ST_RC_SUCCESS) return code;
 
     single_element_ptr el = make_element<SingleElement>();
     
@@ -160,12 +160,12 @@ return st_guard::guarded(st_utils::get_cb(pcxt), "st_add_element", [&]() -> st_r
     
     
     if (!SolTrace::Data::Element::is_success(el->get_id()))
-        return st_return_code::DATA_INSERTION_FAILURE;
+        return st_return_code::ST_RC_DATA_INSERTION_FAILURE;
     
     *element_id = el->get_id();
 
     // to maintain grouping, changing groups goes thru SimulationData, so set group after adding the element
-    if (args->group < -1) code = st_return_code::WARNING_GROUP_IGNORED;
+    if (args->group < -1) code = st_return_code::ST_RC_WARNING_GROUP_IGNORED;
     else                  data->set_element_group(*element_id, args->group);
     
     return code;
@@ -183,7 +183,7 @@ return st_guard::guarded(st_utils::get_cb(pcxt), "st_get_element", [&]() -> st_r
     SimulationData *data = st_utils::get_data(cxt);
     
     element_ptr el = data->get_element(idx);
-    if (!el) return st_return_code::DATA_VALUE_NOT_FOUND;
+    if (!el) return st_return_code::ST_RC_DATA_VALUE_NOT_FOUND;
 
     // get element
     args->enabled_flag = el->is_enabled();
@@ -320,7 +320,7 @@ return st_guard::guarded(st_utils::get_cb(pcxt), "st_get_element", [&]() -> st_r
             break;
     }
 
-    return st_return_code::SUCCESS;
+    return st_return_code::ST_RC_SUCCESS;
 });
 }
 
@@ -333,10 +333,10 @@ return st_guard::guarded(st_utils::get_cb(pcxt), "st_get_element_area", [&]() ->
     SimulationData *data = st_utils::get_data(cxt);
 
     element_ptr el = data->get_element(idx);
-    if (!el) return st_return_code::WARNING_NOT_FOUND;
+    if (!el) return st_return_code::ST_RC_WARNING_NOT_FOUND;
 
     *area = el->get_aperture()->aperture_area();
-    return st_return_code::SUCCESS;
+    return st_return_code::ST_RC_SUCCESS;
 });
 }
 
@@ -348,8 +348,8 @@ return st_guard::guarded(st_utils::get_cb(pcxt), "st_delete_element", [&]() -> s
 
     uint_fast64_t removed = data->remove_element(idx);
 
-    if (removed == 0) return st_return_code::WARNING_NOT_FOUND;
-    return st_return_code::SUCCESS;
+    if (removed == 0) return st_return_code::ST_RC_WARNING_NOT_FOUND;
+    return st_return_code::ST_RC_SUCCESS;
 });
 }
 
@@ -360,7 +360,7 @@ return st_guard::guarded(st_utils::get_cb(pcxt), "st_clear_elements", [&]() -> s
     SimulationData *data = st_utils::get_data(cxt);
 
     data->clear_elements();
-    return st_return_code::SUCCESS;
+    return st_return_code::ST_RC_SUCCESS;
 });
 }
 
@@ -377,12 +377,12 @@ return st_guard::guarded(st_utils::get_cb(pcxt), "st_element_enabled", [&]() -> 
     SimulationData *data = st_utils::get_data(cxt);
     
     element_ptr el = data->get_element(idx);
-    if (!el) return st_return_code::WARNING_NOT_FOUND;
+    if (!el) return st_return_code::ST_RC_WARNING_NOT_FOUND;
 
     if (enabled_flag) el->enable();
     else              el->disable();
 
-    return st_return_code::SUCCESS;
+    return st_return_code::ST_RC_SUCCESS;
 });
 }
 
@@ -395,12 +395,12 @@ return st_guard::guarded(st_utils::get_cb(pcxt), "st_element_virtual", [&]() -> 
     SimulationData *data = st_utils::get_data(cxt);
     
     element_ptr el = data->get_element(idx);
-    if (!el) return st_return_code::WARNING_NOT_FOUND;
+    if (!el) return st_return_code::ST_RC_WARNING_NOT_FOUND;
 
     if (virtual_flag) el->mark_virtual();
     else              el->unmark_virtual();
 
-    return st_return_code::SUCCESS;
+    return st_return_code::ST_RC_SUCCESS;
 });
 }
 
@@ -415,10 +415,10 @@ return st_guard::guarded(st_utils::get_cb(pcxt), "st_element_xyz", [&]() -> st_r
     SimulationData *data = st_utils::get_data(cxt);
 
     element_ptr el = data->get_element(idx);
-    if (!el) return st_return_code::WARNING_NOT_FOUND;
+    if (!el) return st_return_code::ST_RC_WARNING_NOT_FOUND;
 
     el->set_origin(x, y, z);
-    return st_return_code::SUCCESS;
+    return st_return_code::ST_RC_SUCCESS;
 });
 }
 
@@ -433,10 +433,10 @@ return st_guard::guarded(st_utils::get_cb(pcxt), "st_element_aim", [&]() -> st_r
     SimulationData *data = st_utils::get_data(cxt);
     
     element_ptr el = data->get_element(idx);
-    if (!el) return st_return_code::WARNING_NOT_FOUND;
+    if (!el) return st_return_code::ST_RC_WARNING_NOT_FOUND;
 
     el->set_aim_vector(ax, ay, az);
-    return st_return_code::SUCCESS;
+    return st_return_code::ST_RC_SUCCESS;
 });
 }
 
@@ -449,10 +449,10 @@ return st_guard::guarded(st_utils::get_cb(pcxt), "st_element_zrot", [&]() -> st_
     SimulationData *data = st_utils::get_data(cxt);
 
     element_ptr el = data->get_element(idx);
-    if (!el) return st_return_code::WARNING_NOT_FOUND;
+    if (!el) return st_return_code::ST_RC_WARNING_NOT_FOUND;
 
     el->set_zrot(zrot);
-    return st_return_code::SUCCESS;
+    return st_return_code::ST_RC_SUCCESS;
 });
 }
 
@@ -466,11 +466,11 @@ return st_guard::guarded(st_utils::get_cb(pcxt), "st_element_aperture", [&]() ->
     SimulationData *data = st_utils::get_data(cxt);
 
     element_ptr el = data->get_element(idx);
-    if (!el) return st_return_code::WARNING_NOT_FOUND;
+    if (!el) return st_return_code::ST_RC_WARNING_NOT_FOUND;
     
     ApertureType ap_type = char_to_aperture(ap);
     int32_t num_params = num_aperture_params(ap_type);
-    if (num_params < 0) return st_return_code::INVALID_ARGUMENTS;
+    if (num_params < 0) return st_return_code::ST_RC_INVALID_ARGUMENTS;
 
     std::vector<double> _params(params, params + num_params);
     aperture_ptr a;
@@ -481,11 +481,11 @@ return st_guard::guarded(st_utils::get_cb(pcxt), "st_element_aperture", [&]() ->
     catch (const std::invalid_argument& e)
     {
         if (cxt->p_cb) cxt->p_cb("geometry creation", e.what());
-        return st_return_code::INVALID_ARGUMENTS;
+        return st_return_code::ST_RC_INVALID_ARGUMENTS;
     }
 
     el->set_aperture(a);
-    return st_return_code::SUCCESS;
+    return st_return_code::ST_RC_SUCCESS;
 });
 }
 
@@ -499,11 +499,11 @@ return st_guard::guarded(st_utils::get_cb(pcxt), "st_element_surface", [&]() -> 
     SimulationData *data = st_utils::get_data(cxt);
     
     element_ptr el = data->get_element(idx);
-    if (!el) return st_return_code::WARNING_NOT_FOUND;
+    if (!el) return st_return_code::ST_RC_WARNING_NOT_FOUND;
     
     SurfaceType surf_type = char_to_surface(surf);
     int32_t num_params = num_surface_params(surf_type);
-    if (num_params < 0) return st_return_code::INVALID_ARGUMENTS;
+    if (num_params < 0) return st_return_code::ST_RC_INVALID_ARGUMENTS;
 
     std::vector<double> _params(params, params + num_params);
     surface_ptr s;
@@ -514,11 +514,11 @@ return st_guard::guarded(st_utils::get_cb(pcxt), "st_element_surface", [&]() -> 
     catch (const std::invalid_argument& e)
     {
         if (cxt->p_cb) cxt->p_cb("geometry creation", e.what());
-        return st_return_code::INVALID_ARGUMENTS;
+        return st_return_code::ST_RC_INVALID_ARGUMENTS;
     }
 
     el->set_surface(s);
-    return st_return_code::SUCCESS;
+    return st_return_code::ST_RC_SUCCESS;
 });
 }
 
@@ -531,13 +531,13 @@ return st_guard::guarded(st_utils::get_cb(pcxt), "st_element_geometry", [&]() ->
     SimulationData *data = st_utils::get_data(cxt);
     
     element_ptr el = data->get_element(idx);
-    if (!el) return st_return_code::WARNING_NOT_FOUND;
+    if (!el) return st_return_code::ST_RC_WARNING_NOT_FOUND;
 
     aperture_ptr ap;
     surface_ptr surf;
     st_return_t code = create_geometry(cxt, geom, ap, surf);
 
-    if (code > st_return_code::SUCCESS) return code;
+    if (code > st_return_code::ST_RC_SUCCESS) return code;
     
     el->set_aperture(ap);
     el->set_surface(surf);
@@ -558,10 +558,10 @@ return st_guard::guarded(st_utils::get_cb(pcxt), "st_get_aperture_area", [&]() -
     surface_ptr surf;
     st_return_t code = create_geometry(cxt, geom, ap, surf);
 
-    if (code > st_return_code::SUCCESS) return code;
+    if (code > st_return_code::ST_RC_SUCCESS) return code;
 
     *area = ap->aperture_area();
-    return st_return_code::SUCCESS;
+    return st_return_code::ST_RC_SUCCESS;
 });
 }
 
@@ -575,13 +575,13 @@ return st_guard::guarded(st_utils::get_cb(pcxt), "st_element_optic", [&]() -> st
     
     const OpticalPropertySetReference existing_set = st_utils::get_optics_ref_by_id(data, opt_id);
     if (existing_set.id == SolTrace::Data::OPTICS_ID_TYPES::OPTICS_ID_UNASSIGNED)
-        return st_return_code::DATA_VALUE_NOT_FOUND;
+        return st_return_code::ST_RC_DATA_VALUE_NOT_FOUND;
 
     element_ptr el = data->get_element(idx);
-    if (!el) return st_return_code::WARNING_NOT_FOUND;
+    if (!el) return st_return_code::ST_RC_WARNING_NOT_FOUND;
 
     el->set_optical_property_set(existing_set);
-    return st_return_code::SUCCESS;
+    return st_return_code::ST_RC_SUCCESS;
 });
 }
 
@@ -593,13 +593,13 @@ return st_guard::guarded(st_utils::get_cb(pcxt), "st_element_group", [&]() -> st
     st_context *cxt = st_utils::get_context(pcxt);
     SimulationData *data = st_utils::get_data(cxt);
     
-    if (group < -1) return st_return_code::WARNING_GROUP_IGNORED;
+    if (group < -1) return st_return_code::ST_RC_WARNING_GROUP_IGNORED;
 
     element_ptr el = data->get_element(idx);
-    if (!el) return st_return_code::WARNING_NOT_FOUND;
+    if (!el) return st_return_code::ST_RC_WARNING_NOT_FOUND;
 
     data->set_element_group(idx, group);
 
-    return st_return_code::SUCCESS;
+    return st_return_code::ST_RC_SUCCESS;
 });
 }

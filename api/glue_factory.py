@@ -49,7 +49,7 @@ _FUNCPTR_RE = re.compile(
 # for enums, but not plain typedefs (aliasing)
 _ENUM_RE = re.compile(
     r"(?:typedef\s+)?enum\s*(?:class\s+)?\s*(?:(?P<tag>[A-Za-z_]\w*)\s*)?"
-    r"(?::\s*(?P<underlying>[A-Za-z_][\w\s]*?)\s*)?"
+    r"(?:STAPI_ENUM_BASE\(\s*(?P<underlying>[A-Za-z_][\w\s]*?)\s*\)\s*)?"
     r"\{(?P<body>[^}]*)\}\s*(?:(?P<name>[A-Za-z_]\w*)\s*)?;",
     re.DOTALL,
 )

@@ -23,7 +23,7 @@ return st_guard::guarded(st_utils::get_cb(pcxt), "st_add_sun", [&]() -> st_retur
     st_context *cxt = st_utils::get_context(pcxt);
     SimulationData *data = st_utils::get_data(cxt);
 
-    st_return_t code = st_return_code::SUCCESS;
+    st_return_t code = st_return_code::ST_RC_SUCCESS;
     auto sun = get_or_create_sun(data);
 
     sun->set_position(args->x, args->y, args->z);
@@ -75,7 +75,7 @@ return st_guard::guarded(st_utils::get_cb(pcxt), "st_add_sun", [&]() -> st_retur
             // warning code default to gaussian, default sigma = 4.65
             sun_shape = SunShape::GAUSSIAN;
             s_hw_csr = 4.65;
-            code = st_return_code::WARNING_SUN_SHAPE_IGNORED;
+            code = st_return_code::ST_RC_WARNING_SUN_SHAPE_IGNORED;
             break;
         }
 
@@ -101,7 +101,7 @@ return st_guard::guarded(st_utils::get_cb(pcxt), "st_get_sun", [&]() -> st_retur
     SimulationData *data = st_utils::get_data(cxt);
 
     if (!data->get_number_of_ray_sources())
-        return st_return_code::DATA_VALUE_NOT_FOUND;
+        return st_return_code::ST_RC_DATA_VALUE_NOT_FOUND;
  
     auto sun = data->get_ray_source(0);
     glm::dvec3 pos = sun->get_position();
@@ -138,7 +138,7 @@ return st_guard::guarded(st_utils::get_cb(pcxt), "st_get_sun", [&]() -> st_retur
             sun->get_user_data(_angle, _intensity);
 
             if (npoints == 0 || npoints != _angle.size())
-                return st_return_code::INVALID_ARGUMENTS;
+                return st_return_code::ST_RC_INVALID_ARGUMENTS;
             
             args->npoints = _angle.size();
 
@@ -148,7 +148,7 @@ return st_guard::guarded(st_utils::get_cb(pcxt), "st_get_sun", [&]() -> st_retur
         }
     }
 
-    return st_return_code::SUCCESS;
+    return st_return_code::ST_RC_SUCCESS;
 });
 }
 
@@ -160,7 +160,7 @@ return st_guard::guarded(st_utils::get_cb(pcxt), "st_sun_shape", [&]() -> st_ret
     st_context *cxt = st_utils::get_context(pcxt);
     SimulationData *data = st_utils::get_data(cxt);
 
-    st_return_t code = st_return_code::SUCCESS; 
+    st_return_t code = st_return_code::ST_RC_SUCCESS; 
     SunShape sun_shape = SunShape::GAUSSIAN;
 
     switch (shape)
@@ -195,7 +195,7 @@ return st_guard::guarded(st_utils::get_cb(pcxt), "st_sun_shape", [&]() -> st_ret
         // warning code default to gaussian, default sigma = 4.65
         sun_shape = SunShape::GAUSSIAN;
         sigma_halfwidth_csr = 4.65;
-        code = st_return_code::WARNING_SUN_SHAPE_IGNORED;
+        code = st_return_code::ST_RC_WARNING_SUN_SHAPE_IGNORED;
         break;
     }
 
@@ -219,7 +219,7 @@ return st_guard::guarded(st_utils::get_cb(pcxt), "st_sun_xyz", [&]() -> st_retur
     
     auto sun = get_or_create_sun(data);
     sun->set_position(x, y, z);
-    return st_return_code::SUCCESS;
+    return st_return_code::ST_RC_SUCCESS;
 });
 }
 
@@ -244,7 +244,7 @@ return st_guard::guarded(st_utils::get_cb(pcxt), "st_sun_position", [&]() -> st_
 		z: +north
 	*/
     if (!x || x == nullptr || !y || y == nullptr || !z || z == nullptr)
-        return st_return_code::FAILURE;
+        return st_return_code::ST_RC_FAILURE;
 
 	double Declination, HourAngle, Elevation, Azimuth;
 
@@ -258,7 +258,7 @@ return st_guard::guarded(st_utils::get_cb(pcxt), "st_sun_position", [&]() -> st_
 	*y = sin(Elevation * M_PI / 180);
 	*z = cos(Azimuth * M_PI / 180) * cos(Elevation * M_PI / 180);
 
-	return st_return_code::SUCCESS;
+	return st_return_code::ST_RC_SUCCESS;
 });
 }
 
@@ -278,17 +278,17 @@ return st_guard::guarded(st_utils::get_cb(pcxt), "st_sun_userdata", [&]() -> st_
                    0, 0, 0,
                    v_angle, 
                    v_intensity);
-    return st_return_code::SUCCESS;
+    return st_return_code::ST_RC_SUCCESS;
 });
 }
 
 st_return_code int_to_calc_method(int *arg, spcm *calc_method)
 {
     if (*arg >= spcm::CALCULATOR_COUNT)
-        return st_return_code::INVALID_ARGUMENTS;
+        return st_return_code::ST_RC_INVALID_ARGUMENTS;
 
     *calc_method = static_cast<spcm>(*arg);
-    return st_return_code::SUCCESS;
+    return st_return_code::ST_RC_SUCCESS;
 }
 
 void set_up_calculator(spcm				       calc,
@@ -311,7 +311,7 @@ STAPI_V2 st_return_t st_get_sun_az_zen(st_context_v2_t   pcxt,
 return st_guard::guarded(st_utils::get_cb(pcxt), "st_get_sun_az_zen", [&]() -> st_return_t {
     spcm method;
     st_return_code code = int_to_calc_method(&calc, &method);
-    if (code != st_return_code::SUCCESS) return code;
+    if (code != st_return_code::ST_RC_SUCCESS) return code;
 
     st_context *cxt = st_utils::get_context(pcxt);
     SolarPositionCalculator solar_position;
@@ -319,7 +319,7 @@ return st_guard::guarded(st_utils::get_cb(pcxt), "st_get_sun_az_zen", [&]() -> s
     set_up_calculator(method, loc, dt, &solar_position);
     solar_position.get_azimuth_zenith(azimuth, zenith);
 
-    return st_return_code::SUCCESS;
+    return st_return_code::ST_RC_SUCCESS;
 });
 }
 
@@ -333,7 +333,7 @@ STAPI_V2 st_return_t st_get_sun_az_el(st_context_v2_t   pcxt,
 return st_guard::guarded(st_utils::get_cb(pcxt), "st_get_sun_az_el", [&]() -> st_return_t {
     spcm method;
     st_return_code code = int_to_calc_method(&calc, &method);
-    if (code != st_return_code::SUCCESS) return code;
+    if (code != st_return_code::ST_RC_SUCCESS) return code;
 
     st_context *cxt = st_utils::get_context(pcxt);
     SolarPositionCalculator solar_position;
@@ -341,7 +341,7 @@ return st_guard::guarded(st_utils::get_cb(pcxt), "st_get_sun_az_el", [&]() -> st
     set_up_calculator(method, loc, dt, &solar_position);
     solar_position.get_azimuth_elevation(azimuth, elevation);
 
-    return st_return_code::SUCCESS;
+    return st_return_code::ST_RC_SUCCESS;
 });
 }
 
@@ -356,7 +356,7 @@ STAPI_V2 st_return_t st_get_sun_vector(st_context_v2_t   pcxt,
 return st_guard::guarded(st_utils::get_cb(pcxt), "st_get_sun_vector", [&]() -> st_return_t {
     spcm method;
     st_return_code code = int_to_calc_method(&calc, &method);
-    if (code != st_return_code::SUCCESS) return code;
+    if (code != st_return_code::ST_RC_SUCCESS) return code;
 
     st_context *cxt = st_utils::get_context(pcxt);
     SolarPositionCalculator solar_position;
@@ -364,6 +364,6 @@ return st_guard::guarded(st_utils::get_cb(pcxt), "st_get_sun_vector", [&]() -> s
     set_up_calculator(method, loc, dt, &solar_position);
     solar_position.get_sun_vector(sun_x, sun_y, sun_z);
 
-    return st_return_code::SUCCESS;
+    return st_return_code::ST_RC_SUCCESS;
 });
 }

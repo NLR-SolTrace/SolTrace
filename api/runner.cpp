@@ -9,14 +9,14 @@
 STAPI_V2 st_return_t st_get_installed_runners(uint8_t *installed) noexcept
 {
 return st_guard::guarded(nullptr, "st_get_installed_runners", [&]() -> st_return_t {
-    *installed = 1 << st_runner_type_t::NATIVE;
+    *installed = 1 << st_runner_type_t::ST_RUNNER_NATIVE;
 #ifdef STAPI_V2_EMBREE_SUPPORT
-    *installed += 1 << st_runner_type_t::EMBREE;
+    *installed += 1 << st_runner_type_t::ST_RUNNER_EMBREE;
 #endif
 #ifdef STAPI_V2_OPTIX_SUPPORT
-    *installed += 1 << st_runner_type_t::OPTIX;
+    *installed += 1 << st_runner_type_t::ST_RUNNER_OPTIX;
 #endif
-    return st_return_code::SUCCESS;
+    return st_return_code::ST_RC_SUCCESS;
 });
 }
 
@@ -27,7 +27,7 @@ return st_guard::guarded(nullptr, "st_is_runner_installed", [&]() -> st_return_t
     uint8_t runners;
     st_get_installed_runners(&runners);
     *installed = runners & (1 << type);
-    return st_return_code::SUCCESS;
+    return st_return_code::ST_RC_SUCCESS;
 });
 }
 
@@ -39,8 +39,8 @@ return st_guard::guarded(st_utils::get_cb(pcxt), "st_sim_setup", [&]() -> st_ret
     st_context *cxt = st_utils::get_context(pcxt);
     SimulationData *data = st_utils::get_data(cxt);
 
-    bool use_embree = runner_type == st_runner_type_t::EMBREE;
-    bool use_optix = runner_type == st_runner_type_t::OPTIX;
+    bool use_embree = runner_type == st_runner_type_t::ST_RUNNER_EMBREE;
+    bool use_optix = runner_type == st_runner_type_t::ST_RUNNER_OPTIX;
 
     // extract values from configuration if provided
     uint_fast64_t _num_threads;
@@ -63,7 +63,7 @@ return st_guard::guarded(st_utils::get_cb(pcxt), "st_sim_setup", [&]() -> st_ret
 
     RunnerStatus sts;
     st_return_t  rt;
-    rt = st_return_code::SUCCESS;
+    rt = st_return_code::ST_RC_SUCCESS;
     std::unique_ptr<SimulationRunner> runner;
 
 #ifdef STAPI_V2_EMBREE_SUPPORT
@@ -84,29 +84,29 @@ return st_guard::guarded(st_utils::get_cb(pcxt), "st_sim_setup", [&]() -> st_ret
 #ifndef STAPI_V2_EMBREE_SUPPORT
         if (use_embree) 
         {
-            rt = st_return_code::WARNING_FELLBACK_FROM_EMBREE;
+            rt = st_return_code::ST_RC_WARNING_FELLBACK_FROM_EMBREE;
         }
 #endif
 #ifndef STAPI_V2_OPTIX_SUPPORT
         if (use_optix) 
         {
-            rt = st_return_code::WARNING_FELLBACK_FROM_OPTIX;
+            rt = st_return_code::ST_RC_WARNING_FELLBACK_FROM_OPTIX;
         }
 #endif
-        runner_type = st_runner_type_t::NATIVE;
+        runner_type = st_runner_type_t::ST_RUNNER_NATIVE;
         runner = std::make_unique<NativeRunner>();
     }
 
     sts = runner->initialize();
     if (sts != RunnerStatus::SUCCESS)
     {
-        return st_return_code::RUNNER_INILIALIZE_FAILURE;
+        return st_return_code::ST_RC_RUNNER_INILIALIZE_FAILURE;
     }
 
     /* optix doesn't use threads the way native/embree does, 
        and check if user requested optix but didn't build it,
        in either case, set the number of threads for the runner */
-    if (!use_optix || rt == st_return_code::WARNING_FELLBACK_FROM_OPTIX)
+    if (!use_optix || rt == st_return_code::ST_RC_WARNING_FELLBACK_FROM_OPTIX)
     {
         std::unique_ptr<NativeRunner> temp_native = std::unique_ptr<NativeRunner>(
             dynamic_cast<NativeRunner*>(runner.release()));
@@ -154,18 +154,18 @@ return st_guard::guarded(st_utils::get_cb(pcxt), "st_sim_setup", [&]() -> st_ret
     catch (std::exception &e)
     {
         if (cxt->p_cb) cxt->p_cb("set up runner", e.what());
-        return st_return_code::RUNNER_SETUP_ERROR;
+        return st_return_code::ST_RC_RUNNER_SETUP_ERROR;
     }
     catch (...)
     {
         if (cxt->p_cb) cxt->p_cb("set up runner", "Unknown C++ exception");
-        return st_return_code::RUNNER_SETUP_ERROR;
+        return st_return_code::ST_RC_RUNNER_SETUP_ERROR;
     }
     
     // auto t_setup_end = std::chrono::steady_clock::now();
     if (sts != RunnerStatus::SUCCESS)
     {
-        return st_return_code::RUNNER_SETUP_FAILURE;
+        return st_return_code::ST_RC_RUNNER_SETUP_FAILURE;
     }
     else
     {
@@ -177,18 +177,18 @@ return st_guard::guarded(st_utils::get_cb(pcxt), "st_sim_setup", [&]() -> st_ret
         cxt->p_results = nullptr;
 
         // manage return code, if a fallback warning has been set, it takes presidence
-        if (rt == st_return_code::SUCCESS)
+        if (rt == st_return_code::ST_RC_SUCCESS)
         {
             if (config != nullptr)
             {
                 bool ignore_pt = (use_embree || use_optix) && config->as_power_tower;
                 bool ignore_depth = !use_optix && config->max_depth > 0;
                 if (ignore_pt || ignore_depth)
-                    rt = st_return_code::WARNING_ARGUMENT_IGNORED_BY_RUNNER;
+                    rt = st_return_code::ST_RC_WARNING_ARGUMENT_IGNORED_BY_RUNNER;
             }
             
-            if (rt == st_return_code::SUCCESS && data->get_tolerance() > 0)
-                rt = st_return_code::WARNING_TOLERANCE_PLACE_HOLDER;
+            if (rt == st_return_code::ST_RC_SUCCESS && data->get_tolerance() > 0)
+                rt = st_return_code::ST_RC_WARNING_TOLERANCE_PLACE_HOLDER;
         }
 
         return rt;
@@ -203,14 +203,14 @@ return st_guard::guarded(st_utils::get_cb(pcxt), "st_sim_run_v2", [&]() -> st_re
     SimulationRunner *runner = st_utils::get_runner(cxt);
 
     if (runner->runnable() != RunnerStatus::SUCCESS)
-        return st_return_code::RUNNER_NOT_READY_TO_RUN;
+        return st_return_code::ST_RC_RUNNER_NOT_READY_TO_RUN;
 
     RunnerStatus sts = runner->run_simulation();
     
-    if (sts == RunnerStatus::CANCEL) return st_return_code::CANCEL;
-    else if (sts == RunnerStatus::MAXRAYS) return st_return_code::WARNING_MAX_RAYS;
-    else if (sts != RunnerStatus::SUCCESS) return st_return_code::FAILURE;
-    return st_return_code::SUCCESS;
+    if (sts == RunnerStatus::CANCEL) return st_return_code::ST_RC_CANCEL;
+    else if (sts == RunnerStatus::MAXRAYS) return st_return_code::ST_RC_WARNING_MAX_RAYS;
+    else if (sts != RunnerStatus::SUCCESS) return st_return_code::ST_RC_FAILURE;
+    return st_return_code::ST_RC_SUCCESS;
 });
 }
 
@@ -219,19 +219,19 @@ STAPI_V2 st_return_t st_sim_report(st_context_v2_t pcxt, int level) noexcept
 return st_guard::guarded(st_utils::get_cb(pcxt), "st_sim_report", [&]() -> st_return_t {
     if (level < RunnerStatistics::RAY_RECORDS ||
         level >= RunnerStatistics::STATISTICS_COUNT)
-        return st_return_code::INVALID_ARGUMENTS;
+        return st_return_code::ST_RC_INVALID_ARGUMENTS;
         
     st_context *cxt = st_utils::get_context(pcxt);
     SimulationRunner *runner = st_utils::get_runner(cxt);
 
-    if (!runner->is_ready_to_report()) return st_return_code::RUNNER_NOT_READY_TO_REPORT;
+    if (!runner->is_ready_to_report()) return st_return_code::ST_RC_RUNNER_NOT_READY_TO_REPORT;
 
     cxt->report_level = (RunnerStatistics)level;
     delete cxt->p_results;
     cxt->p_results = new SimulationResult();
     RunnerStatus sts = runner->report_simulation(cxt->p_results, level);
 
-    if (sts != RunnerStatus::SUCCESS) return st_return_code::FAILURE;
-    return st_return_code::SUCCESS;
+    if (sts != RunnerStatus::SUCCESS) return st_return_code::ST_RC_FAILURE;
+    return st_return_code::ST_RC_SUCCESS;
 });
 }

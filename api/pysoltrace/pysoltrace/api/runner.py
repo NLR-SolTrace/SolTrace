@@ -16,9 +16,9 @@ class runner(context):
         installed = ctypes.c_ubyte()
         code = STATIC_DLL.st_get_installed_runners(ctypes.byref(installed))
         return code, {
-            glue.st_runner_type_t.NATIVE.name: bool(installed.value & (1 << glue.st_runner_type_t.NATIVE.value)),
-            glue.st_runner_type_t.EMBREE.name: bool(installed.value & (1 << glue.st_runner_type_t.EMBREE.value)),
-            glue.st_runner_type_t.OPTIX.name:  bool(installed.value & (1 << glue.st_runner_type_t.OPTIX.value)),
+            glue.st_runner_type_t.ST_RUNNER_NATIVE.name: bool(installed.value & (1 << glue.st_runner_type_t.ST_RUNNER_NATIVE.value)),
+            glue.st_runner_type_t.ST_RUNNER_EMBREE.name: bool(installed.value & (1 << glue.st_runner_type_t.ST_RUNNER_EMBREE.value)),
+            glue.st_runner_type_t.ST_RUNNER_OPTIX.name:  bool(installed.value & (1 << glue.st_runner_type_t.ST_RUNNER_OPTIX.value)),
         }
     
     @staticmethod

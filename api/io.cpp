@@ -12,7 +12,7 @@ return st_guard::guarded(st_utils::get_cb(pcxt), "st_read_input_json", [&]() -> 
     SimulationData *data = st_utils::get_data(cxt);
 
     data->import_json_string(json);
-    return st_return_code::SUCCESS;
+    return st_return_code::ST_RC_SUCCESS;
 });
 }
 
@@ -23,7 +23,7 @@ return st_guard::guarded(st_utils::get_cb(pcxt), "st_read_input_json_file", [&](
     SimulationData *data = st_utils::get_data(cxt);
     
     data->import_json_file(std::string(filename));
-    return st_return_code::SUCCESS;
+    return st_return_code::ST_RC_SUCCESS;
 });
 }
 
@@ -38,7 +38,7 @@ return st_guard::guarded(st_utils::get_cb(pcxt), "st_export_json_file", [&]() ->
     SimulationData *data = st_utils::get_data(cxt);
 
     data->export_json_file(std::string(filename));
-    return st_return_code::SUCCESS;
+    return st_return_code::ST_RC_SUCCESS;
 });
 }
 
@@ -55,10 +55,10 @@ return st_guard::guarded(st_utils::get_cb(pcxt), "st_write_results_csv", [&]() -
     SimulationResult *result = st_utils::get_result(cxt);
 
     if (cxt->report_level == RunnerStatistics::GROUPED_COUNTS)
-        return st_return_code::RESULT_NOT_REPORTED;
+        return st_return_code::ST_RC_RESULT_NOT_REPORTED;
 
     result->write_csv_file(filename, precision);
-    return st_return_code::SUCCESS;
+    return st_return_code::ST_RC_SUCCESS;
 });
 }
 
@@ -72,9 +72,9 @@ return st_guard::guarded(st_utils::get_cb(pcxt), "st_write_group_results_json", 
     SimulationResult *result = st_utils::get_result(cxt);
 
     if (cxt->report_level == RunnerStatistics::RAY_RECORDS)
-        return st_return_code::RESULT_NOT_REPORTED;
+        return st_return_code::ST_RC_RESULT_NOT_REPORTED;
 
     result->write_group_json_file(filename, precision, indent);
-    return st_return_code::SUCCESS;
+    return st_return_code::ST_RC_SUCCESS;
 });
 }

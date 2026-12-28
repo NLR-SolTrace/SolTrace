@@ -413,36 +413,36 @@ class ABITests(STAPIv2TestCase):
         
 class ConstantsTests(STAPIv2TestCase):
     def test_error_code_msg(self):
-        self.assertIn(glue.st_return_code.FAILURE, _STC.ST_RETURN_CODE_ERROR_MSG)
-        self.assertEqual(len(_STC.ST_RETURN_CODE_ERROR_MSG[glue.st_return_code.FAILURE]), 0)
+        self.assertIn(glue.st_return_code.ST_RC_FAILURE, _STC.ST_RETURN_CODE_ERROR_MSG)
+        self.assertEqual(len(_STC.ST_RETURN_CODE_ERROR_MSG[glue.st_return_code.ST_RC_FAILURE]), 0)
 
-        for i in range(glue.st_return_code.CANCEL, 
-                       glue.st_return_code.WARNING_FELLBACK_FROM_EMBREE):
+        for i in range(glue.st_return_code.ST_RC_CANCEL, 
+                       glue.st_return_code.ST_RC_WARNING_FELLBACK_FROM_EMBREE):
             self.assertIn(i, _STC.ST_RETURN_CODE_ERROR_MSG)
             self.assertGreater(len(_STC.ST_RETURN_CODE_ERROR_MSG[i]), 0)
 
         _, _, check_return_code = self.stapi.sneak()
-        for i in range(glue.st_return_code.CANCEL, 
-                       glue.st_return_code.WARNING_FELLBACK_FROM_EMBREE):
+        for i in range(glue.st_return_code.ST_RC_CANCEL, 
+                       glue.st_return_code.ST_RC_WARNING_FELLBACK_FROM_EMBREE):
             with self.assertRaises(STAPIv2Exception) as ex:
                 check_return_code(i)
             self.assertEqual(ex.exception.code, i)
 
-        for i in range(glue.st_return_code.RETURN_COUNT, 
-                       glue.st_return_code.RETURN_COUNT + 2):
+        for i in range(glue.st_return_code.ST_RC_COUNT, 
+                       glue.st_return_code.ST_RC_COUNT + 2):
             with self.assertRaises(STAPIv2Exception) as ex:
                 check_return_code(i)
             self.assertEqual(ex.exception.code, i)
 
     def test_warning_code_msg(self):
-        for i in range(glue.st_return_code.WARNING_FELLBACK_FROM_EMBREE, 
-                       glue.st_return_code.RETURN_COUNT):
+        for i in range(glue.st_return_code.ST_RC_WARNING_FELLBACK_FROM_EMBREE, 
+                       glue.st_return_code.ST_RC_COUNT):
             self.assertIn(i, _STC.ST_RETURN_CODE_WARNING_MSG)
             self.assertGreater(len(_STC.ST_RETURN_CODE_WARNING_MSG[i]), 0)
 
         _, _, check_return_code = self.stapi.sneak()
-        for i in range(glue.st_return_code.WARNING_FELLBACK_FROM_EMBREE, 
-                       glue.st_return_code.RETURN_COUNT):
+        for i in range(glue.st_return_code.ST_RC_WARNING_FELLBACK_FROM_EMBREE, 
+                       glue.st_return_code.ST_RC_COUNT):
             with self.assertWarns(UserWarning):
                 check_return_code(i)
 
@@ -464,8 +464,8 @@ class ConstantsTests(STAPIv2TestCase):
         self.assertStructEqual(opt_set.ctype, c_opt_set)
 
     def test_args_element(self):
-        args_list = ([2, 2, 2], [2, 2, 2], 2, False, True)
-        args_no_list = (2, 2, 2, 2, 2, 2, 2, False, True)
+        args_list = ([2, 2, 2], [2, 2, 2], 2, False, True, -1)
+        args_no_list = (2, 2, 2, 2, 2, 2, 2, False, True, -1)
         el = _STS.element(*args_list)
         c_el = glue.args_element(*args_no_list)
         self.assertStructEqual(el.ctype, c_el)
@@ -499,7 +499,7 @@ class ConstantsTests(STAPIv2TestCase):
         self.assertStructEqual(loc.ctype, c_loc)
 
     def test_args_sun_datetime(self):
-        args = (2025, 6, 20)
+        args = (2025, 6, 20, 12, 0, 0)
         dt = _STS.sun_datetime(*args)
         c_dt = glue.args_sun_datetime(*args)
         self.assertStructEqual(dt.ctype, c_dt)
@@ -578,7 +578,7 @@ class DataJSONTests(STAPIv2TestCase):
             _bad_json = f.read()
             f.close()
             self.stapi.data.json.load(_bad_json)
-        self.assertEqual(ex.exception.code, glue.st_return_code.EXCEPTION)
+        self.assertEqual(ex.exception.code, glue.st_return_code.ST_RC_EXCEPTION)
 
     def test_load_json_dict(self):
         f = open(locate('sample.json'), mode='rb')
@@ -592,7 +592,7 @@ class DataJSONTests(STAPIv2TestCase):
             _json = orjson.loads(f.read())
             f.close()
             self.stapi.data.json.load(_json)
-        self.assertEqual(ex.exception.code, glue.st_return_code.EXCEPTION)
+        self.assertEqual(ex.exception.code, glue.st_return_code.ST_RC_EXCEPTION)
 
     def test_load_json_file(self):
         good_path = locate('sample.json')
@@ -602,7 +602,7 @@ class DataJSONTests(STAPIv2TestCase):
         bad_path = locate('errors.json')
         with self.assertRaises(STAPIv2Exception) as ex:
             self.stapi.data.json.load(bad_path)
-        self.assertEqual(ex.exception.code, glue.st_return_code.EXCEPTION)
+        self.assertEqual(ex.exception.code, glue.st_return_code.ST_RC_EXCEPTION)
 
 class OpticalPropertiesTests(STAPIv2TestCase):
     def setUp(self):
@@ -618,12 +618,12 @@ class OpticalPropertiesTests(STAPIv2TestCase):
         with self.assertRaises(STAPIv2Exception) as ex:
             bad_front = _STS.optical_properties_face(.5, .5, 5, 5, b'z')
             self.stapi.data.optic.add(self.opt_set, bad_front, self.back)
-        self.assertEqual(ex.exception.code, glue.st_return_code.INVALID_ARGUMENTS)
+        self.assertEqual(ex.exception.code, glue.st_return_code.ST_RC_INVALID_ARGUMENTS)
 
         with self.assertRaises(STAPIv2Exception) as ex:
             bad_back = _STS.optical_properties_face(.25, .25, 2, 2, b'z')
             self.stapi.data.optic.add(self.opt_set, self.front, bad_back)
-        self.assertEqual(ex.exception.code, glue.st_return_code.INVALID_ARGUMENTS)
+        self.assertEqual(ex.exception.code, glue.st_return_code.ST_RC_INVALID_ARGUMENTS)
 
     def test_get_optic(self):
         optical_id = self.stapi.data.optic.add(self.opt_set, self.front, self.back)
@@ -637,7 +637,7 @@ class OpticalPropertiesTests(STAPIv2TestCase):
 
         with self.assertRaises(STAPIv2Exception) as ex:
             self.stapi.data.optic.get(optical_id + 1)
-        self.assertEqual(ex.exception.code, glue.st_return_code.DATA_VALUE_NOT_FOUND)
+        self.assertEqual(ex.exception.code, glue.st_return_code.ST_RC_DATA_VALUE_NOT_FOUND)
 
     def test_delete_optic(self):
         self.stapi.data.optic.add(self.opt_set, self.front, self.back)
@@ -682,7 +682,7 @@ class ElementTests(STAPIv2TestCase):
         # optical property not set
         with self.assertRaises(STAPIv2Exception) as ex:
             self.stapi.data.element.add(self.el_args, self.opt_id + 1, self.geom_args)
-        self.assertEqual(ex.exception.code, glue.st_return_code.DATA_VALUE_NOT_FOUND)
+        self.assertEqual(ex.exception.code, glue.st_return_code.ST_RC_DATA_VALUE_NOT_FOUND)
         self.assertEqual(self.stapi.data.element.num(), 1)
 
         # bad aperture char
@@ -691,7 +691,7 @@ class ElementTests(STAPIv2TestCase):
             # self.el_args.ap = b'z'
             self.stapi.data.element.add(self.el_args, self.opt_id, bad_ap)
             # self.el_args.ap = b'c'
-        self.assertEqual(ex.exception.code, glue.st_return_code.INVALID_ARGUMENTS)
+        self.assertEqual(ex.exception.code, glue.st_return_code.ST_RC_INVALID_ARGUMENTS)
         self.assertEqual(self.stapi.data.element.num(), 1)
 
         # bad surface char
@@ -700,21 +700,21 @@ class ElementTests(STAPIv2TestCase):
             # self.el_args.surf = b'z'
             self.stapi.data.element.add(self.el_args, self.opt_id, bad_surf)
             # self.el_args.surf = b'p'
-        self.assertEqual(ex.exception.code, glue.st_return_code.INVALID_ARGUMENTS)
+        self.assertEqual(ex.exception.code, glue.st_return_code.ST_RC_INVALID_ARGUMENTS)
         self.assertEqual(self.stapi.data.element.num(), 1)
 
         # bad aperture params
         with self.assertRaises(STAPIv2Exception) as ex:
             bad_ap_params = _STS.geometry([-2], [2, 2], b'c', b'p')
             self.stapi.data.element.add(self.el_args, self.opt_id, bad_ap_params)
-        self.assertEqual(ex.exception.code, glue.st_return_code.INVALID_ARGUMENTS)
+        self.assertEqual(ex.exception.code, glue.st_return_code.ST_RC_INVALID_ARGUMENTS)
         self.assertEqual(self.stapi.data.element.num(), 1)
 
         # bad surface params
         with self.assertRaises(STAPIv2Exception) as ex:
             bad_surf_params = _STS.geometry([2], [2, float('nan')], b'c', b'p')
             self.stapi.data.element.add(self.el_args, self.opt_id, bad_surf_params)
-        self.assertEqual(ex.exception.code, glue.st_return_code.INVALID_ARGUMENTS)
+        self.assertEqual(ex.exception.code, glue.st_return_code.ST_RC_INVALID_ARGUMENTS)
         self.assertEqual(self.stapi.data.element.num(), 1)
 
     def test_get_element(self):
@@ -731,7 +731,7 @@ class ElementTests(STAPIv2TestCase):
 
         with self.assertRaises(STAPIv2Exception) as ex:
             self.stapi.data.element.get(id + 1)
-        self.assertEqual(ex.exception.code, glue.st_return_code.DATA_VALUE_NOT_FOUND)
+        self.assertEqual(ex.exception.code, glue.st_return_code.ST_RC_DATA_VALUE_NOT_FOUND)
 
     def test_delete_element(self):
         self.stapi.data.element.add(self.el_args, self.opt_id, self.geom_args)
@@ -826,12 +826,12 @@ class ElementTests(STAPIv2TestCase):
         # bad aperture char
         with self.assertRaises(STAPIv2Exception) as ex:
             self.stapi.data.element.aperture(1, 'z', new_params)
-        self.assertEqual(ex.exception.code, glue.st_return_code.INVALID_ARGUMENTS)
+        self.assertEqual(ex.exception.code, glue.st_return_code.ST_RC_INVALID_ARGUMENTS)
 
         # bad aperture params
         with self.assertRaises(STAPIv2Exception) as ex:
             self.stapi.data.element.aperture(1, new_ap, [-1, 2])
-        self.assertEqual(ex.exception.code, glue.st_return_code.INVALID_ARGUMENTS)
+        self.assertEqual(ex.exception.code, glue.st_return_code.ST_RC_INVALID_ARGUMENTS)
 
         self.stapi.data.element.aperture(1, new_ap, new_params)
 
@@ -847,12 +847,12 @@ class ElementTests(STAPIv2TestCase):
         # bad surface char
         with self.assertRaises(STAPIv2Exception) as ex:
             self.stapi.data.element.surface(1, 'z', new_params)
-        self.assertEqual(ex.exception.code, glue.st_return_code.INVALID_ARGUMENTS)
+        self.assertEqual(ex.exception.code, glue.st_return_code.ST_RC_INVALID_ARGUMENTS)
 
         # bad surface params
         with self.assertRaises(STAPIv2Exception) as ex:
             self.stapi.data.element.surface(1, new_surf, [0])
-        self.assertEqual(ex.exception.code, glue.st_return_code.INVALID_ARGUMENTS)
+        self.assertEqual(ex.exception.code, glue.st_return_code.ST_RC_INVALID_ARGUMENTS)
 
         self.stapi.data.element.surface(1, new_surf, new_params)
 
@@ -864,25 +864,25 @@ class ElementTests(STAPIv2TestCase):
         with self.assertRaises(STAPIv2Exception) as ex:
             bad_ap = _STS.geometry([2], [2, 2], b'z', b'p')
             self.stapi.data.element.geometry(el_id, bad_ap)
-        self.assertEqual(ex.exception.code, glue.st_return_code.INVALID_ARGUMENTS)
+        self.assertEqual(ex.exception.code, glue.st_return_code.ST_RC_INVALID_ARGUMENTS)
 
         # bad surface char
         with self.assertRaises(STAPIv2Exception) as ex:
             bad_surf = _STS.geometry([2], [2, 2], b'c', b'z')
             self.stapi.data.element.geometry(el_id, bad_surf)
-        self.assertEqual(ex.exception.code, glue.st_return_code.INVALID_ARGUMENTS)
+        self.assertEqual(ex.exception.code, glue.st_return_code.ST_RC_INVALID_ARGUMENTS)
 
         # bad aperture params
         with self.assertRaises(STAPIv2Exception) as ex:
             bad_ap_params = _STS.geometry([-2], [2, 2], b'c', b'p')
             self.stapi.data.element.geometry(el_id, bad_ap_params)
-        self.assertEqual(ex.exception.code, glue.st_return_code.INVALID_ARGUMENTS)
+        self.assertEqual(ex.exception.code, glue.st_return_code.ST_RC_INVALID_ARGUMENTS)
 
         # bad surface params
         with self.assertRaises(STAPIv2Exception) as ex:
             bad_surf_params = _STS.geometry([2], [2, float('nan')], b'c', b'p')
             self.stapi.data.element.geometry(el_id, bad_surf_params)
-        self.assertEqual(ex.exception.code, glue.st_return_code.INVALID_ARGUMENTS)
+        self.assertEqual(ex.exception.code, glue.st_return_code.ST_RC_INVALID_ARGUMENTS)
 
         new_geom = _STS.geometry([3, 3], [3], b'r', b's')
         self.stapi.data.element.geometry(el_id, new_geom)
@@ -894,7 +894,7 @@ class ElementTests(STAPIv2TestCase):
         # optical property not set
         with self.assertRaises(STAPIv2Exception) as ex:
             self.stapi.data.element.optic(1, self.opt_id + 1)
-        self.assertEqual(ex.exception.code, glue.st_return_code.DATA_VALUE_NOT_FOUND)
+        self.assertEqual(ex.exception.code, glue.st_return_code.ST_RC_DATA_VALUE_NOT_FOUND)
 
         self.stapi.data.element.optic(1, self.opt_id)
 
@@ -916,7 +916,7 @@ class SunTests(STAPIv2TestCase):
         self.bad_intensities  = [0, -1]
         self.args_sun = _STS.sun(608, 303, 1000, 0, b'd', 3)
 
-        self.calc = glue.st_spcm.SPA
+        self.calc = glue.st_spcm.ST_SPCM_SPA
         self.loc = _STS.sun_location(40.0, -105.0, -7.0)
         self.dt  = _STS.sun_datetime(2025, 6, 20)
         self.az = 178.61128380
@@ -940,7 +940,7 @@ class SunTests(STAPIv2TestCase):
         self.args_sun.sigma_halfwidth_csr = 1
         with self.assertRaises(STAPIv2Exception) as ex:
             self.stapi.data.sun.add(self.args_sun, [], [])
-        self.assertEqual(ex.exception.code, glue.st_return_code.EXCEPTION)
+        self.assertEqual(ex.exception.code, glue.st_return_code.ST_RC_EXCEPTION)
 
         self.args_sun.npoints = 3
         self.stapi.data.sun.add(self.args_sun, self.good_angles, self.good_intensities)
@@ -961,7 +961,7 @@ class SunTests(STAPIv2TestCase):
 
         with self.assertRaises(STAPIv2Exception) as ex:
                 self.stapi.data.sun.get()
-        self.assertEqual(ex.exception.code, glue.st_return_code.INVALID_ARGUMENTS)
+        self.assertEqual(ex.exception.code, glue.st_return_code.ST_RC_INVALID_ARGUMENTS)
     
     def test_get_sun_userdata(self):
         self.stapi.data.sun.add(self.args_sun, self.good_angles, self.good_intensities)
@@ -980,7 +980,7 @@ class SunTests(STAPIv2TestCase):
         # test bad value
         with self.assertRaises(STAPIv2Exception) as ex:
             self.stapi.data.sun.shape('g', -4.65)
-        self.assertEqual(ex.exception.code, glue.st_return_code.EXCEPTION)
+        self.assertEqual(ex.exception.code, glue.st_return_code.ST_RC_EXCEPTION)
 
         self.stapi.data.sun.shape('g', 5)
 
@@ -1014,21 +1014,21 @@ class RunnerTests(STAPIv2TestCase):
         self.stapi.data.json.load(locate('sample.json'))
 
     def test_set_up_native(self):
-        self.stapi.runner.setup(glue.st_runner_type_t.NATIVE)
+        self.stapi.runner.setup(glue.st_runner_type_t.ST_RUNNER_NATIVE)
 
     def test_set_up_embree(self):
-        if self.stapi.runner.is_installed(glue.st_runner_type_t.EMBREE):
-            self.stapi.runner.setup(glue.st_runner_type_t.EMBREE)
+        if self.stapi.runner.is_installed(glue.st_runner_type_t.ST_RUNNER_EMBREE):
+            self.stapi.runner.setup(glue.st_runner_type_t.ST_RUNNER_EMBREE)
         else:
             with self.assertWarns(UserWarning):
-                self.stapi.runner.setup(glue.st_runner_type_t.EMBREE)
+                self.stapi.runner.setup(glue.st_runner_type_t.ST_RUNNER_EMBREE)
         
     def test_set_up_optix(self):
-        if self.stapi.runner.is_installed(glue.st_runner_type_t.OPTIX):
-            self.stapi.runner.setup(glue.st_runner_type_t.OPTIX)
+        if self.stapi.runner.is_installed(glue.st_runner_type_t.ST_RUNNER_OPTIX):
+            self.stapi.runner.setup(glue.st_runner_type_t.ST_RUNNER_OPTIX)
         else:
             with self.assertWarns(UserWarning):
-                self.stapi.runner.setup(glue.st_runner_type_t.OPTIX)
+                self.stapi.runner.setup(glue.st_runner_type_t.ST_RUNNER_OPTIX)
 
     def runner_run(self, runner_type):
         if not self.stapi.runner.is_installed(runner_type):
@@ -1037,15 +1037,15 @@ class RunnerTests(STAPIv2TestCase):
         
         with self.assertRaises(STAPIv2Exception) as ex:
             self.stapi.runner.run()
-        self.assertEqual(ex.exception.code, glue.st_return_code.RUNNER_NOT_FOUND)
+        self.assertEqual(ex.exception.code, glue.st_return_code.ST_RC_RUNNER_NOT_FOUND)
 
         self.stapi.parameters.rays(1000, 100000)
         self.stapi.runner.setup(runner_type)
         self.stapi.runner.run()
 
-    def test_run_native(self): self.runner_run(glue.st_runner_type_t.NATIVE)
-    def test_run_embree(self): self.runner_run(glue.st_runner_type_t.EMBREE)
-    def test_run_optix(self):  self.runner_run(glue.st_runner_type_t.OPTIX)
+    def test_run_native(self): self.runner_run(glue.st_runner_type_t.ST_RUNNER_NATIVE)
+    def test_run_embree(self): self.runner_run(glue.st_runner_type_t.ST_RUNNER_EMBREE)
+    def test_run_optix(self):  self.runner_run(glue.st_runner_type_t.ST_RUNNER_OPTIX)
 
     def runner_report(self, runner_type):
         if not self.stapi.runner.is_installed(runner_type):
@@ -1054,21 +1054,21 @@ class RunnerTests(STAPIv2TestCase):
         
         with self.assertRaises(STAPIv2Exception) as ex:
             self.stapi.runner.report()
-        self.assertEqual(ex.exception.code, glue.st_return_code.RUNNER_NOT_FOUND)
+        self.assertEqual(ex.exception.code, glue.st_return_code.ST_RC_RUNNER_NOT_FOUND)
 
         self.stapi.parameters.rays(1000, 100000)
         self.stapi.runner.setup(runner_type)
 
         with self.assertRaises(STAPIv2Exception) as ex:
             self.stapi.runner.report()
-        self.assertEqual(ex.exception.code, glue.st_return_code.RUNNER_NOT_READY_TO_REPORT)
+        self.assertEqual(ex.exception.code, glue.st_return_code.ST_RC_RUNNER_NOT_READY_TO_REPORT)
 
         self.stapi.runner.run()
         self.stapi.runner.report()
 
-    def test_report_native(self): self.runner_report(glue.st_runner_type_t.NATIVE)
-    def test_report_embree(self): self.runner_report(glue.st_runner_type_t.EMBREE)
-    def test_report_optix(self):  self.runner_report(glue.st_runner_type_t.OPTIX)
+    def test_report_native(self): self.runner_report(glue.st_runner_type_t.ST_RUNNER_NATIVE)
+    def test_report_embree(self): self.runner_report(glue.st_runner_type_t.ST_RUNNER_EMBREE)
+    def test_report_optix(self):  self.runner_report(glue.st_runner_type_t.ST_RUNNER_OPTIX)
 
 class Results:
     def test_csv_dump(self):
@@ -1101,10 +1101,10 @@ class Results:
     def test_sun_stats(self):
         width, height, area, nsunrays = self.stapi.result.sun_stats()
 
-        if self.runner_type != glue.st_runner_type_t.OPTIX: self.assertGreater(width, 0)
-        else:                                               self.assertEqual(width, 0)
-        if self.runner_type != glue.st_runner_type_t.OPTIX: self.assertGreater(height, 0)
-        else:                                               self.assertEqual(height, 0)
+        if self.runner_type != glue.st_runner_type_t.ST_RUNNER_OPTIX: self.assertGreater(width, 0)
+        else:                                                         self.assertEqual(width, 0)
+        if self.runner_type != glue.st_runner_type_t.ST_RUNNER_OPTIX: self.assertGreater(height, 0)
+        else:                                                         self.assertEqual(height, 0)
         
         self.assertGreater(area, 0)
         self.assertGreater(nsunrays, 0)
@@ -1117,7 +1117,7 @@ class Results:
 class ResultsNativeTests(STAPIv2TestCase, Results):
     def setUp(self):
         super().setUp()
-        self.runner_type = glue.st_runner_type_t.NATIVE
+        self.runner_type = glue.st_runner_type_t.ST_RUNNER_NATIVE
         self.stapi.data.json.load(locate('sample.json'))
         self.stapi.parameters.rays(1000, 100000)
         self.stapi.runner.setup(self.runner_type)
@@ -1125,12 +1125,12 @@ class ResultsNativeTests(STAPIv2TestCase, Results):
         self.stapi.runner.report()
         self.n_intersections = self.stapi.result.num()
 
-@unittest.skipIf(not api.is_runner_installed(glue.st_runner_type_t.EMBREE),
+@unittest.skipIf(not api.is_runner_installed(glue.st_runner_type_t.ST_RUNNER_EMBREE),
                  "Embree runner not installed, skip testing EmbreeRunner results.")
 class ResultsEmbreeTests(STAPIv2TestCase, Results):
     def setUp(self):
         super().setUp()
-        self.runner_type = glue.st_runner_type_t.EMBREE
+        self.runner_type = glue.st_runner_type_t.ST_RUNNER_EMBREE
         self.stapi.data.json.load(locate('sample.json'))
         self.stapi.parameters.rays(1000, 100000)
         self.stapi.runner.setup(self.runner_type)
@@ -1138,12 +1138,12 @@ class ResultsEmbreeTests(STAPIv2TestCase, Results):
         self.stapi.runner.report()
         self.n_intersections = self.stapi.result.num()
 
-@unittest.skipIf(not api.is_runner_installed(glue.st_runner_type_t.OPTIX),
+@unittest.skipIf(not api.is_runner_installed(glue.st_runner_type_t.ST_RUNNER_OPTIX),
                  "Optix runner not installed, skip testing OptixRunner results.")
 class ResultsOptixTests(STAPIv2TestCase, Results):
     def setUp(self):
         super().setUp()
-        self.runner_type = glue.st_runner_type_t.OPTIX
+        self.runner_type = glue.st_runner_type_t.ST_RUNNER_OPTIX
         self.stapi.data.json.load(locate('sample.json'))
         self.stapi.parameters.rays(1000, 100000)
         self.stapi.runner.setup(self.runner_type)
@@ -1163,36 +1163,36 @@ class GroupResults:
 class GroupResultsNativeTests(STAPIv2TestCase, GroupResults):
     def setUp(self):
         super().setUp()
-        self.runner_type = glue.st_runner_type_t.NATIVE
+        self.runner_type = glue.st_runner_type_t.ST_RUNNER_NATIVE
         self.stapi.data.json.load(locate('sample.json'))
         self.stapi.parameters.rays(1000, 100000)
         self.stapi.runner.setup(self.runner_type)
         self.stapi.runner.run()
-        self.stapi.runner.report(1)
+        self.stapi.runner.report(glue.st_runner_statistics.ST_RS_GROUPED_COUNTS)
 
-@unittest.skipIf(not api.is_runner_installed(glue.st_runner_type_t.EMBREE),
+@unittest.skipIf(not api.is_runner_installed(glue.st_runner_type_t.ST_RUNNER_EMBREE),
                  "Embree runner not installed, skip testing EmbreeRunner results.")
 class GroupResultsEmbreeTests(STAPIv2TestCase, GroupResults):
     def setUp(self):
         super().setUp()
-        self.runner_type = glue.st_runner_type_t.EMBREE
+        self.runner_type = glue.st_runner_type_t.ST_RUNNER_EMBREE
         self.stapi.data.json.load(locate('sample.json'))
         self.stapi.parameters.rays(1000, 100000)
         self.stapi.runner.setup(self.runner_type)
         self.stapi.runner.run()
-        self.stapi.runner.report(1)
+        self.stapi.runner.report(glue.st_runner_statistics.ST_RS_GROUPED_COUNTS)
 
-@unittest.skipIf(not api.is_runner_installed(glue.st_runner_type_t.OPTIX),
+@unittest.skipIf(not api.is_runner_installed(glue.st_runner_type_t.ST_RUNNER_OPTIX),
                  "Optix runner not installed, skip testing OptixRunner results.")
 class GroupResultsOptixTests(STAPIv2TestCase, GroupResults):
     def setUp(self):
         super().setUp()
-        self.runner_type = glue.st_runner_type_t.OPTIX
+        self.runner_type = glue.st_runner_type_t.ST_RUNNER_OPTIX
         self.stapi.data.json.load(locate('sample.json'))
         self.stapi.parameters.rays(1000, 100000)
         self.stapi.runner.setup(self.runner_type)
         self.stapi.runner.run()
-        self.stapi.runner.report(1)
+        self.stapi.runner.report(glue.st_runner_statistics.ST_RS_GROUPED_COUNTS)
 
 class LegacyTests(STAPIv2TestCase):
     def setUp(self):

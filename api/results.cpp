@@ -22,10 +22,10 @@ return st_guard::guarded(st_utils::get_cb(pcxt), "st_num_intersections",[&]() ->
     SimulationResult *result = st_utils::get_result(cxt);
     
     if (cxt->report_level == RunnerStatistics::GROUPED_COUNTS)
-        return st_return_code::RESULT_NOT_REPORTED;
+        return st_return_code::ST_RC_RESULT_NOT_REPORTED;
 
     *num_intersections = number_of_interactions(result);
-    return st_return_code::SUCCESS;
+    return st_return_code::ST_RC_SUCCESS;
 });
 }
 
@@ -42,11 +42,11 @@ return st_guard::guarded(st_utils::get_cb(pcxt), "st_locations",[&]() -> st_retu
     SimulationResult *result = st_utils::get_result(cxt);
     
     if (cxt->report_level == RunnerStatistics::GROUPED_COUNTS)
-        return st_return_code::RESULT_NOT_REPORTED;
+        return st_return_code::ST_RC_RESULT_NOT_REPORTED;
 
     uint_fast64_t n = number_of_interactions(result);
     if (capacity < n)
-        return st_return_code::RESULT_CAPACITY_TOO_SMALL;
+        return st_return_code::ST_RC_RESULT_CAPACITY_TOO_SMALL;
         
 
     uint_fast64_t i = 0;
@@ -64,7 +64,7 @@ return st_guard::guarded(st_utils::get_cb(pcxt), "st_locations",[&]() -> st_retu
         }
     }
 
-    return st_return_code::SUCCESS;
+    return st_return_code::ST_RC_SUCCESS;
 });
 }
 
@@ -81,11 +81,11 @@ return st_guard::guarded(st_utils::get_cb(pcxt), "st_cosines",[&]() -> st_return
     SimulationResult *result = st_utils::get_result(cxt);
     
     if (cxt->report_level == RunnerStatistics::GROUPED_COUNTS)
-        return st_return_code::RESULT_NOT_REPORTED;
+        return st_return_code::ST_RC_RESULT_NOT_REPORTED;
 
     uint_fast64_t n = number_of_interactions(result);
     if (capacity < n)
-        return st_return_code::RESULT_CAPACITY_TOO_SMALL;
+        return st_return_code::ST_RC_RESULT_CAPACITY_TOO_SMALL;
         
     uint_fast64_t i = 0;
     glm::dvec3 cosine;
@@ -102,7 +102,7 @@ return st_guard::guarded(st_utils::get_cb(pcxt), "st_cosines",[&]() -> st_return
         }
     }
 
-    return st_return_code::SUCCESS;
+    return st_return_code::ST_RC_SUCCESS;
 });
 }
 
@@ -116,11 +116,11 @@ return st_guard::guarded(st_utils::get_cb(pcxt), "st_elementmap",[&]() -> st_ret
     SimulationResult *result = st_utils::get_result(cxt);
     
     if (cxt->report_level == RunnerStatistics::GROUPED_COUNTS)
-        return st_return_code::RESULT_NOT_REPORTED;
+        return st_return_code::ST_RC_RESULT_NOT_REPORTED;
 
     uint_fast64_t n = number_of_interactions(result);
     if (capacity < n)
-        return st_return_code::RESULT_CAPACITY_TOO_SMALL;
+        return st_return_code::ST_RC_RESULT_CAPACITY_TOO_SMALL;
         
     uint_fast64_t i = 0;
     for (auto it = result->get_ray_record_iterator(); !result->is_at_end(it); ++it)
@@ -133,7 +133,7 @@ return st_guard::guarded(st_utils::get_cb(pcxt), "st_elementmap",[&]() -> st_ret
         }
     }
 
-    return st_return_code::SUCCESS;
+    return st_return_code::ST_RC_SUCCESS;
 });
 }
 
@@ -147,18 +147,18 @@ return st_guard::guarded(st_utils::get_cb(pcxt), "st_stagemap",[&]() -> st_retur
     SimulationResult *result = st_utils::get_result(cxt);
     
     if (cxt->report_level == RunnerStatistics::GROUPED_COUNTS)
-        return st_return_code::RESULT_NOT_REPORTED;
+        return st_return_code::ST_RC_RESULT_NOT_REPORTED;
 
     uint_fast64_t n = number_of_interactions(result);
     if (capacity < n)
-        return st_return_code::RESULT_CAPACITY_TOO_SMALL;
+        return st_return_code::ST_RC_RESULT_CAPACITY_TOO_SMALL;
 
     // deprecating stages return array of 0s
     for (uint_fast64_t i = 0; (i < capacity) & (i < n); ++i)
     {
         stage_map[i] = 0;
     }
-    return st_return_code::SUCCESS;
+    return st_return_code::ST_RC_SUCCESS;
 });
 }
 
@@ -172,11 +172,11 @@ return st_guard::guarded(st_utils::get_cb(pcxt), "st_raynumbers",[&]() -> st_ret
     SimulationResult *result = st_utils::get_result(cxt);
     
     if (cxt->report_level == RunnerStatistics::GROUPED_COUNTS)
-        return st_return_code::RESULT_NOT_REPORTED;
+        return st_return_code::ST_RC_RESULT_NOT_REPORTED;
 
     uint_fast64_t n = number_of_interactions(result);
     if (capacity < n)
-        return st_return_code::RESULT_CAPACITY_TOO_SMALL;
+        return st_return_code::ST_RC_RESULT_CAPACITY_TOO_SMALL;
 
     uint_fast64_t i = 0;
     for (auto it = result->get_ray_record_iterator(); !result->is_at_end(it); ++it)
@@ -189,7 +189,7 @@ return st_guard::guarded(st_utils::get_cb(pcxt), "st_raynumbers",[&]() -> st_ret
         }
     }
 
-    return st_return_code::SUCCESS;
+    return st_return_code::ST_RC_SUCCESS;
 });
 }
 
@@ -206,7 +206,7 @@ return st_guard::guarded(st_utils::get_cb(pcxt), "st_sun_stats",[&]() -> st_retu
 
     *nsunrays = result->get_sun_ray_count();
 
-    if (cxt->runner_type == st_runner_type_t::OPTIX)
+    if (cxt->runner_type == st_runner_type_t::ST_RUNNER_OPTIX)
     {
         // optix only sets sun area
         *area = result->get_sun_A_box();
@@ -217,7 +217,7 @@ return st_guard::guarded(st_utils::get_cb(pcxt), "st_sun_stats",[&]() -> st_retu
         *area = (*width) * (*height);
     }
 
-    return st_return_code::SUCCESS;
+    return st_return_code::ST_RC_SUCCESS;
 });
 }
 
@@ -229,11 +229,11 @@ return st_guard::guarded(st_utils::get_cb(pcxt), "st_get_results_data",[&]() -> 
     SimulationResult *result = st_utils::get_result(cxt);
     
     if (cxt->report_level == RunnerStatistics::GROUPED_COUNTS)
-        return st_return_code::RESULT_NOT_REPORTED;
+        return st_return_code::ST_RC_RESULT_NOT_REPORTED;
 
     uint_fast64_t n = number_of_interactions(result);
     if (data->capacity < n)
-        return st_return_code::RESULT_CAPACITY_TOO_SMALL;
+        return st_return_code::ST_RC_RESULT_CAPACITY_TOO_SMALL;
 
     uint_fast64_t i = 0;
     glm::dvec3 loc;
@@ -259,7 +259,7 @@ return st_guard::guarded(st_utils::get_cb(pcxt), "st_get_results_data",[&]() -> 
         }
     }
 
-    return st_return_code::SUCCESS;
+    return st_return_code::ST_RC_SUCCESS;
 });
 }
 
@@ -272,10 +272,10 @@ return st_guard::guarded(st_utils::get_cb(pcxt), "st_num_groups",[&]() -> st_ret
     SimulationResult *result = st_utils::get_result(cxt);
     
     if (cxt->report_level == RunnerStatistics::RAY_RECORDS)
-        return st_return_code::RESULT_NOT_REPORTED;
+        return st_return_code::ST_RC_RESULT_NOT_REPORTED;
 
     *num_groups = result->get_number_of_groups();
-    return st_return_code::SUCCESS;
+    return st_return_code::ST_RC_SUCCESS;
 });
 }
 
@@ -289,16 +289,16 @@ return st_guard::guarded(st_utils::get_cb(pcxt), "st_get_grouped_results_data",[
     SimulationResult *result = st_utils::get_result(cxt);
     
     if (cxt->report_level == RunnerStatistics::RAY_RECORDS)
-        return st_return_code::RESULT_NOT_REPORTED;
+        return st_return_code::ST_RC_RESULT_NOT_REPORTED;
 
     std::vector<GroupResult> groups = result->get_grouped_results();
     if (capacity < groups.size())
-        return st_return_code::RESULT_CAPACITY_TOO_SMALL;
+        return st_return_code::ST_RC_RESULT_CAPACITY_TOO_SMALL;
         
     for (size_t i = 0; i < groups.size(); ++i)
     {
         if (data[i].previous_group_capacity < groups.size())
-            return st_return_code::RESULT_CAPACITY_TOO_SMALL;
+            return st_return_code::ST_RC_RESULT_CAPACITY_TOO_SMALL;
     }
 
     for (size_t i = 0; i < groups.size(); ++i)
@@ -323,6 +323,6 @@ return st_guard::guarded(st_utils::get_cb(pcxt), "st_get_grouped_results_data",[
         }
     }
 
-    return st_return_code::SUCCESS;
+    return st_return_code::ST_RC_SUCCESS;
 });
 }

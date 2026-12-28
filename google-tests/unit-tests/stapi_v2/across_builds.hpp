@@ -9,20 +9,20 @@ testing coverage across builds
 #include "../../../api/stapi_v2.h"
 namespace fs = std::filesystem;
 
-#define SETUP_TEST_CXT()                         \
-    st_context_v2_t pcxt;                        \
-    st_return_t code = st_create_context(&pcxt); \
-    EXPECT_EQ(code, st_return_code::SUCCESS);    \
+#define SETUP_TEST_CXT()                                  \
+    st_context_v2_t pcxt;                                 \
+    st_return_t code = st_create_context(&pcxt, nullptr); \
+    EXPECT_EQ(code, st_return_code::ST_RC_SUCCESS);             \
     EXPECT_NE(pcxt, nullptr);
 
 #define CLEANUP_TEST_CXT()                   \
     code = st_free_context(pcxt);            \
-    EXPECT_EQ(code, st_return_code::SUCCESS);
+    EXPECT_EQ(code, st_return_code::ST_RC_SUCCESS);
 
 #define LOAD_TEST_JSON()                           \
     std::string root = load_json();                \
     code = st_read_input_json(pcxt, root.c_str()); \
-    EXPECT_EQ(code, st_return_code::SUCCESS);
+    EXPECT_EQ(code, st_return_code::ST_RC_SUCCESS);
 
 ///////////////////////
 // Utility Functions //
@@ -121,7 +121,7 @@ namespace api_testing
     {
         bool installed;
 
-        for (uint32_t t = st_runner_type_t::NATIVE; t < st_runner_type_t::RUNNER_COUNT; ++t)
+        for (uint32_t t = st_runner_type_t::ST_RUNNER_NATIVE; t < st_runner_type_t::ST_RUNNER_COUNT; ++t)
         {
             st_is_runner_installed((st_runner_type_t)t, &installed);
             if (installed)

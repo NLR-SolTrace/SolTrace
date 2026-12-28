@@ -24,7 +24,7 @@ return st_guard::guarded(st_utils::get_cb(pcxt), "st_set_simulation_parameters",
     data->set_include_sun_shape_errors(params->include_sun_shape_errors);
     data->set_include_optical_errors(params->include_optical_errors);
 
-    return st_return_code::SUCCESS;
+    return st_return_code::ST_RC_SUCCESS;
 });
 }
 
@@ -38,7 +38,7 @@ return st_guard::guarded(st_utils::get_cb(pcxt), "st_sim_rays", [&]() -> st_retu
     
     data->set_number_of_rays(raycount);
     data->set_max_rays_traced(maxcount);
-    return st_return_code::SUCCESS;
+    return st_return_code::ST_RC_SUCCESS;
 });
 }
 
@@ -52,7 +52,7 @@ return st_guard::guarded(st_utils::get_cb(pcxt), "st_sim_errors", [&]() -> st_re
     
     data->set_include_sun_shape_errors((bool)include_sun_shape);
     data->set_include_optical_errors((bool)include_optics);
-    return st_return_code::SUCCESS;
+    return st_return_code::ST_RC_SUCCESS;
 });
 }
 
@@ -67,7 +67,7 @@ return st_guard::guarded(st_utils::get_cb(pcxt), "st_sim_location", [&]() -> st_
     data->set_latitude(latitude);
     data->set_longitude(longitude);
 
-    return st_return_code::SUCCESS;
+    return st_return_code::ST_RC_SUCCESS;
 });
 }
 
@@ -83,7 +83,7 @@ return st_guard::guarded(st_utils::get_cb(pcxt), "st_sim_tolerance", [&]() -> st
 
     data->set_tolerance(tolerance);
 
-    return tolerance > 0 ? st_return_code::WARNING_TOLERANCE_PLACE_HOLDER : st_return_code::SUCCESS;
+    return tolerance > 0 ? st_return_code::ST_RC_WARNING_TOLERANCE_PLACE_HOLDER : st_return_code::ST_RC_SUCCESS;
 });
 }
 
@@ -95,7 +95,7 @@ return st_guard::guarded(st_utils::get_cb(pcxt), "st_sim_seed", [&]() -> st_retu
 
     data->set_seed(seed);
 
-    return st_return_code::SUCCESS;
+    return st_return_code::ST_RC_SUCCESS;
 });
 }
 
@@ -118,6 +118,6 @@ return st_guard::guarded(st_utils::get_cb(pcxt), "st_get_simulation_parameters",
     params->include_sun_shape_errors = data->get_include_sun_shape_errors();
     params->include_optical_errors = data->get_include_optical_errors();
 
-    return st_return_code::SUCCESS;
+    return st_return_code::ST_RC_SUCCESS;
 });
 }

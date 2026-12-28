@@ -98,7 +98,7 @@ class STAPIv2:
         return _STATIC_DLL.st_abi_check_version(abi_version,
                                                 api_major,
                                                 api_minor,
-                                                pointer_size) == glue.st_return_code.SUCCESS
+                                                pointer_size) == glue.st_return_code.ST_RC_SUCCESS
     
     @staticmethod
     def get_abi_info() -> glue.st_abi_info_t:

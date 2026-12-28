@@ -8,27 +8,27 @@ TEST(NullTests, NoDataSetUp)
     api_testing::over_runners([] (st_runner_type_t t)
     {
         st_context_v2_t pcxt;
-        st_return_t code = st_create_context(&pcxt);
-        EXPECT_EQ(code, st_return_code::SUCCESS);
+        st_return_t code = st_create_context(&pcxt, nullptr);
+        EXPECT_EQ(code, st_return_code::ST_RC_SUCCESS);
         EXPECT_NE(pcxt, nullptr);
 
         // if nothing is set up, returns runner setup error
         code = st_sim_setup(pcxt, t, nullptr);
-        ASSERT_EQ(code, st_return_code::RUNNER_SETUP_ERROR);
+        ASSERT_EQ(code, st_return_code::ST_RC_RUNNER_SETUP_ERROR);
 
         // smoke test that context can still run after set up error
         std::string root = load_json();
         code = st_read_input_json(pcxt, root.c_str());
-        EXPECT_EQ(code, st_return_code::SUCCESS);
+        EXPECT_EQ(code, st_return_code::ST_RC_SUCCESS);
         
         code = st_sim_setup(pcxt, t, nullptr);
-        EXPECT_EQ(code, st_return_code::SUCCESS);
+        EXPECT_EQ(code, st_return_code::ST_RC_SUCCESS);
         
         code = st_sim_run_v2(pcxt);
-        EXPECT_EQ(code, st_return_code::SUCCESS);
+        EXPECT_EQ(code, st_return_code::ST_RC_SUCCESS);
         
-        code = st_sim_report(pcxt, st_runner_statistics::GROUPED_COUNTS);
-        EXPECT_EQ(code, st_return_code::SUCCESS);
+        code = st_sim_report(pcxt, st_runner_statistics::ST_RS_GROUPED_COUNTS);
+        EXPECT_EQ(code, st_return_code::ST_RC_SUCCESS);
     });
 }
 
@@ -37,8 +37,8 @@ TEST(NullTests, NoSunSetUp)
     api_testing::over_runners([] (st_runner_type_t t)
     {
         st_context_v2_t pcxt;
-        st_return_t code = st_create_context(&pcxt);
-        EXPECT_EQ(code, st_return_code::SUCCESS);
+        st_return_t code = st_create_context(&pcxt, nullptr);
+        EXPECT_EQ(code, st_return_code::ST_RC_SUCCESS);
         EXPECT_NE(pcxt, nullptr);
     
         // set up parameters
@@ -80,20 +80,20 @@ TEST(NullTests, NoSunSetUp)
     
         // if nothing is set up, returns runner setup error
         code = st_sim_setup(pcxt, t, nullptr);
-        ASSERT_EQ(code, st_return_code::RUNNER_SETUP_ERROR);
+        ASSERT_EQ(code, st_return_code::ST_RC_RUNNER_SETUP_ERROR);
     
         // smoke test that context can still run after set up error
         args_sun sun_args = { 0, 0, 0, 1000, 4.65, 'p' };
         st_add_sun(pcxt, &sun_args, nullptr, nullptr);
         
         code = st_sim_setup(pcxt, t, nullptr);
-        EXPECT_EQ(code, st_return_code::SUCCESS);
+        EXPECT_EQ(code, st_return_code::ST_RC_SUCCESS);
         
         code = st_sim_run_v2(pcxt);
-        EXPECT_EQ(code, st_return_code::SUCCESS);
+        EXPECT_EQ(code, st_return_code::ST_RC_SUCCESS);
         
-        code = st_sim_report(pcxt, st_runner_statistics::RAY_RECORDS);
-        EXPECT_EQ(code, st_return_code::SUCCESS);
+        code = st_sim_report(pcxt, st_runner_statistics::ST_RS_RAY_RECORDS);
+        EXPECT_EQ(code, st_return_code::ST_RC_SUCCESS);
 
     });
 }
@@ -332,7 +332,7 @@ TEST(NullTests, ExportJSONFile)
 
 TEST(NullTests, SimSetup)
 {
-    ASSERT_NO_THROW(st_sim_setup(nullptr, st_runner_type_t::NATIVE, nullptr));
+    ASSERT_NO_THROW(st_sim_setup(nullptr, st_runner_type_t::ST_RUNNER_NATIVE, nullptr));
 }
 
 TEST(NullTests, SimRunV2)

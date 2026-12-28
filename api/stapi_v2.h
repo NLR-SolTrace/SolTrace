@@ -141,8 +141,10 @@ other items
 
 #ifdef __cplusplus
 	#define STAPI_NOEXCEPT noexcept
+	#define STAPI_ENUM_BASE(t) : t
 #else
 	#define STAPI_NOEXCEPT
+	#define STAPI_ENUM_BASE(t)
 #endif
 
 #ifdef __cplusplus
@@ -160,77 +162,77 @@ typedef uint32_t st_uint_t;
    i.e. 0 for success, non-zero for other. */
 typedef st_uint_t st_return_t;
 
-typedef enum st_return_code : st_return_t {
-	SUCCESS = 0,
-	FAILURE,
-	CANCEL,
-	CONTEXT_NOT_FOUND,
-	DATA_NOT_FOUND,
-	RUNNER_NOT_FOUND,
-	RESULT_NOT_FOUND,
-	INVALID_ARGUMENTS,
-	DATA_INSERTION_FAILURE,
-	DATA_VALUE_NOT_FOUND,
-	RUNNER_INILIALIZE_FAILURE,
-	RUNNER_SETUP_ERROR,
-	RUNNER_SETUP_FAILURE,
-	RUNNER_NOT_READY_TO_RUN,
-	RUNNER_NOT_READY_TO_REPORT,
-	RESULT_NOT_REPORTED,
-	RESULT_CAPACITY_TOO_SMALL,
-	EXCEPTION,
-	BAD_ALLOCATION,
-	UKNOWN_CPP_EXCEPTION,
+typedef enum st_return_code STAPI_ENUM_BASE(st_return_t) {
+	ST_RC_SUCCESS = 0,
+	ST_RC_FAILURE,
+	ST_RC_CANCEL,
+	ST_RC_CONTEXT_NOT_FOUND,
+	ST_RC_DATA_NOT_FOUND,
+	ST_RC_RUNNER_NOT_FOUND,
+	ST_RC_RESULT_NOT_FOUND,
+	ST_RC_INVALID_ARGUMENTS,
+	ST_RC_DATA_INSERTION_FAILURE,
+	ST_RC_DATA_VALUE_NOT_FOUND,
+	ST_RC_RUNNER_INILIALIZE_FAILURE,
+	ST_RC_RUNNER_SETUP_ERROR,
+	ST_RC_RUNNER_SETUP_FAILURE,
+	ST_RC_RUNNER_NOT_READY_TO_RUN,
+	ST_RC_RUNNER_NOT_READY_TO_REPORT,
+	ST_RC_RESULT_NOT_REPORTED,
+	ST_RC_RESULT_CAPACITY_TOO_SMALL,
+	ST_RC_EXCEPTION,
+	ST_RC_BAD_ALLOCATION,
+	ST_RC_UKNOWN_CPP_EXCEPTION,
 
-	WARNING_FELLBACK_FROM_EMBREE,
-	WARNING_FELLBACK_FROM_OPTIX,
-	WARNING_ARGUMENT_IGNORED_BY_RUNNER,
-	WARNING_MAX_RAYS,
-	WARNING_SUN_SHAPE_IGNORED,
-	WARNING_GROUP_IGNORED,
-	WARNING_NOT_FOUND,
-	WARNING_TOLERANCE_PLACE_HOLDER,
+	ST_RC_WARNING_FELLBACK_FROM_EMBREE,
+	ST_RC_WARNING_FELLBACK_FROM_OPTIX,
+	ST_RC_WARNING_ARGUMENT_IGNORED_BY_RUNNER,
+	ST_RC_WARNING_MAX_RAYS,
+	ST_RC_WARNING_SUN_SHAPE_IGNORED,
+	ST_RC_WARNING_GROUP_IGNORED,
+	ST_RC_WARNING_NOT_FOUND,
+	ST_RC_WARNING_TOLERANCE_PLACE_HOLDER,
 
-	RETURN_COUNT /* sentinel (not a valid return type) */
+	ST_RC_COUNT /* sentinel (not a valid return type) */
 } st_return_code;
 
-/* returns st_return_code::SUCCESS if code is st_return_code::SUCCESS and st_return_code::FAILURE otherwise */
+/* returns st_return_code::ST_RC_SUCCESS if code is st_return_code::ST_RC_SUCCESS and st_return_code::ST_RC_FAILURE otherwise */
 STAPI_V2 st_return_t st_is_success(st_return_t code) STAPI_NOEXCEPT;
 
-/* returns st_return_code::SUCCESS if code is an error code and st_return_code::FAILURE otherwise */
+/* returns st_return_code::ST_RC_SUCCESS if code is an error code and st_return_code::ST_RC_FAILURE otherwise */
 STAPI_V2 st_return_t st_is_error(st_return_t code) STAPI_NOEXCEPT;
 
-/* returns st_return_code::SUCCESS if code is a warning code and st_return_code::FAILURE otherwise */
+/* returns st_return_code::ST_RC_SUCCESS if code is a warning code and st_return_code::ST_RC_FAILURE otherwise */
 STAPI_V2 st_return_t st_is_warning(st_return_t code) STAPI_NOEXCEPT;
 
 #ifndef DEFAULT_NUM_THREADS
 #define DEFAULT_NUM_THREADS 8
 #endif
 
-typedef enum st_runner_type_t : st_uint_t {
-	NATIVE = 0,   /* 0 */
-	OPTIX,        /* 1 */
-	EMBREE,		  /* 2 */
-	RUNNER_COUNT         /* sentinel (not a valid runner) */
+typedef enum st_runner_type_t STAPI_ENUM_BASE(st_uint_t) {
+	ST_RUNNER_NATIVE = 0,   /* 0 */
+	ST_RUNNER_OPTIX,        /* 1 */
+	ST_RUNNER_EMBREE,		/* 2 */
+	ST_RUNNER_COUNT         /* sentinel (not a valid runner) */
 } st_runner_type_t;
 
 // TODO: need better solution than this
 // spcm -> Solar Position Calculator Method
-enum st_spcm {
-    LEGACY,
-    DUFFIE,
-    SOLPOS,
-    SPA_ORIGINAL,
-    SPA,
-    CALCULATOR_COUNT /* sentinel */
-};
+typedef enum st_spcm STAPI_ENUM_BASE(st_uint_t) {
+    ST_SPCM_LEGACY = 0,
+    ST_SPCM_DUFFIE,
+    ST_SPCM_SOLPOS,
+    ST_SPCM_SPA_ORIGINAL,
+    ST_SPCM_SPA,
+    ST_SPCM_COUNT /* sentinel */
+} st_spcm;
 
-enum st_runner_statistics {
-	RAY_RECORDS,     // current default behavior is level = 0, and it reports all ray records
-	GROUPED_COUNTS,  // only available if the runner has been set up with groups
-	ALL,             // same constraint as above
-	STATISTICS_COUNT // sentinel
-};
+typedef enum st_runner_statistics STAPI_ENUM_BASE(st_uint_t) {
+	ST_RS_RAY_RECORDS = 0, // current default behavior is level = 0, and it reports all ray records
+	ST_RS_GROUPED_COUNTS,  // only available if the runner has been set up with groups
+	ST_RS_ALL,             // same constraint as above
+	ST_RS_COUNT // sentinel
+} st_runner_statistics;
 
 typedef int (*p_callback)(const char* loc, const char* msg);
 
@@ -241,7 +243,7 @@ typedef void* st_context_v2_t;
 ////////////////////////////////
 
 // functions for SolTrace context management
-STAPI_V2 st_return_t st_create_context(st_context_v2_t* pcxt, p_callback cb = nullptr) STAPI_NOEXCEPT;
+STAPI_V2 st_return_t st_create_context(st_context_v2_t* pcxt, p_callback cb) STAPI_NOEXCEPT;
 STAPI_V2 st_return_t st_reset_context(st_context_v2_t pcxt) STAPI_NOEXCEPT;
 STAPI_V2 st_return_t st_free_context(st_context_v2_t pcxt) STAPI_NOEXCEPT;
 STAPI_V2 st_return_t st_locate_context(st_context_v2_t pcxt, const char *path) STAPI_NOEXCEPT;
@@ -258,19 +260,19 @@ STAPI_V2 st_return_t st_read_input_json_file(st_context_v2_t pcxt, const char *f
 
 // functions for simulation data management directly
 typedef struct args_simulation_parameters {
-	uint_fast64_t number_of_rays;
-	uint_fast64_t max_number_of_rays;
-	uint_fast64_t seed;
-	double 		  tolerance;
-	double 		  latitude;
-	double 		  longitude;
-	bool 		  include_sun_shape_errors;
-	bool 		  include_optical_errors;
+	uint64_t number_of_rays;
+	uint64_t max_number_of_rays;
+	uint64_t seed;
+	double 	 tolerance;
+	double 	 latitude;
+	double 	 longitude;
+	bool 	 include_sun_shape_errors;
+	bool 	 include_optical_errors;
 } args_simulation_parameters;
 STAPI_V2 st_return_t st_set_simulation_parameters(st_context_v2_t pcxt, args_simulation_parameters *params) STAPI_NOEXCEPT;
 STAPI_V2 st_return_t st_sim_rays(st_context_v2_t pcxt,
-								 uint_fast64_t   raycount,
-								 uint_fast64_t   maxcount) STAPI_NOEXCEPT;
+								 uint64_t   	 raycount,
+								 uint64_t   	 maxcount) STAPI_NOEXCEPT;
 STAPI_V2 st_return_t st_sim_errors(st_context_v2_t pcxt,
 								   bool			   include_sun_shape,
 								   bool			   include_optics) STAPI_NOEXCEPT;
@@ -278,11 +280,11 @@ STAPI_V2 st_return_t st_sim_location(st_context_v2_t pcxt,
 								     double		     latitude,
 								     double		     longitude) STAPI_NOEXCEPT;
 STAPI_V2 st_return_t st_sim_tolerance(st_context_v2_t pcxt, double tolerance) STAPI_NOEXCEPT;
-STAPI_V2 st_return_t st_sim_seed(st_context_v2_t pcxt, uint_fast64_t seed) STAPI_NOEXCEPT;
+STAPI_V2 st_return_t st_sim_seed(st_context_v2_t pcxt, uint64_t seed) STAPI_NOEXCEPT;
 STAPI_V2 st_return_t st_get_simulation_parameters(st_context_v2_t pcxt, args_simulation_parameters *params) STAPI_NOEXCEPT;
 
 // functions to add/remove/set optical properties
-STAPI_V2 st_return_t st_num_optics(st_context_v2_t pcxt, uint_fast64_t *num_optics) STAPI_NOEXCEPT;
+STAPI_V2 st_return_t st_num_optics(st_context_v2_t pcxt, uint64_t *num_optics) STAPI_NOEXCEPT;
 typedef struct args_optical_properties_face {
 	double transmissivity;
 	double reflectivity;
@@ -300,9 +302,9 @@ STAPI_V2 st_return_t st_add_optical_properties_set(st_context_v2_t 				pcxt,
 												   args_optical_properties_set 	*opt_set,
 												   args_optical_properties_face *front, 
 												   args_optical_properties_face *back, 
-												   uint_fast64_t 				*optic_id) STAPI_NOEXCEPT;
+												   uint64_t 				    *optic_id) STAPI_NOEXCEPT;
 STAPI_V2 st_return_t st_get_optical_properties_set(st_context_v2_t 				pcxt, 
-												   uint_fast64_t 				optic_id,
+												   uint64_t 					optic_id,
 												   args_optical_properties_set 	*opt_set,
 												   args_optical_properties_face *front, 
 												   args_optical_properties_face *back) STAPI_NOEXCEPT;
@@ -310,7 +312,7 @@ STAPI_V2 st_return_t st_delete_optic(st_context_v2_t pcxt, st_uint_t idx) STAPI_
 STAPI_V2 st_return_t st_clear_optics(st_context_v2_t pcxt) STAPI_NOEXCEPT;
 
 // functions to add/remove elements
-STAPI_V2 st_return_t st_num_elements(st_context_v2_t pcxt, uint_fast64_t *num_elements) STAPI_NOEXCEPT;
+STAPI_V2 st_return_t st_num_elements(st_context_v2_t pcxt, uint64_t *num_elements) STAPI_NOEXCEPT;
 typedef struct args_element {
 	double  x;
 	double  y;
@@ -321,7 +323,7 @@ typedef struct args_element {
 	double  zrot;
 	bool    enabled_flag;
 	bool    virtual_flag;
-	int32_t group = -1;
+	int32_t group;
 } args_element;
 typedef struct args_geometry {
 	double a_params[8];
@@ -331,17 +333,17 @@ typedef struct args_geometry {
 } args_geometry;
 STAPI_V2 st_return_t st_add_element(st_context_v2_t pcxt,
 									args_element    *args,
-									int_fast64_t    opt_id,
+									int64_t    		opt_id,
 									args_geometry	*geom,
-									uint_fast64_t   *element_id) STAPI_NOEXCEPT;
+									uint64_t   		*element_id) STAPI_NOEXCEPT;
 STAPI_V2 st_return_t st_get_element(st_context_v2_t pcxt,
-									uint_fast64_t   element_id,
+									uint64_t   		element_id,
 									args_element    *args,
-									int_fast64_t    *opt_id,
+									int64_t    		*opt_id,
 									args_geometry	*geom) STAPI_NOEXCEPT;
 STAPI_V2 st_return_t st_get_element_area(st_context_v2_t pcxt,
-                                         uint_fast64_t idx,
-                                         double *area) STAPI_NOEXCEPT;
+                                         uint64_t 		 idx,
+                                         double 		 *area) STAPI_NOEXCEPT;
 STAPI_V2 st_return_t st_delete_element(st_context_v2_t pcxt, st_uint_t idx) STAPI_NOEXCEPT;
 STAPI_V2 st_return_t st_clear_elements(st_context_v2_t pcxt) STAPI_NOEXCEPT;
 // functions to modify elements
@@ -380,7 +382,7 @@ STAPI_V2 st_return_t st_get_aperture_area(st_context_v2_t pcxt,
                                           double          *area) STAPI_NOEXCEPT;
 STAPI_V2 st_return_t st_element_optic(st_context_v2_t pcxt,
 									  st_uint_t 	  idx,
-									  int_fast64_t 	  opt_id) STAPI_NOEXCEPT;
+									  int64_t 	  	  opt_id) STAPI_NOEXCEPT;
 STAPI_V2 st_return_t st_element_group(st_context_v2_t pcxt,
 									  st_uint_t 	  idx,
 									  int32_t   	  group) STAPI_NOEXCEPT;
@@ -402,7 +404,7 @@ STAPI_V2 st_return_t st_get_sun(st_context_v2_t pcxt,
 								args_sun 		*args,
 								double 		 	**angle,
 								double 		 	**intensity,
-								st_uint_t 		npoints = 0) STAPI_NOEXCEPT;
+								st_uint_t 		npoints) STAPI_NOEXCEPT;
 STAPI_V2 st_return_t st_sun_shape(st_context_v2_t pcxt,
 								  char   		  shape, 
 								  double 		  sigma_halfwidth_csr) STAPI_NOEXCEPT;
@@ -425,15 +427,15 @@ typedef struct args_sun_location {
 	double latitude;
 	double longitude;
 	double timeZone;
-	double altitude = 0.0;
+	double altitude;
 } args_sun_location;
 typedef struct args_sun_datetime {
 	int year;
 	int month;
 	int day;
-	int hour   = 12;
-	int minute = 0;
-	int second = 0;
+	int hour;
+	int minute;
+	int second;
 } args_sun_datetime;
 STAPI_V2 st_return_t st_get_sun_az_zen(st_context_v2_t   pcxt,
 									   int				 calc,
@@ -468,9 +470,9 @@ STAPI_V2 st_return_t st_get_installed_runners(uint8_t *installed) STAPI_NOEXCEPT
 STAPI_V2 st_return_t st_is_runner_installed(st_runner_type_t type,
                                             bool             *installed) STAPI_NOEXCEPT;
 typedef struct args_runner_configuration {
-	uint_fast64_t num_threads;
-	uint_fast64_t max_depth;
-	bool		  as_power_tower;
+	uint64_t num_threads;
+	uint64_t max_depth;
+	bool	 as_power_tower;
 } args_runner_configuration;
 STAPI_V2 st_return_t st_sim_setup(st_context_v2_t  			pcxt, 
 								  st_runner_type_t 			runner_type,
@@ -483,14 +485,14 @@ STAPI_V2 st_return_t st_sim_report(st_context_v2_t pcxt, int level) STAPI_NOEXCE
 ///////////////////////////////////
 
 // functions for dumping results to file
-// TODO: add st_write_results_json once element_groups pr is merged
+// suggested precision = 12, indent = 4
 STAPI_V2 st_return_t st_write_results_csv(st_context_v2_t pcxt, 
 										  const char 	  *filename, 
-										  int 			  precision = 12) STAPI_NOEXCEPT;
+										  int 			  precision) STAPI_NOEXCEPT;
 STAPI_V2 st_return_t st_write_group_results_json(st_context_v2_t pcxt, 
 										         const char 	 *filename, 
-										         int 			 precision = 12,
-                                                 int             indent = 4) STAPI_NOEXCEPT;
+										         int 			 precision,
+                                                 int             indent) STAPI_NOEXCEPT;
 
 // functions to get results directly
 STAPI_V2 st_return_t st_num_intersections(st_context_v2_t pcxt, uint64_t *num_intersections) STAPI_NOEXCEPT;

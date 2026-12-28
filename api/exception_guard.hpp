@@ -29,17 +29,17 @@ st_return_t guarded(p_callback cb, const char* where, F&& body) noexcept
     catch (const std::bad_alloc&)
     {
         report(cb, where, "Bad allocation");
-        return st_return_code::BAD_ALLOCATION;
+        return st_return_code::ST_RC_BAD_ALLOCATION;
     }
     catch (const std::exception& e)
     {
         report(cb, where, e.what());
-        return st_return_code::EXCEPTION;
+        return st_return_code::ST_RC_EXCEPTION;
     }
     catch (...)
     {
         report(cb, where, "unknown C++ exception");
-        return st_return_code::UKNOWN_CPP_EXCEPTION;
+        return st_return_code::ST_RC_UKNOWN_CPP_EXCEPTION;
     }
 }
 

@@ -24,10 +24,10 @@ STAPIv2Warning = lambda code, name, msg: warnings.warn(
 def _get_msg(code, msgs): return _STC.ST_RETURN_CODE_NAME[code], msgs[code]
     
 def check_return_code(code):
-    if _STATIC_DLL.st_is_success(code) == glue.st_return_code.SUCCESS: return
-    elif _STATIC_DLL.st_is_error(code) == glue.st_return_code.SUCCESS:
+    if _STATIC_DLL.st_is_success(code) == glue.st_return_code.ST_RC_SUCCESS: return
+    elif _STATIC_DLL.st_is_error(code) == glue.st_return_code.ST_RC_SUCCESS:
         raise STAPIv2Exception(code, *_get_msg(code, _STC.ST_RETURN_CODE_ERROR_MSG))
-    elif _STATIC_DLL.st_is_warning(code) == glue.st_return_code.SUCCESS:
+    elif _STATIC_DLL.st_is_warning(code) == glue.st_return_code.ST_RC_SUCCESS:
         STAPIv2Warning(code, *_get_msg(code, _STC.ST_RETURN_CODE_WARNING_MSG))
     else:
         raise STAPIv2Exception(code, 'UNKNOWN', 'Unknown return code received.')
