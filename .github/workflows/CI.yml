@@ -361,9 +361,23 @@ jobs:
         "$PY" $GITHUB_WORKSPACE/api/install_deps.py $GITHUB_WORKSPACE/api/pysoltrace/pyproject.toml
         mkdir testing
         cp api/pysoltrace/{testing.py,sample.json,errors.json} testing/
-
-    - name: Require Embree, then run the tests
-      working-directory: testing
-      run: |
+        cd ./testing
         "$PY" -c "from pysoltrace import api; r = api.get_installed_runners(); print(r); assert r['EMBREE'], r"
         "$PY" testing.py -v
+
+  smoke-linux-glibc228:
+    needs: build-wheel
+    runs-on: ubuntu-latest
+    container: almalinux:8
+    steps:
+    - uses: actions/download-artifact@v5
+      with:
+        name: pysoltrace-wheels-ubuntu-latest
+        path: dist
+
+    - name: Install and load on an old distribution
+      run: |
+        dnf install -y python3.11 python3.11-pip
+        python3.11 -m venv /tmp/venv
+        /tmp/venv/bin/pip install dist/*.whl
+        /tmp/venv/bin/python -c "from pysoltrace import api; r = api.get_installed_runners(); print(r); assert r['EMBREE'], r"
