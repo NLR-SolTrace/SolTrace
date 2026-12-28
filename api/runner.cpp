@@ -113,12 +113,20 @@ return st_guard::guarded(st_utils::get_cb(pcxt), "st_sim_setup", [&]() -> st_ret
 
         temp_native->set_number_of_threads(_num_threads);
         
-        if (_as_power_tower) temp_native->enable_power_tower();
+        if (use_embree)
+        {
+            // disable stages by default
+            temp_native->disable_stages();
+        }
         else
         {
-            // disable stages, unless power tower is specified
-            temp_native->disable_stages();
-            temp_native->disable_power_tower();
+            if (_as_power_tower) temp_native->enable_power_tower();
+            else
+            {
+                // disable stages, unless power tower is specified
+                temp_native->disable_stages();
+                temp_native->disable_power_tower();
+            }
         }
 
         runner = std::move(temp_native);
@@ -167,6 +175,21 @@ return st_guard::guarded(st_utils::get_cb(pcxt), "st_sim_setup", [&]() -> st_ret
         cxt->runner_type = runner_type;
         cxt->p_runner = runner.release();
         cxt->p_results = nullptr;
+
+        // manage return code, if a fallback warning has been set, it takes presidence
+        if (rt == st_return_code::SUCCESS)
+        {
+            if (config != nullptr)
+            {
+                bool ignore_pt = (use_embree || use_optix) && config->as_power_tower;
+                bool ignore_depth = !use_optix && config->max_depth > 0;
+                if (ignore_pt || ignore_depth)
+                    rt = st_return_code::WARNING_ARGUMENT_IGNORED_BY_RUNNER;
+            }
+            
+            if (rt == st_return_code::SUCCESS && data->get_tolerance() > 0)
+                rt = st_return_code::WARNING_TOLERANCE_PLACE_HOLDER;
+        }
 
         return rt;
     }

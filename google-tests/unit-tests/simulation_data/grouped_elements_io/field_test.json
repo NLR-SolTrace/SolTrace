@@ -5,7 +5,7 @@
         "include_optical_errors": true,
         "number_of_rays": 100000,
         "max_number_of_rays": 1000000000,
-        "tolerance": 0.1,
+        "tolerance": 0.0,
         "latitude": 35.962278,
         "longitude": -106.5122622,
         "seed": 123

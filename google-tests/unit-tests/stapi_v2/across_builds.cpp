@@ -144,7 +144,7 @@ void call_stapi_v2_sim_tolerance(st_context_v2_t pcxt)
 {
     ASSERT_EQ(
         st_sim_tolerance(pcxt, .1),
-        st_return_code::WARNING_ARGUMENT_IGNORED_BY_RUNNER);
+        st_return_code::WARNING_TOLERANCE_PLACE_HOLDER);
     
     args_simulation_parameters rt_params;
     ASSERT_EQ(

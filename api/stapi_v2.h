@@ -190,6 +190,7 @@ typedef enum st_return_code : st_return_t {
 	WARNING_SUN_SHAPE_IGNORED,
 	WARNING_GROUP_IGNORED,
 	WARNING_NOT_FOUND,
+	WARNING_TOLERANCE_PLACE_HOLDER,
 
 	RETURN_COUNT /* sentinel (not a valid return type) */
 } st_return_code;

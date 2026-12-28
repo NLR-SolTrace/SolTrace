@@ -90,7 +90,8 @@ class st_return_code(IntEnum):
     WARNING_SUN_SHAPE_IGNORED                    = 25
     WARNING_GROUP_IGNORED                        = 26
     WARNING_NOT_FOUND                            = 27
-    RETURN_COUNT                                 = 28
+    WARNING_TOLERANCE_PLACE_HOLDER               = 28
+    RETURN_COUNT                                 = 29
 
 class st_runner_type_t(IntEnum):
     NATIVE       = 0

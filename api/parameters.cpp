@@ -83,7 +83,7 @@ return st_guard::guarded(st_utils::get_cb(pcxt), "st_sim_tolerance", [&]() -> st
 
     data->set_tolerance(tolerance);
 
-    return tolerance > 0 ? st_return_code::WARNING_ARGUMENT_IGNORED_BY_RUNNER : st_return_code::SUCCESS;
+    return tolerance > 0 ? st_return_code::WARNING_TOLERANCE_PLACE_HOLDER : st_return_code::SUCCESS;
 });
 }
 
