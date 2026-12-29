@@ -26,8 +26,8 @@ STScrollView {
         { text: qsTr("100k"), value: 100000 },
         { text: qsTr("500k"), value: 500000 },
         { text: qsTr("1M"), value: 1000000 },
-        { text: qsTr("100M"), value: 100000000 },
-        { text: qsTr("500M"), value: 500000000 }
+        { text: qsTr("10M"), value: 10000000 },
+        { text: qsTr("50M"), value: 50000000 }
     ]
     readonly property var customRayCountOption: {
         return { text: qsTr("Custom"), value: root.customRayCountValue }

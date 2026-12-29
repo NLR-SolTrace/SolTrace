@@ -214,9 +214,21 @@ STScrollView {
                         Item { Layout.fillWidth: true }
 
                         STIconButton {
+                            label: "1%"
+                            toolTip: qsTr("Show 1% of recorded rays")
+                            onClicked: root.setVisibleRayPercent(1)
+                        }
+
+                        STIconButton {
                             label: "10%"
                             toolTip: qsTr("Show 10% of recorded rays")
                             onClicked: root.setVisibleRayPercent(10)
+                        }
+
+                        STIconButton {
+                            label: "25%"
+                            toolTip: qsTr("Show 25% of recorded rays")
+                            onClicked: root.setVisibleRayPercent(25)
                         }
 
                         STIconButton {
