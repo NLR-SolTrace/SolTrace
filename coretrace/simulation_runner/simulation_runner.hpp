@@ -47,9 +47,16 @@ namespace SolTrace::Runner
     // could consider making this a uint as bit flags bc i'm doing a lot of ||'s
     enum RunnerStatistics
     {
-        RAY_RECORDS,    // current default behavior is level = 0, and it reports all ray records
-        GROUPED_COUNTS, // only available if the runner has been set up with groups
-        ALL,            // same constraint as above
+        RAY_RECORDS,     // current default behavior is level = 0, and it reports all ray records
+        GROUPED_COUNTS,  // only available if the runner has been set up with groups
+        ALL,             // same constraint as above
+        STATISTICS_COUNT // sentinel
+    };
+
+    enum RunnerState {
+        CREATED,
+        READY,
+        RAN
     };
 
     class SimulationRunner
@@ -67,9 +74,9 @@ namespace SolTrace::Runner
         SimulationRunner &operator=(SimulationRunner &&) = delete;
 
         virtual RunnerStatus initialize() = 0;
-        virtual RunnerStatus setup_simulation(const SolTrace::Data::SimulationData *data) = 0;
+        virtual RunnerStatus setup_simulation(SolTrace::Data::SimulationData *data) = 0;
         // TODO: Determine what can be "updated", that is changed
-        virtual RunnerStatus update_simulation(const SolTrace::Data::SimulationData *data) = 0;
+        virtual RunnerStatus update_simulation(SolTrace::Data::SimulationData *data) = 0;
         virtual RunnerStatus run_simulation() = 0;
         virtual RunnerStatus status_simulation(double *progress = nullptr) = 0;
         virtual RunnerStatus cancel_simulation() = 0;
@@ -79,7 +86,31 @@ namespace SolTrace::Runner
         virtual uint_fast64_t get_number_rays_launched() const = 0;
         virtual uint_fast64_t get_number_rays_traced() const = 0;
 
-    private:
+        bool is_ready_to_run() const    { return this->state == RunnerState::READY; };
+        bool is_ready_to_report() const { return this->state == RunnerState::RAN; };
+
+        void reset_state() { this->set_state(RunnerState::CREATED); };
+        RunnerStatus runnable()
+        {
+            // if already ran, reset the runner to allow for a new run
+            if (this->state > RunnerState::READY)
+                this->set_state(RunnerState::READY);
+            // if the runner is not ready to run, return an error status
+            else if (this->state < RunnerState::READY)
+                return RunnerStatus::ERROR;
+            return RunnerStatus::SUCCESS;
+        };
+        RunnerStatus reportable()
+        {
+            // if the runner is not ready to report, return an error status
+            if (this->state < RunnerState::RAN)
+                return RunnerStatus::ERROR;
+            return RunnerStatus::SUCCESS;
+        };
+
+    protected:
+        RunnerState state = RunnerState::CREATED;
+        void set_state(RunnerState new_state) { this->state = new_state; };
     };
 
 } // namespace SolTrace::Runner

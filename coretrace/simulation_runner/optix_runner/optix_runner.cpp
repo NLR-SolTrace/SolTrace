@@ -8,6 +8,7 @@
 #include <sstream>
 #include <stdexcept>
 
+using SolTrace::Runner::RunnerState;
 using SolTrace::Runner::RunnerStatistics;
 using SolTrace::Runner::RunnerStatus;
 using SolTrace::Runner::SimulationRunner;
@@ -81,11 +82,14 @@ RunnerStatus OptixRunner::initialize()
     return RunnerStatus::SUCCESS;
 }
 
-RunnerStatus OptixRunner::setup_simulation(const SimulationData* data)
+RunnerStatus OptixRunner::setup_simulation(SimulationData* data)
 {
 
     // Reset
     this->m_sys.reset();
+    this->reset_state();
+
+    data->enforce_elements_ready();
 
     RunnerStatus sts;
 
@@ -98,8 +102,7 @@ RunnerStatus OptixRunner::setup_simulation(const SimulationData* data)
 
     m_sys.initialize();
 
-    // std::cout << "Number of stages: " << this->tsys.StageList.size()
-    //           << std::endl;
+    if (sts == RunnerStatus::SUCCESS) this->set_state(RunnerState::READY);
 
     return sts;
 }
@@ -122,7 +125,14 @@ RunnerStatus OptixRunner::setup_parameters(const SimulationData* data)
 RunnerStatus OptixRunner::setup_sun(const SimulationData* data)
 {
     // Get RaySource data (this runner assumes there is only the Sun)
-    assert(data->get_number_of_ray_sources() == 1);
+    if (data->get_number_of_ray_sources() > 1)
+    {
+        throw std::invalid_argument("NativeRunner: Only 1 ray source is supported.");
+    }
+    else if (data->get_number_of_ray_sources() <= 0)
+    {
+        throw std::invalid_argument("NativeRunner: Ray source is required.");
+    }
 
     // Verify that the only ray source is a Sun
     auto src = data->get_ray_source();
@@ -474,7 +484,7 @@ RunnerStatus OptixRunner::setup_elements(const SimulationData* data)
     return RunnerStatus::SUCCESS;
 }
 
-RunnerStatus OptixRunner::update_simulation(const SimulationData* data)
+RunnerStatus OptixRunner::update_simulation(SimulationData* data)
 {
     return this->setup_simulation(data);
     // TODO: Implement this in a less lazy manner...
@@ -485,8 +495,12 @@ RunnerStatus OptixRunner::run_simulation()
 
 RunnerStatus OptixRunner::run_simulation_core()
 {
+    RunnerStatus sts = this->runnable();
+
+    if (sts != RunnerStatus::SUCCESS) return sts;
 
     m_sys.run();
+    this->set_state(RunnerState::RAN);
 
     return m_sys.max_rays_reached() ? RunnerStatus::MAXRAYS
                                     : RunnerStatus::SUCCESS;
@@ -631,6 +645,8 @@ void OptixRunner::append_ray_records(
 
 RunnerStatus OptixRunner::report_simulation(SimulationResult* result, int level)
 {
+    if (this->reportable() != RunnerStatus::SUCCESS) return RunnerStatus::ERROR;
+ 
     m_timer_report.reset();
     m_timer_get_output.reset();
     m_timer_report_loop.reset();

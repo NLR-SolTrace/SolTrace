@@ -419,6 +419,21 @@ TEST(Sun, SmokeTest)
     EXPECT_GT(total_hits, 0);
 }
 
+TEST(Sun, NoSunTest)
+{
+    SimulationData sd;
+    element_ptr plate;
+    make_default_sd_sun(sd, plate);
+
+    // skip adding sun
+
+    // Run simulation
+    OptixRunner runner;
+    RunnerStatus sts = runner.initialize();
+    ASSERT_EQ(sts, RunnerStatus::SUCCESS);
+    ASSERT_THROW(runner.setup_simulation(&sd), std::invalid_argument);
+}
+
 // Helper to build SimulationData with a configurable sun
 static void make_sun_sd(SimulationData& sd,
                         SolTrace::Data::SunShape shape,

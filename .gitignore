@@ -306,6 +306,7 @@ __pycache__/
 *.dylib
 *.bin
 *.mod
+*.ptx
 
 #*.html
 #*.png
@@ -329,3 +330,8 @@ google-tests/*.csv
 
 **/.venv
 **/*.whl
+api/pysoltrace/pysoltrace/cst_templates/
+api/pysoltrace/pysoltrace/demos/
+api/pysoltrace/pysoltrace/**/*.json
+api/pysoltrace/pysoltrace/**/*.stinput
+api/pysoltrace/pysoltrace/**/*.pickle

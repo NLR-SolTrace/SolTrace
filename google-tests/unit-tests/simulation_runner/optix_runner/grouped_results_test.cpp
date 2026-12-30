@@ -38,6 +38,15 @@ OptixCSP::HitRecord create_hit_record(int32_t element_id, uint8_t hit_type, cons
     return hr;
 }
 
+class grouped_results_OptixRunner_helper 
+{
+    public:
+        static void set_up(OptixRunner& runner)
+        {
+            runner.set_state(SolTrace::Runner::RAN);
+        }
+};
+
 class grouped_results_SolTraceSystem_helper 
 {
     public:
@@ -76,6 +85,7 @@ TEST(grouped_results, counts_test)
     
     sts = runner.setup_simulation(&sd);
     ASSERT_EQ(sts, RunnerStatus::SUCCESS) << "runner.setup_simulation() failed";
+    grouped_results_OptixRunner_helper::set_up(runner);
     
     // Check groups
     std::vector<std::set<int32_t>> groups = runner.get_groups();

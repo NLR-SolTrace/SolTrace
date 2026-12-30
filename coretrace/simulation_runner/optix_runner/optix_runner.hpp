@@ -10,6 +10,8 @@
 #include "simulation_result.hpp"
 #include "simulation_runner.hpp"
 
+class grouped_results_OptixRunner_helper;
+
 class OptixRunner : public SolTrace::Runner::SimulationRunner
 {
 public:
@@ -18,9 +20,9 @@ public:
 
     virtual SolTrace::Runner::RunnerStatus initialize() override;
     virtual SolTrace::Runner::RunnerStatus
-    setup_simulation(const SolTrace::Data::SimulationData* data) override;
+    setup_simulation(SolTrace::Data::SimulationData* data) override;
     virtual SolTrace::Runner::RunnerStatus
-    update_simulation(const SolTrace::Data::SimulationData* data) override;
+    update_simulation(SolTrace::Data::SimulationData* data) override;
     virtual SolTrace::Runner::RunnerStatus run_simulation() override;
     virtual SolTrace::Runner::RunnerStatus
     status_simulation(double* progress = nullptr) override;
@@ -107,6 +109,9 @@ public:
     size_t  get_num_groups() const { return m_groups.size(); }
     int32_t get_group(int32_t element_id);
 
+    void set_additional_ptx_directory(std::filesystem::path &p)
+    { m_sys.set_additional_ptx_directory(p); }
+
 private:
     bool should_report_grouped_counts(int level) const;
     bool should_report_ray_records(int level) const;
@@ -143,6 +148,9 @@ private:
     OptixCSP::Timer m_timer_report;
     OptixCSP::Timer m_timer_get_output;
     OptixCSP::Timer m_timer_report_loop;
+
+    // could use FRIEND_TEST macro, however to avoid linking gtest to prod, forward declare test class and make it a friend
+    friend class ::grouped_results_OptixRunner_helper;
 };
 
 #endif

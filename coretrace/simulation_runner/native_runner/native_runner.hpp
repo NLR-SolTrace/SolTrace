@@ -34,8 +34,8 @@ namespace SolTrace::NativeRunner
         NativeRunner &operator=(NativeRunner &&) = delete;
 
         virtual RunnerStatus initialize() override;
-        virtual RunnerStatus setup_simulation(const SolTrace::Data::SimulationData *data) override;
-        virtual RunnerStatus update_simulation(const SolTrace::Data::SimulationData *data) override;
+        virtual RunnerStatus setup_simulation(SolTrace::Data::SimulationData *data) override;
+        virtual RunnerStatus update_simulation(SolTrace::Data::SimulationData *data) override;
         virtual RunnerStatus run_simulation() override;
         virtual RunnerStatus status_simulation(double *progress = nullptr) override;
         virtual RunnerStatus cancel_simulation() override;
@@ -163,8 +163,8 @@ namespace SolTrace::NativeRunner
         void check_supported_options(telement_ptr telem);
 
     private:
-            // could use FRIEND_TEST macro, however to avoid linking gtest to prod, forward declare test class and make it a friend
-            friend class ::grouped_results_NativeRunner_helper;
+        // could use FRIEND_TEST macro, however to avoid linking gtest to prod, forward declare test class and make it a friend
+        friend class ::grouped_results_NativeRunner_helper;
     };
 
 } // namespace SolTrace::NativeRunner

@@ -30,6 +30,7 @@ class grouped_results_NativeRunner_helper {
         }
         static void setUp(NativeRunner &runner) 
         {
+            runner.set_state(SolTrace::Runner::RAN);
             runner.tsys.RayData.SetUp(1, 20000);
             runner.tsys.Sun.MaxXSun = 1;
             runner.tsys.Sun.MaxYSun = 1;

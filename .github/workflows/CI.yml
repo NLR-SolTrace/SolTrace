@@ -53,7 +53,7 @@ jobs:
             c_compiler: cl
 
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@v5
   
     - name: Install lfontconfig
       if: matrix.os == 'ubuntu-latest'
@@ -115,6 +115,7 @@ jobs:
         -DCMAKE_BUILD_TYPE=${{ matrix.build_type }}
         -DSOLTRACE_BUILD_GUI=OFF
         -DSOLTRACE_BUILD_EMBREE_SUPPORT=ON
+        -DSOLTRACE_BUILD_API=ON
         -S ${{ github.workspace }}
 
     - name: Build-Windows
@@ -142,6 +143,7 @@ jobs:
   # New Dedicated GPU Run Job (Runs in parallel with the CPU Matrix)
   build-gpu:
     name: build-gpu (ubuntu-24.04-gpu, Release, gcc, OptiX)
+    # cross-compile windows - sudo apt install gcc-mingw-w64-x86-64 g++-mingw-w64-x86-64 -> x86_64-w64-mingw32-gcc/x86_64-w64-mingw32-g++
     runs-on: gpu-runner
     container:
       image: ghcr.io/nlr-soltrace/soltrace-build-env:latest
@@ -155,7 +157,7 @@ jobs:
 
     steps:
       - name: Checkout Repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Install Dependencies
         run: |
@@ -168,6 +170,7 @@ jobs:
             -DCMAKE_BUILD_TYPE=Release \
             -DSOLTRACE_BUILD_OPTIX_SUPPORT=ON \
             -DSOLTRACE_BUILD_GUI=OFF \
+            -DSOLTRACE_BUILD_API=ON \
             -DSOLTRACE_BUILD_EMBREE_SUPPORT=ON \
             -DSAMPLES_PTX_DIR="$GITHUB_WORKSPACE/build/lib/ptx" \
             -DFULL_FIELD_VALIDATION_TEST=OFF \
@@ -182,3 +185,199 @@ jobs:
         # Runs the entire test suite, natively using the GPU!
         run: ctest --output-on-failure --build-config Release -VV
 
+      # TODO: step to build wheel use 3.14 (pip install build) actions/setup-python@v5
+      #       python -m build --wheel \
+      #         -Ccmake.define.SOLTRACE_BUILD_EMBREE_SUPPORT="ON" \
+      #         -Ccmake.define.SOLTRACE_BUILD_OPTIX_SUPPORT="ON"
+      #
+      #       step to install wheel and test it in a venv
+      #       - something like, maybe bsh?
+      #           cd coretrace/stapi_v2 # maybe working-directory: ./coretrace/stapi_v2
+      #           rm -rf venv if exists
+      #           python -m venv venv
+      #           source venv/bin/activate
+      #           pip install dist/*.whl --force-reinstall
+      #           python ./testing.py -v
+      #
+      #       step to reinstall python 3.13 -> note: actions/setup-python@v5 rewrites the PATH to use the new python version
+      #       step to install wheel and test it in a venv
+      #       step to reinstall python 3.12
+      #       step to install wheel and test it in a venv
+      #       step to reinstall python 3.11
+      #       step to install wheel and test it in a venv
+      #       step to reinstall python 3.10
+      #       step to install wheel and test it in a venv
+
+  # job to build pysoltrace wheel on different OSs, only run if the build job succeeds, i.e. the tests pass
+  build-wheel:
+    needs: build
+    runs-on: ${{ matrix.os }}
+    # Linux builds inside manylinux_2_28; an empty string means "run on the host"
+    container: ${{ matrix.os == 'ubuntu-latest' && 'quay.io/pypa/manylinux_2_28_x86_64' || '' }}
+
+    strategy:
+      # Set fail-fast to false to ensure that feedback is delivered for all matrix combinations. Consider changing this to true when your workflow is stable.
+      fail-fast: false
+
+      matrix:
+        os: [ubuntu-latest, windows-latest, macOS-latest]
+        include:
+          - os: ubuntu-latest
+            embree_file: x86_64.linux.tar.gz
+            embree_sha256: cb3d4402537fc9165c76c3316b8953dcfea523cd1eaf588e2de7639864ee3c57
+          - os: macOS-latest
+            embree_file: arm64.macosx.zip
+            embree_sha256: 288a5bb1adc3d4cd0f86646008f4ac442b958b1635bf60cecff8f1b232e999a1
+          - os: windows-latest
+            embree_file: x64.windows.zip
+            embree_sha256: d951e5e6bd295c54cdd66be9cdb44a4e8c42fb38a99f94f79305e48765fc3454
+        # c_compiler: [gcc, cl]
+        # include:
+        #   - os: windows-latest
+        #     c_compiler: cl
+        #     cpp_compiler: cl
+        #   - os: ubuntu-latest
+        #     c_compiler: gcc
+        #     cpp_compiler: g++
+        #   - os: macOS-latest
+        #     c_compiler: gcc
+        #     cpp_compiler: g++
+        # exclude:
+        #   - os: windows-latest
+        #     c_compiler: gcc
+        #   - os: ubuntu-latest
+        #     c_compiler: cl
+        #   - os: macOS-latest
+        #     c_compiler: cl
+    env:
+      # Only macOS reads this. The TBB shipped with Embree 4.4.0 requires macOS 13.
+      MACOSX_DEPLOYMENT_TARGET: "13.0"
+
+    defaults:
+      run:
+        shell: bash
+
+    steps:
+    - uses: actions/checkout@v5
+  
+    - name: Download Embree
+      run: |
+        file="embree-4.4.0.${{ matrix.embree_file }}"
+        curl -fsSLO "https://github.com/embree/embree/releases/download/v4.4.0/$file"
+        python -c "import hashlib,sys; assert hashlib.sha256(open(sys.argv[1],'rb').read()).hexdigest()==sys.argv[2], 'bad checksum'" "$file" "${{ matrix.embree_sha256 }}"
+        mkdir embree
+        if [[ "$file" == *.tar.gz ]]; then tar xzf "$file" -C embree; else unzip -q "$file" -d embree; fi
+        echo "embree_DIR=$GITHUB_WORKSPACE/embree/lib/cmake/embree-4.4.0" >> "$GITHUB_ENV"
+  
+    - name: Build engine
+      run: |
+        cmake -S . -B build -DCMAKE_BUILD_TYPE=Release \
+          -DSOLTRACE_BUILD_GUI=OFF -DSOLTRACE_BUILD_API=ON \
+          -DSOLTRACE_BUILD_EMBREE_SUPPORT=ON -DSOLTRACE_BUILD_TESTS=OFF
+        cmake --build build --config Release --parallel
+
+    - name: Build wheel
+      working-directory: api/pysoltrace
+      run: |
+        python -m pip install build
+        python -m build --wheel --outdir ../../dist
+
+    - name: Bundle dependencies (Linux)
+      if: matrix.os == 'ubuntu-latest'
+      run: |
+        LD_LIBRARY_PATH="$GITHUB_WORKSPACE/embree/lib" \
+          auditwheel repair --plat manylinux_2_28_x86_64 -w wheelhouse dist/*.whl
+
+    - name: Bundle dependencies (macOS)
+      if: matrix.os == 'macOS-latest'
+      run: |
+        python -m pip install delocate
+        delocate-wheel --require-archs arm64 -w wheelhouse -v dist/*.whl
+
+    - name: Bundle dependencies (Windows)
+      if: matrix.os == 'windows-latest'
+      run: |
+        python -m pip install delvewheel
+        delvewheel repair --analyze-existing --add-path "$GITHUB_WORKSPACE/embree/bin" -w wheelhouse dist/*.whl
+
+    - name: Check wheel contents
+      run: |
+        python - <<'PY'
+        import glob, zipfile
+        [whl] = glob.glob("wheelhouse/*.whl")
+        names = [n for n in zipfile.ZipFile(whl).namelist() if ".dist-info/" not in n]
+        print("\n".join(names))
+        bad = [n for n in names
+               if n.endswith((".pickle", ".csv", ".json"))
+               or "/demos/" in n
+               or "/cst_templates/" in n]
+        assert not bad, f"unexpected files in wheel: {bad}"
+        assert any(n.startswith("pysoltrace/bin/stapi_v2.") for n in names), "engine library missing"
+        assert any(n.startswith(("pysoltrace.libs/", "pysoltrace/.dylibs/")) for n in names), "Embree not bundled"
+        PY
+
+    - uses: actions/upload-artifact@v6
+      with:
+        name: pysoltrace-wheels-${{ matrix.os }}
+        path: wheelhouse/*.whl
+        if-no-files-found: error
+
+  # job to test pysoltrace wheels on different OSs and different python versions
+  # made seperate steps so it isn't compiled all the time
+  test-wheel:
+    needs: build-wheel
+
+    runs-on: ${{ matrix.os }}
+
+    strategy:
+      # Set fail-fast to false to ensure that feedback is delivered for all matrix combinations. Consider changing this to true when your workflow is stable.
+      fail-fast: false
+
+      matrix:
+        os: [ubuntu-latest, windows-latest, macOS-latest]
+        python-version: ["3.11", "3.12", "3.13", "3.14", "3.15"]
+
+    defaults:
+      run:
+        shell: bash
+
+    steps:
+    - uses: actions/checkout@v5
+
+    - uses: actions/setup-python@v6
+      with:
+        python-version: ${{ matrix.python-version }}
+
+    - uses: actions/download-artifact@v5
+      with:
+        name: pysoltrace-wheels-${{ matrix.os }}
+        path: dist
+
+    - name: Install this exact wheel in a venv
+      run: |
+        python -m venv .venv
+        if [ "$RUNNER_OS" = "Windows" ]; then PY="$PWD/.venv/Scripts/python.exe"; else PY="$PWD/.venv/bin/python"; fi
+        "$PY" -m pip install dist/*.whl
+        "$PY" $GITHUB_WORKSPACE/api/install_deps.py $GITHUB_WORKSPACE/api/pysoltrace/pyproject.toml
+        mkdir testing
+        cp api/pysoltrace/{testing.py,sample.json,errors.json} testing/
+        cd ./testing
+        "$PY" -c "from pysoltrace import api; r = api.get_installed_runners(); print(r); assert r['EMBREE'], r"
+        "$PY" testing.py -v
+
+  smoke-linux-glibc228:
+    needs: build-wheel
+    runs-on: ubuntu-latest
+    container: almalinux:8
+    steps:
+    - uses: actions/download-artifact@v5
+      with:
+        name: pysoltrace-wheels-ubuntu-latest
+        path: dist
+
+    - name: Install and load on an old distribution
+      run: |
+        dnf install -y python3.11 python3.11-pip
+        python3.11 -m venv /tmp/venv
+        /tmp/venv/bin/pip install dist/*.whl
+        /tmp/venv/bin/python -c "from pysoltrace import api; r = api.get_installed_runners(); print(r); assert r['EMBREE'], r"

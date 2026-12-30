@@ -20,6 +20,7 @@
 #include "trace.hpp"
 #include "trace_logger.hpp"
 
+using SolTrace::Runner::RunnerState;
 using SolTrace::Runner::RunnerStatistics;
 using SolTrace::Result::GroupResult;
 
@@ -48,12 +49,15 @@ namespace SolTrace::NativeRunner
         return RunnerStatus::SUCCESS;
     }
 
-    RunnerStatus NativeRunner::setup_simulation(const SimulationData *data)
+    RunnerStatus NativeRunner::setup_simulation(SimulationData *data)
     {
+        this->reset_state();
 
         RunnerStatus sts;
 
         this->tsys.ClearAll();
+
+        data->enforce_elements_ready();
 
         sts = this->setup_parameters(data);
 
@@ -62,6 +66,9 @@ namespace SolTrace::NativeRunner
 
         if (sts == RunnerStatus::SUCCESS)
             sts = this->setup_elements(data);
+        
+        if (sts == RunnerStatus::SUCCESS)
+            this->set_state(RunnerState::READY);
 
         return sts;
     }
@@ -215,7 +222,7 @@ namespace SolTrace::NativeRunner
                             "Element does not match current stage");
                     }
 
-                    const auto optics = el->get_optical_property_set();
+                    optical_set_ptr optics = el->get_optical_property_set();
                     if (optics == nullptr)
                         throw std::runtime_error("Element has invalid optical property set.");
                     telement_ptr elem = make_telement(iter->second,
@@ -252,7 +259,7 @@ namespace SolTrace::NativeRunner
                 element_ptr el = iter->second;
                 if (el->is_enabled() && el->is_single())
                 {
-                    const auto optics = el->get_optical_property_set();
+                    optical_set_ptr optics = el->get_optical_property_set();
                     if (optics == nullptr)
                         throw std::runtime_error("Element has invalid optical property set.");
                     telement_ptr tel = make_telement(el,
@@ -295,7 +302,7 @@ namespace SolTrace::NativeRunner
         return sts;
     }
 
-    RunnerStatus NativeRunner::update_simulation(const SimulationData *data)
+    RunnerStatus NativeRunner::update_simulation(SimulationData *data)
     {
         // TODO: Do a more efficient implementation of this?
         this->tsys.ClearAll();
@@ -305,9 +312,13 @@ namespace SolTrace::NativeRunner
 
     RunnerStatus NativeRunner::run_simulation()
     {
+        RunnerStatus sts = this->runnable();
+
+        if (sts != RunnerStatus::SUCCESS) return sts;
+
         this->set_seeds();
 
-        RunnerStatus sts = trace_native(
+        sts = trace_native(
             this->my_manager,
             this->my_logger,
             &this->tsys,
@@ -318,6 +329,8 @@ namespace SolTrace::NativeRunner
             this->tsys.sim_errors_sunshape,
             this->tsys.sim_errors_optical,
             this->as_power_tower);
+        
+        if (sts == RunnerStatus::SUCCESS || sts == RunnerStatus::MAXRAYS) this->set_state(RunnerState::RAN);
 
         return sts;
     }
@@ -344,7 +357,9 @@ namespace SolTrace::NativeRunner
             return RunnerStatus::ERROR;
         }
 
-        RunnerStatus retval = RunnerStatus::SUCCESS;
+        RunnerStatus retval = this->reportable();
+
+        if (retval != RunnerStatus::SUCCESS) return retval;
 
         const TSystem *sys = this->get_system();
         const TRayData& ray_data = sys->RayData;
