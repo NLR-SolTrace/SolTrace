@@ -15,19 +15,17 @@ STScrollView {
     property var module: AppData.script
     property string sourceLabel: qsTr("No source")
     property bool sourceModified: false
+    readonly property Item popupLayer: Overlay.overlay
+
+    function openEditor() {
+        script_editor.openEditor()
+    }
     readonly property string displaySourceLabel: sourceModified
                                                  ? sourceLabel + qsTr(" · Modified")
                                                  : sourceLabel
 
-    readonly property string starterScript: `/*{
-  "schema_version": 1,
-  "title": "New Script",
-  "description": "Describe what this script creates or changes.",
-  "parameters": []
-}*/
-
-console.log("Script complete.")
-`
+    readonly property string starterScript:
+        script_editor.starterHeader + '\n\nconsole.log("Script complete.")\n'
 
     contentWidth: availableWidth
 
@@ -52,12 +50,11 @@ console.log("Script complete.")
         request.onreadystatechange = function() {
             if (request.readyState === XMLHttpRequest.DONE) {
                 if (request.status === 0 || request.status === 200) {
-                    root.module.code = request.responseText
-                    root.sourceLabel = label || root.displayPath(url)
-                    root.sourceModified = false
+                    root.replaceScript(request.responseText,
+                                       label || root.displayPath(url), false)
                 } else {
                     console.warn("Unable to load script", requestUrl, request.status)
-                    root.module.notify_error("Could not load the script.")
+                    root.module.notify_error(qsTr("Could not load the script."))
                 }
             }
         }
@@ -65,10 +62,17 @@ console.log("Script complete.")
     }
 
     function newScript() {
-        root.sourceLabel = qsTr("Unsaved script")
-        root.sourceModified = false
-        root.module.code = root.starterScript
-        script_editor.open()
+        replaceScript(starterScript, qsTr("Unsaved script"), true)
+    }
+
+    function replaceScript(code, label, edit) {
+        script_editor.withDiscardConfirmation(() => {
+            root.module.code = code
+            root.sourceLabel = label
+            root.sourceModified = false
+            script_editor.resetDraft()
+            if (edit) root.openEditor()
+        })
     }
 
     function outputText() {
@@ -93,6 +97,10 @@ console.log("Script complete.")
     Connections {
         target: AppData.script
 
+        function onRunStarted(source) {
+            output_model.clear()
+        }
+
         function onLogged(type, msg) {
             output_model.append({
                 type: type,
@@ -101,8 +109,53 @@ console.log("Script complete.")
         }
     }
 
+    readonly property ScriptEditorWindow editorWindow: ScriptEditorWindow {
+        id: script_editor
+        transientParent: root.Window.window
+        module: root.module
+        sourceLabel: root.displaySourceLabel
+
+        onChangesApplied: (savedUrl) => {
+            if (savedUrl) {
+                root.sourceLabel = root.displayPath(savedUrl)
+                root.sourceModified = false
+            } else {
+                root.sourceModified = true
+            }
+        }
+        onScriptSaved: (fileUrl, activeScript) => {
+            if (!activeScript) return
+            root.sourceLabel = root.displayPath(fileUrl)
+            root.sourceModified = false
+        }
+    }
+
+    Connections {
+        target: root.Window.window
+
+        function onClosing(event) {
+            if (!script_editor.visible) return
+            if (script_editor.headerEditPending) {
+                event.accepted = false
+                script_editor.requestActivate()
+                return
+            }
+            if (!script_editor.dirty) {
+                script_editor.close()
+                return
+            }
+            event.accepted = false
+            script_editor.withDiscardConfirmation(() => {
+                script_editor.resetDraft()
+                script_editor.close()
+                root.Window.window.close()
+            })
+        }
+    }
+
     ScriptPositionEditor {
         id: position_editor_popup
+        parent: root.popupLayer
         module: root.module.position_editor
     }
 
@@ -119,21 +172,20 @@ console.log("Script complete.")
 
     STPopup {
         id: api_popup
-        parent: Overlay.overlay
+        parent: root.popupLayer
         modal: true
         focus: true
         enable_shadow: true
         closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
 
-        property string apiText: ""
         readonly property real popupMargin: 24
 
-        onOpened: apiText = root.module.api_markdown()
+        onAboutToShow: api_browser.load()
 
-        width: Math.max(320, Math.min(parent.width - popupMargin * 2, 920))
-        height: Math.max(320, Math.min(parent.height - popupMargin * 2, 720))
-        x: Math.round((parent.width - width) / 2)
-        y: Math.round((parent.height - height) / 2)
+        width: Math.max(320, Math.min((parent?.width ?? 368) - popupMargin * 2, 920))
+        height: Math.max(320, Math.min((parent?.height ?? 368) - popupMargin * 2, 720))
+        x: Math.round(((parent?.width ?? width) - width) / 2)
+        y: Math.round(((parent?.height ?? height) - height) / 2)
 
         contentItem: ColumnLayout {
             spacing: 8
@@ -144,35 +196,86 @@ console.log("Script complete.")
                 Label {
                     Layout.fillWidth: true
 
-                    text: "Script API"
+                    text: qsTr("Script API")
                     font.bold: true
                     elide: Label.ElideRight
                 }
 
                 STIconButton {
                     icon: "\uf00d"
-                    toolTip: "Close"
+                    toolTip: qsTr("Close")
                     onClicked: api_popup.close()
                 }
             }
 
-            STScrollView {
+            ScriptApiBrowser {
+                id: api_browser
                 Layout.fillWidth: true
                 Layout.fillHeight: true
+                module: root.module
+            }
+        }
+    }
 
-                clip: true
+    STDialog {
+        id: external_api
+        parent: root.popupLayer
+        anchors.centerIn: parent
+        modal: true
+        title: qsTr("External API")
+        width: Math.min(480, (parent?.width ?? 512) - 32)
 
-                TextArea {
-                    text: api_popup.apiText
-                    readOnly: true
-                    selectByMouse: true
-                    wrapMode: TextEdit.Wrap
-                    textFormat: TextEdit.MarkdownText
+        ColumnLayout {
+            width: external_api.availableWidth
 
-                    background: Item {}
+            Label {
+                Layout.fillWidth: true
+                wrapMode: Text.Wrap
+                text: qsTr("Allow local clients to access the current scene, script output, and files in the script working directory.")
+            }
+            CheckBox {
+                id: allow_edits
+                text: qsTr("Allow scene changes, simulations and exports")
+                enabled: !root.module.rpc_connection.length
+            }
+            Label {
+                Layout.fillWidth: true
+                text: root.module.rpc_connection.length ? qsTr("Listening for local connections") : qsTr("Disconnected")
+            }
+            RowLayout {
+                Layout.fillWidth: true
+                STButton {
+                    Layout.fillWidth: true
+                    text: root.module.rpc_connection.length ? qsTr("Stop") : qsTr("Start")
+                    onClicked: {
+                        if (root.module.rpc_connection.length) root.module.stop_rpc()
+                        else if (!root.module.start_rpc(allow_edits.checked))
+                            root.module.notify_error(qsTr("Could not start the local API."))
+                    }
+                }
+                STButton {
+                    Layout.fillWidth: true
+                    text: qsTr("Copy Connection")
+                    enabled: root.module.rpc_connection.length > 0
+                    onClicked: AppData.copy_text_to_clipboard(root.module.rpc_connection)
+                }
+            }
+            STButton {
+                Layout.fillWidth: true
+                text: qsTr("Copy MCP Configuration")
+                enabled: root.module.rpc_connection.length > 0 && root.module.mcp_executable().length > 0
+                onClicked: {
+                    const connection = JSON.parse(root.module.rpc_connection)
+                    const config = { mcpServers: { soltrace: {
+                        command: root.module.mcp_executable(),
+                        args: [connection.endpoint],
+                        env: { SOLTRACE_RPC_TOKEN: connection.token }
+                    }}}
+                    AppData.copy_text_to_clipboard(JSON.stringify(config, null, 2))
                 }
             }
         }
+        standardButtons: Dialog.Close
     }
 
     ColumnLayout {
@@ -183,10 +286,17 @@ console.log("Script complete.")
             Layout.fillWidth: true
         }
 
+        STButton {
+            Layout.fillWidth: true
+            visible: Qt.platform.os !== "wasm"
+            text: root.module.rpc_connection.length ? qsTr("External API (Connected)") : qsTr("External API")
+            onClicked: external_api.open()
+        }
+
         STPropertyPanel {
             Layout.fillWidth: true
 
-            title: "Source"
+            title: qsTr("Source")
             collapsible: true
             columns: 1
 
@@ -217,21 +327,21 @@ console.log("Script complete.")
                 STButton {
                     Layout.fillWidth: true
 
-                    text: "New"
+                    text: qsTr("New")
                     onClicked: root.newScript()
                 }
 
                 STButton {
                     Layout.fillWidth: true
 
-                    text: "Load"
+                    text: qsTr("Load")
 
                     onClicked: file_menu.open()
 
                     STMenu {
                         id: file_menu
                         MenuItem {
-                            text: "Open"
+                            text: qsTr("Open")
                             onClicked: openFileDialog.open()
                         }
 
@@ -257,6 +367,7 @@ console.log("Script complete.")
 
                     FileDialog {
                         id: openFileDialog
+                        parentWindow: root.Window.window
                         onAccepted: {
                             var str_file = String(selectedFile)
 
@@ -269,27 +380,8 @@ console.log("Script complete.")
                 STButton {
                     Layout.fillWidth: true
 
-                    text: "Edit"
-
-                    onClicked: script_editor.open()
-
-                    ScriptEditor {
-                        id: script_editor
-                        sourceLabel: root.displaySourceLabel
-                        onChangesApplied: function(savedUrl) {
-                            if (savedUrl) {
-                                root.sourceLabel = root.displayPath(savedUrl)
-                                root.sourceModified = false
-                            } else {
-                                root.sourceModified = true
-                            }
-                        }
-                        onScriptSaved: function(fileUrl, activeScript) {
-                            if (!activeScript) return
-                            root.sourceLabel = root.displayPath(fileUrl)
-                            root.sourceModified = false
-                        }
-                    }
+                    text: qsTr("Edit")
+                    onClicked: root.openEditor()
                 }
 
                 STIconButton {
@@ -339,7 +431,7 @@ console.log("Script complete.")
                         visible: !root.module.valid
                         icon: "\uf304"
                         toolTip: qsTr("Edit Script")
-                        onClicked: script_editor.open()
+                        onClicked: root.openEditor()
                     }
                 }
             }
@@ -348,7 +440,7 @@ console.log("Script complete.")
         STPropertyPanel {
             Layout.fillWidth: true
 
-            title: "Parameters"
+            title: qsTr("Parameters")
             collapsible: true
             columns: 1
 
@@ -393,7 +485,7 @@ console.log("Script complete.")
 
         STPropertyPanel {
             Layout.fillWidth: true
-            title: "Execute"
+            title: qsTr("Execute")
             columns: 1
 
             STFormRow {
@@ -418,6 +510,7 @@ console.log("Script complete.")
 
                         FolderDialog {
                             id: workingDirectoryDialog
+                            parentWindow: root.Window.window
                             currentFolder: root.pathToFileUrl(
                                                root.module.working_directory)
 
@@ -438,10 +531,7 @@ console.log("Script complete.")
 
                 enabled: root.module.valid
 
-                onClicked: {
-                    output_model.clear()
-                    root.module.run()
-                }
+                onClicked: root.module.run()
             }
 
         }
@@ -450,7 +540,7 @@ console.log("Script complete.")
         STPropertyPanel {
             Layout.fillWidth: true
 
-            title: "Output"
+            title: qsTr("Output")
             collapsible: true
             columns: 1
 

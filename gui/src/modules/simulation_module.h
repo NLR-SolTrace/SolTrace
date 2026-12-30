@@ -36,11 +36,13 @@ class SimulationModule : public QObject {
     QPointer<Jobs::RunningJob> m_running;
 
     Data::SimulationResultPtr m_current_result;
+    QString m_last_run_status = "idle";
+    QString m_last_run_error;
+    QString m_last_run_result_id;
+    int m_last_run_runner = -1;
 
     QVector<std::shared_ptr<Data::SimulationResult>> m_completed_sims;
 
-    uint32_t m_running_requested_ray_count     = 0;
-    uint32_t m_running_requested_max_ray_count = 0;
 
 private slots:
     void job_done();
@@ -50,6 +52,7 @@ private slots:
 private:
     Jobs::ThreadRunnerBackend                  selected_backend() const;
     uint32_t                                   effective_thread_count() const;
+    uint32_t                                   automatic_max_ray_count(uint32_t count) const;
     Support::Result<Jobs::SimDataPtr, QString> prepare_simulation_data();
     void connect_running_job(Jobs::RunningJob* job);
     void publish_completed_result(Data::SimulationResultPtr results);
@@ -57,6 +60,11 @@ private:
 public:
     explicit SimulationModule(QObject* parent = nullptr);
     ~SimulationModule();
+    Data::SimulationResultPtr current_result() const { return m_current_result; }
+    QString last_run_status() const { return m_last_run_status; }
+    QString last_run_error() const { return m_last_run_error; }
+    QString last_run_result_id() const { return m_last_run_result_id; }
+    int last_run_runner() const { return m_last_run_runner; }
 
     QOBJECT_WRITABLE_PROPERTY(Data::Database, current_database)
     QOBJECT_READONLY_PROPERTY(SimulationRunnerModel, runners);
@@ -72,6 +80,10 @@ public:
     Q_WRITABLE_PROPERTY(Runner, runner, Runner::CPU);
     Q_WRITABLE_PROPERTY(uint32_t, ray_count, 10000);
     Q_WRITABLE_PROPERTY(uint32_t, max_ray_count, 100000);
+    Q_READONLY_PROPERTY(bool, max_ray_count_auto)
+    Q_PROPERTY(int ray_count_limit READ ray_count_limit CONSTANT)
+    int ray_count_limit() const { return 2'000'000'000; }
+
     Q_WRITABLE_PROPERTY(uint32_t, max_threads, 10);
     Q_WRITABLE_PROPERTY(uint32_t, seed_value, 1234)
 
@@ -111,6 +123,7 @@ public slots:
 
     void update_ray_count(int new_count);
     void update_max_ray_count(int new_max);
+    void use_automatic_max_ray_count();
 signals:
     void new_results(SolTrace::GUI::Data::SimulationResultPtr);
     void edit_result_copy_requested(SolTrace::GUI::Data::SimulationResultPtr);

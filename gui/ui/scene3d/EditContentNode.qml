@@ -10,6 +10,7 @@ Node {
     id: world_node
     rotation: Quaternion.fromEulerAngles(-90, 0, 0)
 
+    required property color geometryColor
     readonly property real elevation: sunVisualization.elevation
     readonly property bool blueprintMode: App.view.sim.sky === SimulationViewState.Blueprint
 
@@ -19,10 +20,11 @@ Node {
         App.layout.world_geometry_model.set_subdivision_scale(
                     App.view.sim.geometry_subdivision_scale)
         App.layout.world_geometry_model.set_default_color(
-                    App.view.sim.geometry_color)
+                    geometryColor)
     }
 
     Component.onCompleted: applyPerformanceSettings()
+    onGeometryColorChanged: App.layout.world_geometry_model.set_default_color(geometryColor)
 
     Repeater3D {
         model: App.layout.world_geometry_model
@@ -52,9 +54,6 @@ Node {
 
     Connections {
         target: App.view.sim
-        function onGeometry_color_changed() {
-            App.layout.world_geometry_model.set_default_color(App.view.sim.geometry_color)
-        }
         function onGeometry_thickness_changed() {
             world_node.applyPerformanceSettings()
         }

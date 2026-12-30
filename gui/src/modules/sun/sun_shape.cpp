@@ -283,8 +283,8 @@ void SunShape::export_custom_distribution(QUrl url) {
 
     if (!file.open(QIODevice::WriteOnly | QIODevice::Text)) {
         emit notify(ANotification::error(
-            QStringLiteral("Could not write CSV file. Check folder permissions "
-                           "and available disk space.")));
+            tr("Could not write CSV file. Check folder permissions "
+               "and available disk space.")));
         return;
     }
 
@@ -304,7 +304,7 @@ void SunShape::import_custom_distribution(QUrl url) {
 
     if (!file.open(QIODevice::ReadOnly | QIODevice::Text)) {
         emit notify(ANotification::error(
-            QStringLiteral("Could not open CSV file. Check permissions.")));
+            tr("Could not open CSV file. Check permissions.")));
         return;
     }
 
@@ -357,8 +357,8 @@ void SunShape::import_custom_distribution(QUrl url) {
 
     if (problems_detected) {
         emit notify(ANotification::error(
-            QStringLiteral("Some values of the CSV could not be interpreted. "
-                           "Check formatting.")));
+            tr("Some values of the CSV could not be interpreted. "
+               "Check formatting.")));
 
         return;
     }

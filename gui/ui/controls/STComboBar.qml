@@ -195,7 +195,7 @@ Rectangle {
                              ?
                                  1.0
                                :
-                                 item_mouse.containsMouse
+                                 optionAction.hovered
                                  ?
                                      .75
                                    :
@@ -215,16 +215,27 @@ Rectangle {
                     anchors.verticalCenter: label.verticalCenter
                 }
 
-                MouseArea {
-                    id: item_mouse
+                Rectangle {
                     anchors.fill: parent
+                    radius: height / 2
+                    color: "transparent"
+                    border.color: Material.accentColor
+                    border.width: 2
+                    visible: optionAction.visualFocus
+                }
 
-                    hoverEnabled: true
+                STActionTarget {
+                    id: optionAction
+                    anchors.fill: parent
+                    text: delegate.optionText
+                    Accessible.checkable: true
+                    Accessible.checked: index === bar.currentIndex
 
                     onClicked: bar.select(index)
 
                     STToolTip {
-                        visible: item_mouse.containsMouse && delegate.showIcon
+                        visible: (optionAction.hovered || optionAction.visualFocus)
+                                 && delegate.showIcon
                         text: delegate.optionText
                     }
                 }

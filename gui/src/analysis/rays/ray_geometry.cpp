@@ -1,6 +1,6 @@
 #include "ray_geometry.h"
 
-#include "analysis/rays/ray_volume_raster.h"
+#include "analysis/rays/ray_clip.h"
 #include "data/components.h"
 #include "data/database.h"
 #include "data/surface.h"
@@ -27,7 +27,69 @@ namespace SolTrace::GUI::Analysis {
 
 Q_LOGGING_CATEGORY(rayGeometryLog, "soltrace.gui.raygeometry")
 
+class RayHitInstances final : public QQuick3DInstancing {
+public:
+    using QQuick3DInstancing::QQuick3DInstancing;
+
+    static void
+    append(QByteArray& data, QVector3D position, float color_coordinate) {
+        auto entry = calculateTableEntry(position,
+                                         QVector3D(1, 1, 1),
+                                         { },
+                                         Qt::white,
+                                         QVector4D(color_coordinate, 0, 0, 0));
+        data.append(reinterpret_cast<char const*>(&entry), sizeof(entry));
+    }
+
+    void set_data(QByteArray data) {
+        if (data.isEmpty() && m_data.isEmpty()) return;
+        m_data = std::move(data);
+        markDirty();
+    }
+
+protected:
+    QByteArray getInstanceBuffer(int* count) override {
+        if (count) *count = m_data.size() / sizeof(InstanceTableEntry);
+        return m_data;
+    }
+
+private:
+    QByteArray m_data;
+};
+
 namespace {
+
+/// Default spheres in QML are super high res.
+QQuick3DGeometry* make_marker_geometry(QQuick3DObject* parent) {
+    // Viewed along Z, the octahedron projects to a regular hexagon.
+    constexpr float     corner_y   = 0.8660254f;
+    constexpr float     depth      = 0.7071068f;
+    constexpr QVector3D vertices[] = {
+        { 1, 0, depth },
+        { -0.5f, corner_y, depth },
+        { -0.5f, -corner_y, depth },
+        { -1, 0, -depth },
+        { 0.5f, -corner_y, -depth },
+        { 0.5f, corner_y, -depth },
+    };
+    constexpr uint16_t indices[] = {
+        0, 1, 2, 0, 2, 4, 0, 5, 1, 0, 4, 5, 3, 2, 1, 3, 4, 2, 3, 1, 5, 3, 5, 4,
+    };
+
+    auto* mesh      = new QQuick3DGeometry(parent);
+    using Attribute = QQuick3DGeometry::Attribute;
+    mesh->setPrimitiveType(QQuick3DGeometry::PrimitiveType::Triangles);
+    mesh->setStride(sizeof(QVector3D));
+    mesh->setBounds(QVector3D(-1, -corner_y, -depth),
+                    QVector3D(1, corner_y, depth));
+    mesh->addAttribute(Attribute::PositionSemantic, 0, Attribute::F32Type);
+    mesh->addAttribute(Attribute::IndexSemantic, 0, Attribute::U16Type);
+    mesh->setVertexData(
+        QByteArray(reinterpret_cast<char const*>(vertices), sizeof(vertices)));
+    mesh->setIndexData(
+        QByteArray(reinterpret_cast<char const*>(indices), sizeof(indices)));
+    return mesh;
+}
 
 /// Number of rays to show by default
 constexpr quint64 DEFAULT_VISIBLE_RAY_COUNT = 10000;
@@ -74,89 +136,17 @@ enum class RaySphereTestResult {
 };
 
 
-/// Snap a segment at a sphere radius
-static bool clip_segment(glm::dvec3& p0, glm::dvec3& p1, double radius) {
-    // We are just going to use a model of a sphere to make life easy
-
-    auto d = p1 - p0;
-
-    // Quadratic equation coefficients: a*t^2 + b*t + c = 0
-    auto a = glm::dot(d, d);
-
-    // Handle edge case where p0 and p1 are the exact same point
-    if (a == 0.0) { return glm::dot(p0, p0) <= (radius * radius); }
-
-    auto b = 2.0 * glm::dot(p0, d);
-
-    auto c = glm::dot(p0, p0) - (radius * radius);
-
-    // Calculate discriminant
-    auto discriminant = (b * b) - (4.0 * a * c);
-
-    // If negative, the infinite line completely misses the sphere
-    if (discriminant < 0.0) { return false; }
-
-    // Find the entry and exit t along the line
-    auto disc_root = glm::sqrt(discriminant);
-    auto t1        = (-b - disc_root) / (2.0 * a); // Entry point
-    auto t2        = (-b + disc_root) / (2.0 * a); // Exit point
-
-    // Find the overlap interval between the sphere [t1, t2] and the segment
-    // [0.0, 1.0]
-    auto clip_start = std::max(0.0, t1);
-    auto clip_end   = std::min(1.0, t2);
-
-    // If the segment doesn't overlap with spheres interior volume
-    if (clip_start > clip_end) {
-        // Bail
-        return false;
-    }
-
-    // Modify the original coordinates
-    auto original_p0 = p0;
-
-    p0 = original_p0 + clip_start * d;
-    p1 = original_p0 + clip_end * d;
-
-    return true;
-}
-
-/// Test a line segment against a zero-center sphere, and clip it if it
-/// intersects
+/// Test a segment against the same spherical clip used for volume analysis.
 static RaySphereTestResult
 test_ray_sphere(QVector3D& fa, QVector3D& fb, double radius) {
-    auto a = convert(fa);
-    auto b = convert(fb);
-
-    double rad_squared = radius * radius;
-
-    auto center = glm::dvec3(0);
-
-    auto a_ok = glm::distance2(a, center) < rad_squared;
-    auto b_ok = glm::distance2(b, center) < rad_squared;
-
-    if (a_ok and b_ok) {
-        // ray is fully contained, bail
-        return RaySphereTestResult::Ok;
-    }
-
-    if (!a_ok and !b_ok) {
-        // ray is fully outside, skip
-        return RaySphereTestResult::Skip;
-    }
-
-    // straddles, clip
-
-    bool isect = clip_segment(a, b, radius);
-
-    if (!isect) {
-        // hmm, ray does not isect but is not fully in or out. skip for now
-        return RaySphereTestResult::Skip;
-    }
-
-    fa = convert(a);
-    fb = convert(b);
-
+    const auto a = convert(fa);
+    const auto b = convert(fb);
+    const RayClipRegion clip { .shape = RayClipShape::Sphere, .radius = radius };
+    const auto segment = clip_segment(clip, a, b);
+    if (!segment) return RaySphereTestResult::Skip;
+    if (segment->start == a && segment->end == b) return RaySphereTestResult::Ok;
+    fa = convert(segment->start);
+    fb = convert(segment->end);
     return RaySphereTestResult::Clip;
 }
 
@@ -399,6 +389,10 @@ QVariantMap RayGeometry::content_bounds() const {
     };
 }
 
+QQuick3DInstancing* RayGeometry::marker_instances() const {
+    return m_marker_instances;
+}
+
 void RayGeometry::rebuild_geometry() {
     // Kickoff
     qCDebug(rayGeometryLog) << Q_FUNC_INFO << "Start";
@@ -410,30 +404,18 @@ void RayGeometry::rebuild_geometry() {
     // No db, no geom for you
     if (!m_database) {
         qCDebug(rayGeometryLog) << Q_FUNC_INFO << "No database";
+        m_marker_instances->set_data({ });
         update(); // note that we have cleared
         return;
     }
 
     const size_t ray_limit =
         visible_ray_limit(m_database->records.size(), this->show_percent());
-
-    // Collect total vertex count
-    size_t vertex_count = 0;
-    size_t counted_rays = 0;
-
-    for (auto const& rec : m_database->records) {
-        if (counted_rays >= ray_limit) break;
-        vertex_count += rec.events.size();
-        counted_rays += 1;
-    }
-
-    qCDebug(rayGeometryLog) << Q_FUNC_INFO << vertex_count;
+    const bool is_point_mode = isect_mode() == IntersectionMode::Point;
 
     // set up max volume
     double filter_sphere = max_ray_distance();
     auto   texture_mode  = this->texture_mode();
-    auto   render_mode   = this->isect_mode();
-    bool   is_point_mode = render_mode == IntersectionMode::Point;
     auto   filter_entity = entity_filter();
     auto   filter_side   = surface_side_filter();
     auto* filter_mesh = m_entity_filter_mesh ? &*m_entity_filter_mesh : nullptr;
@@ -442,69 +424,68 @@ void RayGeometry::rebuild_geometry() {
 
     std::vector<LineVertex> verts;
     std::vector<uint32_t>   index;
-    verts.reserve(vertex_count);
-    index.reserve(vertex_count * 2); // close enough
+    QByteArray              marker_data;
 
-    auto append_vertex = [this, &verts](LineVertex vertex) {
+    auto target_span = std::span(m_database->records);
+    if (m_selected_ray_id >= 0) {
+        auto const selected = static_cast<size_t>(m_selected_ray_id);
+        target_span         = selected < target_span.size()
+                                  ? target_span.subspan(selected, 1)
+                                  : target_span.first(0);
+    }
+    target_span = target_span.first(std::min(ray_limit, target_span.size()));
+
+    if (!is_point_mode) {
+        size_t vertex_count = 0;
+        for (auto const& path : target_span) {
+            vertex_count += path.events.size();
+        }
+        verts.reserve(vertex_count);
+        index.reserve(vertex_count * 2);
+    }
+
+    auto include_in_bounds = [this](QVector3D position) {
         if (!m_content_bounds_valid) {
-            m_content_bounds_min   = vertex.position;
-            m_content_bounds_max   = vertex.position;
+            m_content_bounds_min   = position;
+            m_content_bounds_max   = position;
             m_content_bounds_valid = true;
         } else {
             m_content_bounds_min.setX(
-                std::min(m_content_bounds_min.x(), vertex.position.x()));
+                std::min(m_content_bounds_min.x(), position.x()));
             m_content_bounds_min.setY(
-                std::min(m_content_bounds_min.y(), vertex.position.y()));
+                std::min(m_content_bounds_min.y(), position.y()));
             m_content_bounds_min.setZ(
-                std::min(m_content_bounds_min.z(), vertex.position.z()));
+                std::min(m_content_bounds_min.z(), position.z()));
             m_content_bounds_max.setX(
-                std::max(m_content_bounds_max.x(), vertex.position.x()));
+                std::max(m_content_bounds_max.x(), position.x()));
             m_content_bounds_max.setY(
-                std::max(m_content_bounds_max.y(), vertex.position.y()));
+                std::max(m_content_bounds_max.y(), position.y()));
             m_content_bounds_max.setZ(
-                std::max(m_content_bounds_max.z(), vertex.position.z()));
+                std::max(m_content_bounds_max.z(), position.z()));
         }
-
+    };
+    auto append_vertex = [&verts, &include_in_bounds](LineVertex vertex) {
+        include_in_bounds(vertex.position);
         verts.push_back(vertex);
     };
 
     {
-        size_t ray_number     = 0;
-        size_t rays_remaining = ray_limit;
-
-        auto target_span = std::span(m_database->records);
-
-        if (m_selected_ray_id >= 0) {
-            target_span = target_span.subspan(m_selected_ray_id, 1);
-        }
-
         for (auto const& path : target_span) {
-
-            if (rays_remaining == 0) { break; }
-
-            rays_remaining -= 1;
-            ray_number += 1;
-
             if (!includes_entity(
                     path, filter_entity, filter_side, filter_mesh, filter_bvh))
                 continue;
 
-            // first compute an idea of the total ray distance
-            double total_ray_distance =
-                extract_total_ray_distance(path,
-                                           m_include_events,
-                                           filter_sphere,
-                                           filter_entity,
-                                           filter_side,
-                                           filter_mesh,
-                                           filter_bvh);
-
-            if (total_ray_distance == 0.0) {
-                // No drawable non-zero-length segments for this ray.
-                if (!is_point_mode) continue;
-
-                // we set this here to avoid div by zeros
-                total_ray_distance = 1.0;
+            double total_ray_distance = 1.0;
+            if (!is_point_mode) {
+                total_ray_distance =
+                    extract_total_ray_distance(path,
+                                               m_include_events,
+                                               filter_sphere,
+                                               filter_entity,
+                                               filter_side,
+                                               filter_mesh,
+                                               filter_bvh);
+                if (total_ray_distance == 0.0) continue;
             }
 
 
@@ -555,17 +536,12 @@ void RayGeometry::rebuild_geometry() {
                             at = colormap_bin_for_entity(interaction.entity);
                         }
 
-                        append_vertex({
-                            .position = p,
-                            .uv       = { at, 0.0f },
-                        });
+                        include_in_bounds(p);
+                        RayHitInstances::append(marker_data, p, at);
 
                         visible_point_index += 1;
                     }
 
-                    last_entity     = interaction.entity;
-                    last_point      = p;
-                    have_last_point = true;
                     continue;
                 }
 
@@ -717,6 +693,12 @@ void RayGeometry::rebuild_geometry() {
 
     qCDebug(rayGeometryLog) << Q_FUNC_INFO << "New buffers ready";
 
+    m_marker_instances->set_data(std::move(marker_data));
+    if (is_point_mode) {
+        update();
+        return;
+    }
+
     // install all computed geometry
 
     auto vertex_buffer = QByteArray(reinterpret_cast<const char*>(verts.data()),
@@ -752,11 +734,7 @@ void RayGeometry::rebuild_geometry() {
     setBounds(m_content_bounds_valid ? m_content_bounds_min : QVector3D(),
               m_content_bounds_valid ? m_content_bounds_max : QVector3D());
 
-    if (index.size()) {
-        setPrimitiveType(QQuick3DGeometry::PrimitiveType::Lines);
-    } else {
-        setPrimitiveType(QQuick3DGeometry::PrimitiveType::Points);
-    }
+    setPrimitiveType(QQuick3DGeometry::PrimitiveType::Lines);
 
     qCDebug(rayGeometryLog) << Q_FUNC_INFO << "Update";
     update();
@@ -842,6 +820,8 @@ void RayGeometry::selected_ray_change_update_table() {
 
 RayGeometry::RayGeometry(QQuick3DObject* parent)
     : QQuick3DGeometry(parent),
+      m_marker_geometry(make_marker_geometry(this)),
+      m_marker_instances(new RayHitInstances(this)),
       m_selected_ray_interactions(new RayInteractionTable(this)) {
 
     m_include_events = EventTypeContainer({

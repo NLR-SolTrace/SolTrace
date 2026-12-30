@@ -5,7 +5,7 @@ import QtQuick.Controls.Material
 
 import SolTrace
 
-Item {
+FocusScope {
     id: root
     implicitWidth: 200
     implicitHeight: 32
@@ -22,8 +22,14 @@ Item {
     property string leftIcon
     property string rightIcon
 
+    function selectAll() {
+        tf.selectAll()
+    }
+
     WellRectangle {
         anchors.fill: parent
+        border.color: tf.activeFocus ? tf.Material.accentColor : "black"
+        border.width: tf.activeFocus ? 2 : 0
     }
 
     RowLayout {
@@ -56,6 +62,7 @@ Item {
 
         TextField {
             id: tf
+            focus: true
 
             Layout.fillWidth: true
             Layout.fillHeight: true

@@ -23,7 +23,7 @@ STPopup {
             STIconButton {
                 visible: !settingsView.wideMode && settingsView.editing
                 icon: "\uf060"
-                toolTip: "Back to Settings"
+                toolTip: qsTr("Back to Settings")
 
                 onClicked: settingsView.goBack()
             }
@@ -31,7 +31,7 @@ STPopup {
             Label {
                 Layout.fillWidth: true
 
-                text: "Settings"
+                text: qsTr("Settings")
                 font.bold: true
                 font.pointSize: App.theme.labelSize + 2
                 wrapMode: Label.WrapAtWordBoundaryOrAnywhere
@@ -58,10 +58,10 @@ STPopup {
             }
 
             model: ListModel {
-                ListElement { name: "General"; icon: "\uf013" }
-                ListElement { name: "Theme"; icon: "\uf53f" }
-                ListElement { name: "Scene"; icon: "\uf1b2" }
-                ListElement { name: "Language"; icon: "\uf0ac" }
+                ListElement { name: QT_TR_NOOP("General"); icon: "\uf013" }
+                ListElement { name: QT_TR_NOOP("Theme"); icon: "\uf53f" }
+                ListElement { name: QT_TR_NOOP("Scene"); icon: "\uf1b2" }
+                ListElement { name: QT_TR_NOOP("Language"); icon: "\uf0ac" }
             }
 
             listFooter: ColumnLayout {
@@ -69,14 +69,14 @@ STPopup {
 
                 STDangerousButton {
                     Layout.fillWidth: true
-                    text: "Reset All Settings"
+                    text: qsTr("Reset All Settings")
                     left_text_icon: "\uf2ed"
                     onClicked: resetSettingsDialog.open()
                 }
 
                 STDialog {
                     id: resetSettingsDialog
-                    title: "Reset All Settings"
+                    title: qsTr("Reset All Settings")
                     modal: true
 
                     ColumnLayout {
@@ -84,19 +84,19 @@ STPopup {
 
                         Label {
                             Layout.fillWidth: true
-                            text: "This will reset all saved settings to their defaults."
+                            text: qsTr("This will reset all saved settings to their defaults.")
                             wrapMode: Label.WrapAtWordBoundaryOrAnywhere
                         }
                     }
 
                     footer: STDialogButtonBox {
                         STButton {
-                            text: "Cancel"
+                            text: qsTr("Cancel")
                             DialogButtonBox.buttonRole: DialogButtonBox.RejectRole
                         }
 
                         STDangerousButton {
-                            text: "Reset Settings"
+                            text: qsTr("Reset Settings")
                             DialogButtonBox.buttonRole: DialogButtonBox.DestructiveRole
                             onClicked: {
                                 AppData.reset_all_settings()
@@ -108,7 +108,7 @@ STPopup {
             }
 
             listDelegate: ItemDelegate {
-                text: itemModel ? itemModel.name : ""
+                text: itemModel ? qsTr(itemModel.name) : ""
                 highlighted: isCurrent
                 width: parent ? parent.width : implicitWidth
 
@@ -120,7 +120,7 @@ STPopup {
                         font.pointSize: 14
                     }
                     Label {
-                        text: itemModel ? itemModel.name : ""
+                        text: itemModel ? qsTr(itemModel.name) : ""
                         Layout.fillWidth: true
                     }
                 }

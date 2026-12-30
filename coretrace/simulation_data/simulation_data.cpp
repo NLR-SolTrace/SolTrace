@@ -337,6 +337,12 @@ bool SimulationData::import_from_file(const std::string file_name)
     return this->import_from_file(file_name.c_str());
 }
 
+bool SimulationData::import_from_file(const std::string& file_name,
+                                      std::string& error)
+{
+    return load_stinput_file(*this, file_name, &error);
+}
+
 void SimulationData::import_json_file(const std::string file_name, std::string* upgrade_log)
 {
     load_json_file(*this, file_name, upgrade_log);

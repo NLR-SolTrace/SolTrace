@@ -46,13 +46,16 @@ struct FluxMapBakeOptions {
 
     /// Include only absorbing interactions at the mapped element.
     bool terminal_interactions_only = false;
+
+    FluxContribution::Mode contribution_mode = FluxContribution::All;
+    QList<Data::Entity> upstream_elements;
 };
 
 /// Uniquely identifies one computation, including the result it belongs to.
 struct FluxMapRequestId {
     QUuid                       result_id;
     SolTrace::GUI::Data::Entity entity;
-    quint64                     revision = 0;
+    quint64                     map_id = 0;
 
     bool operator==(FluxMapRequestId const&) const = default;
 };
@@ -60,7 +63,7 @@ struct FluxMapRequestId {
 inline QDebug operator<<(QDebug debug, FluxMapRequestId const& request) {
     QDebugStateSaver saver(debug);
     debug.nospace() << "FluxMapRequest(" << request.result_id << ", "
-                    << request.entity << ", revision " << request.revision
+                    << request.entity << ", map " << request.map_id
                     << ')';
     return debug;
 }
@@ -106,8 +109,6 @@ signals:
     /// Issued (or can be issued externally) to cancel all map generation.
     void cancel_all();
 
-    /// Issued (or can be issued externally) to cancel a specific map gen.
-    void cancel_specific(SolTrace::GUI::Data::Entity);
 };
 
 } // namespace SolTrace::GUI::Analysis

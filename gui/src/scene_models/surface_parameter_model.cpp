@@ -19,7 +19,7 @@ QVector<SurfaceParameter> make_parameters_for(SD::SurfaceType type) {
     case SD::CONE:
         ret = {
             {
-                .name    = "Half angle (deg)",
+                .name    = SurfaceParameterModel::tr("Half angle (deg)"),
                 .content = M_PI / 4.0,
                 .min     = 0.0,
                 .max     = M_PI / 2.0,
@@ -30,7 +30,7 @@ QVector<SurfaceParameter> make_parameters_for(SD::SurfaceType type) {
     case SD::CYLINDER:
         ret = {
             {
-                .name    = "Vertex curvature",
+                .name    = SurfaceParameterModel::tr("Vertex curvature"),
                 .content = 1.0,
                 .min     = 0.0,
             },
@@ -39,13 +39,16 @@ QVector<SurfaceParameter> make_parameters_for(SD::SurfaceType type) {
     case SD::FLAT: break;
     case SD::PARABOLA:
         ret = {
-            { .name = "Vertex curvature X", .content = 1.0 },
-            { .name = "Vertex curvature Y", .content = 1.0 },
+            { .name    = SurfaceParameterModel::tr("Vertex curvature X"),
+              .content = 1.0 },
+            { .name    = SurfaceParameterModel::tr("Vertex curvature Y"),
+              .content = 1.0 },
         };
         break;
     case SD::SPHERE:
         ret = {
-            { .name = "Vertex curvature", .content = 1.0 },
+            { .name    = SurfaceParameterModel::tr("Vertex curvature"),
+              .content = 1.0 },
         };
         break;
     case SD::HYPER:
@@ -92,7 +95,19 @@ SurfaceParameterModel::SurfaceParameterModel(QObject* parent)
                                  SD::SurfaceType::HYPER,
                                  SD::SurfaceType::GENERAL_SPENCER_MURTY,
                                  SD::SurfaceType::TORUS,
-                                 SD::SurfaceType::SURFACE_UNKNOWN>(this)) {
+                                 SD::SurfaceType::SURFACE_UNKNOWN>(
+              this,
+              [](SD::SurfaceType type) {
+                  switch (type) {
+                  case SD::CYLINDER:
+                      return SurfaceParameterModel::tr("Cylinder");
+                  case SD::FLAT: return SurfaceParameterModel::tr("Flat");
+                  case SD::PARABOLA:
+                      return SurfaceParameterModel::tr("Parabola");
+                  case SD::SPHERE: return SurfaceParameterModel::tr("Sphere");
+                  default: return QString();
+                  }
+              })) {
 
     connect(this,
             &SurfaceParameterModel::dataChanged,
@@ -107,7 +122,7 @@ SurfaceParameterModel::SurfaceParameterModel(QObject* parent)
 
                 database()->geometry_parameters.try_patch(
                     m_current_group, [this](GeometryComponent& params) {
-                        if (params.surface) { write_back(*params.surface); }
+                        if (params.surface) { write_back(params.surface); }
                     });
             });
 
@@ -200,16 +215,16 @@ void SurfaceParameterModel::set_from(SD::Surface const& surface) {
     this->reset(ret);
 }
 
-void SurfaceParameterModel::write_back(SD::Surface& surface) const {
-    switch (surface.my_type) {
+void SurfaceParameterModel::write_back(SD::surface_ptr& surface) const {
+    switch (surface->my_type) {
     case SD::CONE: {
-        auto* ptr = dynamic_cast<SD::Cone*>(&surface);
+        auto* ptr = dynamic_cast<SD::Cone*>(surface.get());
         if (!ptr || m_records.isEmpty()) break;
         ptr->half_angle = m_records[0].content;
         break;
     }
     case SD::CYLINDER: {
-        auto* ptr = dynamic_cast<SD::Cylinder*>(&surface);
+        auto* ptr = dynamic_cast<SD::Cylinder*>(surface.get());
         if (!ptr || m_records.isEmpty()) break;
         ptr->radius =
             m_records[0].content == 0.0 ? 0.0 : 1.0 / m_records[0].content;
@@ -217,14 +232,20 @@ void SurfaceParameterModel::write_back(SD::Surface& surface) const {
     }
     case SD::FLAT: break;
     case SD::PARABOLA: {
-        auto* ptr = dynamic_cast<SD::Parabola*>(&surface);
+        auto* ptr = dynamic_cast<SD::Parabola*>(surface.get());
         if (!ptr || m_records.size() < 2) break;
-        ptr->vertex_curv_x = m_records[0].content;
-        ptr->vertex_curv_y = m_records[1].content;
+        auto const curvature_x = m_records[0].content;
+        auto const curvature_y = m_records[1].content;
+        if (curvature_x == 0.0 && curvature_y == 0.0) {
+            surface = SD::make_surface<SD::Flat>();
+        } else {
+            ptr->vertex_curv_x = curvature_x;
+            ptr->vertex_curv_y = curvature_y;
+        }
         break;
     }
     case SD::SPHERE: {
-        auto* ptr = dynamic_cast<SD::Sphere*>(&surface);
+        auto* ptr = dynamic_cast<SD::Sphere*>(surface.get());
         if (!ptr || m_records.isEmpty()) break;
         ptr->vertex_curv = m_records[0].content;
         break;

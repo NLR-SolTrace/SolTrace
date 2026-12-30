@@ -13,7 +13,10 @@ ColumnLayout {
     spacing: 8
 
     function formatRayCount(count) {
-        return Number(count).toLocaleString(Qt.locale(), "f", 0) + " rays"
+        const number = Number(count)
+        const formatted = number.toLocaleString(Qt.locale(), "f", 0)
+        return number === 1 ? qsTr("%1 ray").arg(formatted)
+                            : qsTr("%1 rays").arg(formatted)
     }
 
     function formatDetail(value, suffix) {
@@ -53,19 +56,19 @@ ColumnLayout {
     Label {
         Layout.fillWidth: true
         visible: result_list.count === 0
-        text: "No simulation results yet."
+        text: qsTr("No simulation results yet.")
         opacity: 0.7
         horizontalAlignment: Text.AlignHCenter
     }
 
     STFormPanel {
         Layout.fillWidth: true
-        title: "Selected Result Summary"
+        title: qsTr("Selected Result Summary")
         documentationKey: "analyze.results.summary"
         visible: AppData.intersections.has_results
 
         STFormRow {
-            label: "Result"
+            label: qsTr("Result")
 
             Label {
                 Layout.fillWidth: true
@@ -76,7 +79,7 @@ ColumnLayout {
         }
 
         STFormRow {
-            label: "Recorded Rays"
+            label: qsTr("Recorded Rays")
 
             Label {
                 Layout.fillWidth: true
@@ -87,7 +90,7 @@ ColumnLayout {
         }
 
         STFormRow {
-            label: "Sun Rays Traced"
+            label: qsTr("Sun Rays Traced")
 
             Label {
                 Layout.fillWidth: true
@@ -98,7 +101,7 @@ ColumnLayout {
         }
 
         STFormRow {
-            label: "Sun Plane Box"
+            label: qsTr("Sun Plane Box")
 
             Label {
                 Layout.fillWidth: true
@@ -112,7 +115,7 @@ ColumnLayout {
         }
 
         STFormRow {
-            label: "Power per Ray"
+            label: qsTr("Power per Ray")
 
             Label {
                 Layout.fillWidth: true
@@ -189,8 +192,8 @@ ColumnLayout {
 
             STIconButton {
                 icon: "\uf24d"
-                label: "Create Scene"
-                toolTip: "Create Scene from Result"
+                label: qsTr("Create Scene")
+                toolTip: qsTr("Create Scene from Result")
 
                 onClicked: {
                     AppData.simulation.select_result(index)
@@ -202,8 +205,8 @@ ColumnLayout {
 
             STIconButton {
                 icon: "\uf019"
-                label: "Export"
-                toolTip: "Export Result"
+                label: qsTr("Export")
+                toolTip: qsTr("Export Result")
 
                 onClicked: {
                     AppData.simulation.select_result(index)
@@ -213,18 +216,18 @@ ColumnLayout {
 
             STIconButton {
                 icon: "\uf2ed"
-                label: "Delete"
-                toolTip: "Delete Result"
+                label: qsTr("Delete")
+                toolTip: qsTr("Delete Result")
                 onClicked: confirmDelete.open()
 
                 STDialog {
                     id: confirmDelete
-                    title: "Confirm Deletion"
+                    title: qsTr("Confirm Deletion")
 
                     ColumnLayout {
                         Label {
                             Layout.fillWidth: true
-                            text: "Are you sure you wish to delete the following simulation result?"
+                            text: qsTr("Are you sure you wish to delete the following simulation result?")
                             wrapMode: Text.Wrap
                         }
 
@@ -237,7 +240,7 @@ ColumnLayout {
 
                         Label {
                             Layout.fillWidth: true
-                            text: "This cannot be undone."
+                            text: qsTr("This cannot be undone.")
                             opacity: 0.7
                         }
                     }

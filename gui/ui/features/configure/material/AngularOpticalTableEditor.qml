@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Controls.Material
+import QtQuick.Dialogs
 import QtQuick.Layouts
 
 import SolTrace
@@ -12,14 +13,77 @@ STDialog {
     required property string quantityName
     required property bool tableEnabled
     property color graphColor: Material.color(Material.Blue)
+    property string csvError: ""
 
     signal tableEnabledRequested(bool enabled)
 
     title: qsTr("%1 by incidence angle").arg(quantityName)
+    parent: Overlay.overlay
+    anchors.centerIn: parent
     width: 520
-    height: 440
+    height: parent ? Math.min(580, parent.height - 20) : 580
     modal: true
     standardButtons: Dialog.Close
+    onAboutToShow: csvError = ""
+
+    Connections {
+        target: root.tableModel
+
+        function onCsv_import_failed(message) {
+            root.csvError = message
+        }
+    }
+
+    FileDialog {
+        id: importCsvDialog
+        title: qsTr("Import CSV")
+        nameFilters: [qsTr("CSV files (*.csv)")]
+        onAccepted: root.csvError = root.tableModel.import_csv(selectedFile)
+    }
+
+    FileDialog {
+        id: exportCsvDialog
+        title: qsTr("Export CSV")
+        nameFilters: [qsTr("CSV files (*.csv)")]
+        fileMode: FileDialog.SaveFile
+        defaultSuffix: "csv"
+        onAccepted: root.csvError = root.tableModel.export_csv(selectedFile)
+    }
+
+    footer: STDialogButtonBox {
+        STButton {
+            text: qsTr("+ Add row")
+            DialogButtonBox.buttonRole: DialogButtonBox.ActionRole
+            enabled: !!root.tableModel
+            onClicked: {
+                root.tableModel.append()
+                tableView.positionViewAtEnd()
+            }
+        }
+
+        STButton {
+            text: qsTr("Import CSV")
+            DialogButtonBox.buttonRole: DialogButtonBox.ActionRole
+            enabled: !!root.tableModel
+            onClicked: {
+                root.csvError = ""
+                if (!root.tableModel.open_csv_in_browser())
+                    importCsvDialog.open()
+            }
+        }
+
+        STButton {
+            text: qsTr("Export CSV")
+            DialogButtonBox.buttonRole: DialogButtonBox.ActionRole
+            enabled: root.tableModel ? root.tableModel.count > 0 : false
+            onClicked: {
+                root.csvError = ""
+                const filename = root.quantityName.toLowerCase() + ".csv"
+                if (!root.tableModel.save_csv_in_browser(filename))
+                    exportCsvDialog.open()
+            }
+        }
+    }
 
     ColumnLayout {
         anchors.fill: parent
@@ -33,9 +97,12 @@ STDialog {
 
         Label {
             Layout.fillWidth: true
-            text: qsTr("Values are linearly interpolated between incidence angles. Angles must be in strictly increasing order.")
+            text: root.csvError || qsTr("Values are linearly interpolated between incidence angles. Angles must be in strictly increasing order.")
+            textFormat: Text.PlainText
             wrapMode: Label.WrapAtWordBoundaryOrAnywhere
-            opacity: 0.75
+            color: root.csvError ? Material.color(Material.Red, Material.Shade200)
+                                 : Material.foreground
+            opacity: root.csvError ? 1 : 0.75
         }
 
         AngularOpticalGraph {
@@ -141,11 +208,6 @@ STDialog {
                 }
             }
 
-            footer: STButton {
-                width: tableView.width
-                text: qsTr("+ Add row")
-                onClicked: root.tableModel.append()
-            }
         }
     }
 }

@@ -1,6 +1,8 @@
 #include "color_map_model.h"
 
 #include <array>
+#include <algorithm>
+#include <cmath>
 #include <utility>
 
 namespace SolTrace::GUI::Data {
@@ -63,6 +65,13 @@ QString ColorMapModel::source_for(QString const& id) const {
 
 QString ColorMapModel::name_for(QString const& id) const {
     return name_for_id(id);
+}
+
+QColor ColorMapModel::color_for(QString const& id, double value) const {
+    const auto image = image_for_id(id);
+    if (image.isNull() || !std::isfinite(value)) return Qt::white;
+    const auto x = qRound(std::clamp(value, 0.0, 1.0) * (image.width() - 1));
+    return image.pixelColor(x, image.height() / 2);
 }
 
 QString ColorMapModel::normalized_id(QString const& id) {

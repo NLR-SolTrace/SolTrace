@@ -11,9 +11,10 @@ Label {
     
     signal clicked
 
-    property alias containsMouse: mouse_area.containsMouse
+    property alias containsMouse: action.hovered
+    property string accessibleName: text
 
-    property alias borderWidth: hover_rect.border.width
+    property int borderWidth: 0
 
     Rectangle {
         id: hover_rect
@@ -22,12 +23,11 @@ Label {
 
         anchors.margins: -5
 
-        color: mouse_area.containsMouse ? Material.rippleColor :
-                   mouse_area.containsPress ? Material.highlightedRippleColor :
-                                              "transparent"
+        color: action.down ? Material.highlightedRippleColor
+                           : action.hovered ? Material.rippleColor : "transparent"
 
-        border.color: Material.dividerColor
-        border.width: 0
+        border.color: action.visualFocus ? Material.accentColor : Material.dividerColor
+        border.width: action.visualFocus ? 2 : control.borderWidth
 
         Behavior on color {
             ColorAnimation {
@@ -36,10 +36,10 @@ Label {
         }
     }
 
-    MouseArea {
-        id: mouse_area
+    STActionTarget {
+        id: action
         anchors.fill: parent
+        text: control.accessibleName
         onClicked: control.clicked()
-        hoverEnabled: true
     }
 }

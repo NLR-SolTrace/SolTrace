@@ -13,14 +13,14 @@ ColumnLayout {
     spacing: 12
 
     Header {
-        text: "Logs"
+        text: qsTr("Logs")
     }
 
     RowLayout {
         Layout.fillWidth: true
 
         STButton {
-            text: "Open Log Directory"
+            text: qsTr("Open Log Directory")
             left_text_icon: "\uf07c"
 
             onClicked: AppData.log_list.open_log_directory()

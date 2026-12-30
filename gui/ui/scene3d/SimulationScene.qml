@@ -26,6 +26,21 @@ Item {
     property real initialAngle: 0.0
     property vector3d initialRotation: Qt.vector3d(0, 0, 0)
 
+    readonly property bool blueprintMode: App.view.sim.sky === SimulationViewState.Blueprint
+    readonly property var blueprintPalette: {
+        switch (App.view.sim.blueprint_preset) {
+        case SimulationViewState.Dark:
+            return { background: "#20252D", geometry: "#E4EAF0" }
+        case SimulationViewState.Paper:
+            return { background: "#F4F1E8", geometry: "#26323D" }
+        default:
+            return { background: "#0041BA", geometry: "white" }
+        }
+    }
+    readonly property color sceneGeometryColor: blueprintMode
+                                                ? blueprintPalette.geometry
+                                                : App.view.sim.geometry_color
+
     onIsDraggingChanged: {
         console.debug("[SimulationScene] gizmo isDragging=" + isDragging
                       + " activeAxis=" + activeAxis
@@ -54,6 +69,22 @@ Item {
         Qt.vector3d(0, 1, 0),
         Qt.vector3d(0, 0, 1)
     ]
+
+    readonly property var projectedAxes: {
+        const camera = controller.active_camera
+        if (!camera) return []
+
+        const right = camera.right
+        const up = camera.up
+        const forward = camera.forward
+        return axisDirs.map(function(axis) {
+            const direction = root.scene_position_from_database_position(axis)
+            // The screen's Y direction points down, and larger Z draws in front.
+            return Qt.vector3d(direction.dotProduct(right),
+                               -direction.dotProduct(up),
+                               -direction.dotProduct(forward))
+        })
+    }
 
     function align_to_axis(axis, invert) {
         controller.align_to_axis(axis, invert)
@@ -151,6 +182,7 @@ Item {
         if (App.view.simulation_content_view) {
             var fluxBounds = AppData.flux.flux_map_world_model.content_bounds()
             var normalGeometryVisible = true
+            const volumeMode = App.view.workflow_phase === ViewModule.Analyze && App.view.analyze_section === 3
 
             if (App.view.workflow_phase === ViewModule.Analyze) {
                 switch (App.view.analyze_section) {
@@ -160,6 +192,9 @@ Item {
                 case 2:
                     normalGeometryVisible = AppData.flux.show_other_geometry
                             || !fluxBounds.valid
+                    break
+                case 3:
+                    normalGeometryVisible = AppData.ray_volume.show_scene
                     break
                 }
             }
@@ -175,9 +210,12 @@ Item {
                             AppData.simulation.world_geometry_model.content_bounds(false))
             }
 
-            include_logged_database_bounds(bounds, "flux maps", fluxBounds)
+            if (volumeMode)
+                include_logged_database_bounds(bounds, "ray volume", AppData.ray_volume.content_bounds())
+            else
+                include_logged_database_bounds(bounds, "flux maps", fluxBounds)
 
-            if (AppData.view.show_intersections) {
+            if (!volumeMode && AppData.view.show_intersections) {
                 include_logged_database_bounds(
                             bounds,
                             "ray intersections",
@@ -220,12 +258,12 @@ Item {
 
             probeExposure: 1.2
 
-            clearColor: "#0041BA"
+            clearColor: root.blueprintPalette.background
 
             tonemapMode: SceneEnvironment.TonemapModeAces
 
             backgroundMode: {
-                if (App.view.sim.sky === SimulationViewState.Blueprint) {
+                if (root.blueprintMode) {
                     return SceneEnvironment.Color
                 }
 
@@ -307,7 +345,7 @@ Item {
             InfiniteGrid {
                 id: infiniteGrid
                 visible: App.view.sim.show_grid
-                gridInterval: 50
+                gridInterval: App.view.sim.grid_spacing
             }
         }
 
@@ -333,12 +371,15 @@ Item {
 
         EditContentNode {
             id: edit_node
+            geometryColor: root.sceneGeometryColor
             visible: !App.view.simulation_content_view
         }
 
         SimulationResultNode {
             id: result_node
+            geometryColor: root.sceneGeometryColor
             visible: App.view.simulation_content_view
+            viewportSize: Qt.size(view.width, view.height)
         }
     }
 

@@ -11,6 +11,31 @@ import SolTrace
 STScrollView {
     id: root
     property var flux_module : AppData.flux
+    readonly property bool contributionFilterReady:
+        flux_module.pending_flux_maps.contribution_mode === FluxContribution.All ||
+        flux_module.pending_flux_maps.upstream_elements.length > 0
+    readonly property bool canPickContributions:
+        visible && flux_module.has_results &&
+        App.view.workflow_phase === ViewModule.Analyze &&
+        flux_module.pending_flux_maps.contribution_mode !== FluxContribution.All
+    readonly property bool pickingContributions:
+        App.view.mouse_mode === ViewModule.SelectFluxUpstreamElement
+
+    onCanPickContributionsChanged: {
+        if (!canPickContributions && pickingContributions)
+            App.view.mouse_mode = ViewModule.Camera
+    }
+
+    function openContributionFilters() {
+        if (pickingContributions) App.view.mouse_mode = ViewModule.Camera
+        contribution_filter_popup.open()
+    }
+
+    Shortcut {
+        sequence: "Escape"
+        enabled: root.canPickContributions && root.pickingContributions
+        onActivated: root.openContributionFilters()
+    }
 
     function formatCoordinate(value) {
         if (!isFinite(value)) {
@@ -37,16 +62,20 @@ STScrollView {
 
     function contributionSummary() {
         const filters = root.flux_module.pending_flux_maps
+        if (filters.contribution_mode !== FluxContribution.All) {
+            return qsTr("%1 (%2)").arg(contribution_filter_popup.contributionModes[filters.contribution_mode])
+                                  .arg(filters.upstream_elements.length)
+        }
         const include_direct = filters.include_direct_sun_rays
         const terminal_only = filters.terminal_interactions_only
 
         if (include_direct && !terminal_only) {
-            return "All Contributions"
+            return qsTr("All Contributions")
         }
         if (!include_direct && terminal_only) {
-            return "Indirect · Terminating"
+            return qsTr("Indirect · Terminating")
         }
-        return include_direct ? "Terminating Only" : "Indirect Only"
+        return include_direct ? qsTr("Terminating Only") : qsTr("Indirect Only")
     }
 
     function closestFluxGridResolution(size) {
@@ -77,7 +106,7 @@ STScrollView {
         Label {
             Layout.fillWidth: true
             visible: !root.flux_module.has_results
-            text: "Select a simulation result to compute or inspect flux maps."
+            text: qsTr("Select a simulation result to compute or inspect flux maps.")
             wrapMode: Label.WrapAtWordBoundaryOrAnywhere
             horizontalAlignment: Text.AlignHCenter
             opacity: 0.7
@@ -85,34 +114,119 @@ STScrollView {
         }
 
         STFormPanel {
-            collapsible: true
-            title: "Current Flux Map"
-            documentationKey: "analyze.flux.display"
-
+            collapsible: false
+            title: qsTr("Computed Flux Maps")
             visible: root.flux_module.has_results
-                     && computed_map_combo.count > 0
 
-            STFormRow {
-                label: "Computed Map"
-                visible: computed_map_combo.count > 0
+            Label {
+                Layout.fillWidth: true
+                visible: computed_maps.count === 0
+                text: qsTr("No flux maps computed yet.")
+                wrapMode: Text.WordWrap
+                opacity: 0.7
+            }
 
-                STComboBox {
-                    id: computed_map_combo
-                    Layout.fillWidth: true
+            ListView {
+                id: computed_maps
+                readonly property int rowHeight: 38
+                readonly property int visibleRows: 5
 
-                    model: AppData.flux.computed_maps_model
-                    textRole: "name"
-                    currentIndex: Math.max(
-                                      0,
-                                      AppData.flux.computed_maps_model.index_of(
-                                          AppData.flux.current_map_entity))
+                Layout.fillWidth: true
+                Layout.preferredHeight: Math.min(count, visibleRows) * rowHeight
+                visible: count > 0
+                clip: true
+                interactive: count > visibleRows
+                model: root.flux_module.computed_maps_model
 
-                    onActivated: (index) => {
-                        AppData.flux.select_map(
-                                    AppData.flux.computed_maps_model.entity_at(index))
+                ScrollBar.vertical: STScrollBar { id: map_scroll_bar }
+
+                delegate: RowLayout {
+                    id: map_row
+                    required property string map_name
+                    required property var map_id
+
+                    width: computed_maps.width -
+                           (computed_maps.count > computed_maps.visibleRows ? map_scroll_bar.width : 0)
+                    height: computed_maps.rowHeight
+                    spacing: 4
+
+                    STItemDelegate {
+                        Layout.fillWidth: true
+                        Layout.fillHeight: true
+                        text: map_row.map_name
+                        highlighted: map_row.map_id === root.flux_module.current_map_id
+                        onClicked: root.flux_module.select_map(map_row.map_id)
+                    }
+
+                    RenameItemButton {
+                        currentName: map_row.map_name
+                        title: qsTr("Rename Flux Map")
+                        toolTip: qsTr("Rename %1").arg(map_row.map_name)
+                        onRenameRequested: name =>
+                            root.flux_module.computed_maps_model.rename_map(map_row.map_id, name)
+                    }
+
+                    STIconButton {
+                        icon: "\uf2ed"
+                        toolTip: qsTr("Delete %1").arg(map_row.map_name)
+                        onClicked: {
+                            delete_map_dialog.mapId = map_row.map_id
+                            delete_map_dialog.mapName = map_row.map_name
+                            delete_map_dialog.open()
+                        }
+                    }
+                }
+
+                STDialog {
+                    id: delete_map_dialog
+                    property var mapId
+                    property string mapName
+
+                    parent: Overlay.overlay
+                    anchors.centerIn: parent
+                    width: 320
+                    modal: true
+                    title: qsTr("Delete Flux Map")
+
+                    Label {
+                        width: delete_map_dialog.availableWidth
+                        text: qsTr("Delete %1?").arg(delete_map_dialog.mapName)
+                        wrapMode: Text.WordWrap
+                    }
+
+                    footer: STDialogButtonBox {
+                        STButton {
+                            text: qsTr("Cancel")
+                            DialogButtonBox.buttonRole: DialogButtonBox.RejectRole
+                        }
+                        STDangerousButton {
+                            text: qsTr("Delete")
+                            DialogButtonBox.buttonRole: DialogButtonBox.DestructiveRole
+                            onClicked: delete_map_dialog.accept()
+                        }
+                    }
+
+                    onAccepted: root.flux_module.delete_map(mapId)
+
+                    Connections {
+                        target: root.flux_module.computed_maps_model
+                        function onModelReset() {
+                            if (delete_map_dialog.visible &&
+                                target.index_of(delete_map_dialog.mapId) < 0) {
+                                delete_map_dialog.close()
+                            }
+                        }
                     }
                 }
             }
+        }
+
+        STFormPanel {
+            collapsible: true
+            title: qsTr("Current Flux Map")
+            documentationKey: "analyze.flux.display"
+            visible: root.flux_module.has_results &&
+                     root.flux_module.current_map_id !== 0
 
             Image {
                 id: flux_image_container
@@ -131,7 +245,7 @@ STScrollView {
 
                 STIconButton {
                     icon: "\uf019"
-                    toolTip: "Save the displayed flux-map image"
+                    toolTip: qsTr("Save the displayed flux-map image")
 
                     anchors.bottom: parent.bottom
                     anchors.right: parent.right
@@ -244,11 +358,11 @@ STScrollView {
                 id: map_selector
                 Layout.fillWidth: true
                 iconModel: ["\uf00a", "\uf141"]
-                model: ["Bins", "Points"]
+                model: [qsTr("Bins"), qsTr("Points")]
             }
 
             STSwitch {
-                text: "Hide Scene Geometry"
+                text: qsTr("Hide Scene Geometry")
                 checked: !AppData.flux.show_other_geometry
                 onToggled: AppData.flux.show_other_geometry = !checked
             }
@@ -257,13 +371,13 @@ STScrollView {
 
         STFormPanel {
             collapsible: true
-            title: "Map Statistics"
+            title: qsTr("Map Statistics")
             documentationKey: "analyze.flux.stats"
             visible: root.flux_module.has_results
                      && AppData.flux.current_image.length > 0
 
             STFormRow {
-                label: "Contributing Hits"
+                label: qsTr("Contributing Hits")
 
                 Label {
                     Layout.fillWidth: true
@@ -274,7 +388,7 @@ STScrollView {
             }
 
             STFormRow {
-                label: "Plotted Power"
+                label: qsTr("Plotted Power")
 
                 Label {
                     Layout.fillWidth: true
@@ -284,7 +398,7 @@ STScrollView {
             }
 
             STFormRow {
-                label: "Peak Flux"
+                label: qsTr("Peak Flux")
 
                 Label {
                     Layout.fillWidth: true
@@ -294,7 +408,7 @@ STScrollView {
             }
 
             STFormRow {
-                label: "Minimum Flux"
+                label: qsTr("Minimum Flux")
 
                 Label {
                     Layout.fillWidth: true
@@ -304,7 +418,7 @@ STScrollView {
             }
 
             STFormRow {
-                label: "Average Flux"
+                label: qsTr("Average Flux")
 
                 Label {
                     Layout.fillWidth: true
@@ -314,7 +428,7 @@ STScrollView {
             }
 
             STFormRow {
-                label: "Flux Standard Deviation"
+                label: qsTr("Flux Standard Deviation")
 
                 Label {
                     Layout.fillWidth: true
@@ -324,7 +438,7 @@ STScrollView {
             }
 
             STFormRow {
-                label: "Uniformity"
+                label: qsTr("Uniformity")
 
                 Label {
                     Layout.fillWidth: true
@@ -334,7 +448,7 @@ STScrollView {
             }
 
             STFormRow {
-                label: "Peak Flux Uncertainty"
+                label: qsTr("Peak Flux Uncertainty")
 
                 Label {
                     Layout.fillWidth: true
@@ -344,7 +458,7 @@ STScrollView {
             }
 
             STFormRow {
-                label: "Average Flux Uncertainty"
+                label: qsTr("Average Flux Uncertainty")
 
                 Label {
                     Layout.fillWidth: true
@@ -354,7 +468,7 @@ STScrollView {
             }
 
             STFormRow {
-                label: "Global Centroid"
+                label: qsTr("Global Centroid")
 
                 Label {
                     property vector3d cent: root.flux_module.current_flux_stats.centroid
@@ -365,7 +479,7 @@ STScrollView {
             }
 
             STFormRow {
-                label: "Local Centroid"
+                label: qsTr("Local Centroid")
 
                 Label {
                     property vector3d cent: root.flux_module.current_flux_stats.local_centroid
@@ -378,7 +492,7 @@ STScrollView {
 
         STFormPanel {
             collapsible: true
-            title: "Compute Flux Map"
+            title: qsTr("Compute Flux Map")
             visible: root.flux_module.has_results
 
             STDocumentationSection {
@@ -386,7 +500,7 @@ STScrollView {
             }
 
             STFormRow {
-                label: "Element"
+                label: qsTr("Element")
 
                 RowLayout {
                     Layout.fillWidth: true
@@ -396,7 +510,7 @@ STScrollView {
                         Layout.fillWidth: true
 
                         text: AppData.flux.current_entity_name.length ?
-                                  AppData.flux.current_entity_name : "Select Element"
+                                  AppData.flux.current_entity_name : qsTr("Select Element")
                         left_text_icon: "\uf03a"
 
                         onClicked: entity_pop.open()
@@ -413,7 +527,7 @@ STScrollView {
 
                     STIconButton {
                         icon: "\uf245"
-                        toolTip: "Pick element from view"
+                        toolTip: qsTr("Pick element from view")
 
                         onClicked: {
                             App.view.simulation_content_view = true
@@ -423,7 +537,7 @@ STScrollView {
 
                     STIconButton {
                         icon: "\uf140"
-                        toolTip: "Orient Camera to Element"
+                        toolTip: qsTr("Orient Camera to Element")
                         enabled: AppData.flux.current_entity.is_valid()
 
                         onClicked: {
@@ -440,22 +554,34 @@ STScrollView {
             }
 
             STFormRow {
-                label: "Ray Contributions"
+                label: qsTr("Ray Contributions")
 
                 STButton {
                     Layout.fillWidth: true
-                    text: root.contributionSummary()
-                    onClicked: contribution_filter_popup.open()
+                    text: root.pickingContributions
+                          ? qsTr("Done Picking (%1)").arg(root.flux_module.pending_flux_maps.upstream_elements.length)
+                          : root.contributionSummary()
+                    onClicked: root.openContributionFilters()
+
+                    ToolTip.visible: hovered && root.pickingContributions
+                    ToolTip.text: qsTr("Click elements in the viewport to toggle them. Press Esc to finish.")
 
                     FluxRayFilterPopup {
                         id: contribution_filter_popup
                         filterModel: root.flux_module.pending_flux_maps
+                        elementModel: root.flux_module.entity_model
+
+                        onPickFromViewport: {
+                            close()
+                            App.view.simulation_content_view = true
+                            App.view.mouse_mode = ViewModule.SelectFluxUpstreamElement
+                        }
                     }
                 }
             }
 
             STFormRow {
-                label: "Color Map"
+                label: qsTr("Color Map")
 
                 STColorMapCombo {
                     Layout.fillWidth: true
@@ -473,7 +599,7 @@ STScrollView {
             }
 
             STFormRow {
-                label: "Solar DNI (W/m²)"
+                label: qsTr("Solar DNI (W/m²)")
 
                 STDoubleSpinBox {
                     Layout.fillWidth: true
@@ -492,13 +618,13 @@ STScrollView {
             }
 
             STSwitch {
-                text: "Show Triangle Grid"
+                text: qsTr("Show Triangle Grid")
                 checked: AppData.flux.pending_flux_maps.show_mesh_grid
                 onToggled: AppData.flux.pending_flux_maps.show_mesh_grid = checked
             }
 
             STFormRow {
-                label: "Flux Grid Resolution"
+                label: qsTr("Flux Grid Resolution")
 
                 STComboBox {
                     Layout.fillWidth: true
@@ -535,16 +661,16 @@ STScrollView {
             }
 
             STFormRow {
-                label: "Smoothing"
+                label: qsTr("Smoothing")
 
                 STComboBox {
                     Layout.fillWidth: true
 
                     model: [
-                        { value: 0, text: "None" },
-                        { value: 2, text: "Light (2-bin radius)" },
-                        { value: 4, text: "Medium (4-bin radius)" },
-                        { value: 8, text: "Strong (8-bin radius)" },
+                        { value: 0, text: qsTr("None") },
+                        { value: 2, text: qsTr("Light (2-bin radius)") },
+                        { value: 4, text: qsTr("Medium (4-bin radius)") },
+                        { value: 8, text: qsTr("Strong (8-bin radius)") },
                     ]
                     textRole: "text"
                     valueRole: "value"
@@ -559,7 +685,7 @@ STScrollView {
             }
 
             STFormRow {
-                label: "Surface Detail"
+                label: qsTr("Surface Detail")
 
                 STSpinBox {
                     Layout.fillWidth: true
@@ -583,7 +709,7 @@ STScrollView {
                 visible: count > 0
 
                 delegate: Rectangle {
-                    required property var entity;
+                    required property var map_id;
                     required property int progress;
 
                     width: ListView.view.width
@@ -607,7 +733,7 @@ STScrollView {
                     Label {
                         anchors.fill: parent
 
-                        text: "Map for " + parent.entity + ": " + parent.progress + "%"
+                        text: qsTr("Map %1: %2%").arg(parent.map_id).arg(parent.progress)
 
                         verticalAlignment: Qt.AlignVCenter
                         horizontalAlignment: Qt.AlignHCenter
@@ -618,9 +744,10 @@ STScrollView {
 
             STButton {
                 Layout.fillWidth: true
-                enabled: AppData.flux.current_entity.is_valid()
+                enabled: AppData.flux.current_entity.is_valid() &&
+                         root.contributionFilterReady
 
-                text: "Compute Map"
+                text: qsTr("Compute Map")
                 left_text_icon: "\uf0da"
 
                 onClicked: {
@@ -631,14 +758,15 @@ STScrollView {
             STButton {
                 Layout.fillWidth: true
 
-                text: "Compute Maps for All Elements"
+                text: qsTr("Compute Maps for All Elements")
+                enabled: root.contributionFilterReady
                 left_text_icon: "\uf252"
 
                 onClicked: batch_warn.open()
 
                 STDialog {
                     id: batch_warn
-                    title: "Batch Compute All Maps"
+                    title: qsTr("Batch Compute All Maps")
 
                     height: 256
                     width: 320
@@ -647,13 +775,13 @@ STScrollView {
                         anchors.fill: parent
                         Label {
                             Layout.fillWidth: true
-                            text: "This will generate flux maps for ALL elements which have an interacting ray."
+                            text: qsTr("This will generate flux maps for ALL elements which have an interacting ray.")
                             wrapMode: Label.WrapAtWordBoundaryOrAnywhere
                         }
 
                         Label {
                             Layout.fillWidth: true
-                            text: "Depending on the size of the scene, this operation could take a significant amount of time and compute resources."
+                            text: qsTr("Depending on the size of the scene, this operation could take a significant amount of time and compute resources.")
                             wrapMode: Label.WrapAtWordBoundaryOrAnywhere
                         }
                     }
@@ -711,7 +839,7 @@ STScrollView {
                         STDangerousButton {
                             id: cancel_batch_button
 
-                            text: "Cancel"
+                            text: qsTr("Cancel")
 
                             onClicked: AppData.flux.cancel_batch()
                         }
@@ -721,76 +849,5 @@ STScrollView {
 
         }
 
-        STFormPanel {
-            // Disable for now until this is a working feature
-            visible: false
-
-            collapsible: true
-            title: "Normalized Ray Volume"
-            documentationKey: "analyze.flux.volume"
-
-            STFormRow {
-                label: "Grid Resolution"
-
-                STSpinBox {
-                    id: resolution_spin
-                    Layout.fillWidth: true
-
-                    value: 512
-                    from: 64
-                    to: 2048
-                }
-            }
-
-            STButton {
-                enabled: !AppData.flux.ray_volume_flux_in_progress
-                Layout.fillWidth: true
-
-                text: "Start Raster"
-                left_text_icon: "\uf0da"
-
-                onClicked: {
-                    AppData.flux.start_generate_volume_flux(resolution_spin.value)
-                }
-            }
-
-            STPropertySeparator {
-                title: "Isosurface"
-            }
-
-            STFormRow {
-                label: "Isovalue"
-
-                STDoubleSpinBox {
-                    id: iso_spin
-                    Layout.fillWidth: true
-
-                    value: 0.90
-                    from: 0.0
-                    stepSize: .01
-                    decimals: 2
-                    to: 1.0
-                }
-            }
-
-            STButton {
-                enabled: !AppData.flux.ray_volume_flux_in_progress
-                Layout.fillWidth: true
-
-                text: "Generate Surface"
-                left_text_icon: "\uf0da"
-
-                onClicked: {
-                    AppData.flux.start_generate_isosurface(iso_spin.value)
-                }
-            }
-
-            STSwitch {
-                text: "Visible"
-                checked: AppData.flux.show_flux_volume
-                onToggled: AppData.flux.show_flux_volume = checked
-            }
-
-        }
     }
 }

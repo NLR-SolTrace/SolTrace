@@ -14,13 +14,13 @@ STScrollView {
         spacing: 12
 
         Header {
-            text: "Build Information"
+            text: qsTr("Build Information")
         }
 
         STPropertyPanel {
             Layout.fillWidth: true
 
-            title: "Version"
+            title: qsTr("Version")
             collapsed: false
 
             ColumnLayout {
@@ -35,7 +35,7 @@ STScrollView {
 
                 STClickableLabel {
                     Layout.fillWidth: true
-                    text: "Copy build info to clipboard"
+                    text: qsTr("Copy build info to clipboard")
                     color: Material.accentColor
                     borderWidth: 0
 

@@ -38,7 +38,7 @@ STScrollView {
                     Layout.rightMargin: banner.horizontalPadding
                     font.pointSize: 18
                     font.family: "CMU Serif"
-                    text: "Welcome to SolTrace"
+                    text: qsTr("Welcome to SolTrace")
                     font.bold: true
                     font.capitalization: Font.SmallCaps
                 }
@@ -48,7 +48,7 @@ STScrollView {
                     Layout.leftMargin: banner.horizontalPadding
                     Layout.rightMargin: banner.horizontalPadding
                     Layout.bottomMargin: banner.verticalPadding
-                    text: "An optical ray tracing tool for modeling concentrating solar power systems. Define your optical geometry, trace rays through the system, and analyze the resulting flux distributions."
+                    text: qsTr("An optical ray tracing tool for modeling concentrating solar power systems. Define your optical geometry, trace rays through the system, and analyze the resulting flux distributions.")
                     wrapMode: Text.WordWrap
                 }
             }
@@ -58,23 +58,23 @@ STScrollView {
             model: [
                 {
                     step: "1",
-                    title: "Load Scene",
-                    description: "Add a scene to the environment by loading a .stinput or .json file. You can load multiple scenes and switch between them."
+                    title: qsTr("Load Scene"),
+                    description: qsTr("Add a scene to the environment by loading a .stinput or .json file. You can load multiple scenes and switch between them.")
                 },
                 {
                     step: "2",
-                    title: "Configure Scene",
-                    description: "Set the sun shape and position, define optical properties, and arrange stages and elements that make up your concentrator geometry."
+                    title: qsTr("Configure Scene"),
+                    description: qsTr("Set the sun shape and position, define optical properties, and arrange stages and elements that make up your concentrator geometry.")
                 },
                 {
                     step: "3",
-                    title: "Trace Scene",
-                    description: "Configure ray tracing parameters, run the simulation, and review diagnostic output such as logs and bounding boxes."
+                    title: qsTr("Trace Scene"),
+                    description: qsTr("Configure ray tracing parameters, run the simulation, and review diagnostic output such as logs and bounding boxes.")
                 },
                 {
                     step: "4",
-                    title: "Analyze Results",
-                    description: "Explore simulation results, inspect ray intersections, analyze flux distributions, and export data. Run multiple traces to compare results."
+                    title: qsTr("Analyze Results"),
+                    description: qsTr("Explore simulation results, inspect ray intersections, analyze flux distributions, and export data. Run multiple traces to compare results.")
                 }
             ]
 

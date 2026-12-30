@@ -8,11 +8,14 @@
 #include <QQmlEngine>
 #include <QVariantMap>
 #include <QtQuick3D/qquick3dgeometry.h>
+#include <QtQuick3D/qquick3dinstancing.h>
 
 #include <memory>
 
 
 namespace SolTrace::GUI::Analysis {
+
+class RayHitInstances;
 
 /// A not-bitset of ray event types
 struct EventTypeContainer {
@@ -60,12 +63,15 @@ struct RayInteractionTable : public Support::StructTableModel<UIRayRecord> {
 /// Class that builds/rebuilds ray geometry for QML visualization
 ///
 /// TODO: make all deltas queued up for Concurrent off thread rebuilding of geom
-/// TODO: move to tubes and instancing?
 class RayGeometry : public QQuick3DGeometry {
     Q_OBJECT
     QML_ELEMENT
+    Q_PROPERTY(QQuick3DGeometry* marker_geometry READ marker_geometry CONSTANT)
+    Q_PROPERTY(QQuick3DInstancing* marker_instances READ marker_instances CONSTANT)
 
     SolTrace::GUI::Data::SimulationResultPtr m_database;
+    QQuick3DGeometry* m_marker_geometry;
+    RayHitInstances*  m_marker_instances;
 
     EventTypeContainer m_include_events;
 
@@ -130,6 +136,9 @@ private slots:
 
 public:
     explicit RayGeometry(QQuick3DObject* parent = nullptr);
+
+    QQuick3DGeometry* marker_geometry() const { return m_marker_geometry; }
+    QQuick3DInstancing* marker_instances() const;
 
     /// Reset with new simulation results
     void set_results(SolTrace::GUI::Data::SimulationResultPtr);

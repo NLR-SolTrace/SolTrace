@@ -1,3 +1,4 @@
+#include "app/app_settings.h"
 #include "app/logging.h"
 
 #include <QApplication>
@@ -7,6 +8,7 @@
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
 #include <QQuickWindow>
+#include <QTranslator>
 
 /// List of known fonts
 constexpr auto font_list = std::array {
@@ -32,6 +34,9 @@ int main(int argc, char* argv[]) {
     app.setApplicationName("SolTrace");
 
     SolTrace::GUI::App::initialize_logging_handler();
+
+    QTranslator translator;
+    SolTrace::GUI::App::AppSettings::install_startup_translation(translator);
 
     // Start up splash screen
 

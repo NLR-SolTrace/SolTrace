@@ -10,18 +10,16 @@ RowLayout {
     id: root
 
     required property int available_width
-    required property bool show_logos
-    property bool show_branding: true
     property bool show_context: true
     property bool show_left_panel_toggle: true
 
     function getTitle() {
         switch (App.view.workflow_phase) {
-            case ViewModule.Load: return "Scene"
-            case ViewModule.Configure: return "Scene"
-            case ViewModule.Simulate: return "Scene"
-            case ViewModule.Analyze: return "Results"
-            default: return "Other"
+            case ViewModule.Load: return qsTr("Scene")
+            case ViewModule.Configure: return qsTr("Scene")
+            case ViewModule.Simulate: return qsTr("Scene")
+            case ViewModule.Analyze: return qsTr("Results")
+            default: return qsTr("Other")
         }
     }
 
@@ -31,10 +29,10 @@ RowLayout {
     readonly property string current_context_name: analyzing
                                                    ? (App.simulation.current_simulation_result_name.length ?
                                                           App.simulation.current_simulation_result_name
-                                                        : "None")
+                                                        : qsTr("None"))
                                                    : (App.file_source.current_database ?
                                                           App.file_source.current_database.name
-                                                        : "None")
+                                                        : qsTr("None"))
 
     spacing: 0
 
@@ -51,7 +49,7 @@ RowLayout {
         //Layout.rightMargin: 10
 
         icon: "\uf0c9"
-        toolTip: (App.view.left_panel.visible ? "Close": "Open") + " Left Panel"
+        toolTip: App.view.left_panel.visible ? qsTr("Close Left Panel") : qsTr("Open Left Panel")
 
         iconSize: 20
         onClicked: App.view.toggle_left_panel(root.available_width);
@@ -59,7 +57,6 @@ RowLayout {
 
     Item {
         id: soltrace_logo
-        visible: root.show_branding && root.show_logos
 
         Layout.alignment: Qt.AlignVCenter
 
@@ -161,7 +158,7 @@ RowLayout {
                     color: Material.color(Material.Yellow)
                     visible: AppData.is_prerelease && !AppData.recording_mode
 
-                    text: "This version of SolTrace is intended for testing and evaluation. Features, file formats, and simulation behavior may change before the final release. Verify important results with a stable release before using them for production work."
+                    text: qsTr("This version of SolTrace is intended for testing and evaluation. Features, file formats, and simulation behavior may change before the final release. Verify important results with a stable release before using them for production work.")
                     wrapMode: Label.WrapAtWordBoundaryOrAnywhere
                 }
 
@@ -179,16 +176,16 @@ RowLayout {
                     }
 
                     model: ListModel {
-                        ListElement { name: "Get Started"; icon: "\uf005" }
-                        ListElement { name: "What's New"; icon: "\uf587" }
-                        ListElement { name: "Overview"; icon: "\ue0bb" }
-                        ListElement { name: "Community"; icon: "\uf500" }
-                        ListElement { name: "Licenses"; icon: "\ue447" }
-                        ListElement { name: "Build & Logs"; icon: "\uf7d9" }
+                        ListElement { name: QT_TR_NOOP("Get Started"); icon: "\uf005" }
+                        ListElement { name: QT_TR_NOOP("What's New"); icon: "\uf587" }
+                        ListElement { name: QT_TR_NOOP("Overview"); icon: "\ue0bb" }
+                        ListElement { name: QT_TR_NOOP("Community"); icon: "\uf500" }
+                        ListElement { name: QT_TR_NOOP("Licenses"); icon: "\ue447" }
+                        ListElement { name: QT_TR_NOOP("Build & Logs"); icon: "\uf7d9" }
                     }
 
                     listDelegate: ItemDelegate {
-                        text: itemModel ? itemModel.name : ""
+                        text: itemModel ? qsTr(itemModel.name) : ""
                         highlighted: isCurrent
                         width: parent ? parent.width : implicitWidth
 
@@ -202,7 +199,7 @@ RowLayout {
                                 Layout.preferredWidth: 32
                             }
                             Label {
-                                text: itemModel ? itemModel.name : ""
+                                text: itemModel ? qsTr(itemModel.name) : ""
                                 Layout.fillWidth: true
                             }
                         }
@@ -290,17 +287,14 @@ RowLayout {
             Layout.bottomMargin: 10
             Layout.preferredWidth: 1
             color: Material.dividerColor
-
-            visible: !root.analyzing
         }
 
         STIconButton {
-            visible: !root.analyzing
             enabled: !App.file_source.is_loading
             Layout.minimumWidth: implicitWidth
             Layout.preferredWidth: implicitWidth
             icon: "\uf56f"
-            toolTip: "Load Scene"
+            toolTip: qsTr("Load Scene")
             onClicked: file_menu.open()
 
             WorkflowFileMenu {
@@ -310,12 +304,11 @@ RowLayout {
         }
 
         STIconButton {
-            visible: !root.analyzing && !!App.file_source.current_database
-            enabled: !App.file_source.is_loading
+            enabled: !!App.file_source.current_database && !App.file_source.is_loading
             Layout.minimumWidth: implicitWidth
             Layout.preferredWidth: implicitWidth
             icon: "\uf0c7"
-            toolTip: "Save Scene"
+            toolTip: qsTr("Save Scene")
             onClicked: file_controller.save_current()
         }
     }

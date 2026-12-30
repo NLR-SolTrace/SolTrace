@@ -308,6 +308,8 @@ public:
 
     bool import_from_file(const char *file_name);
     bool import_from_file(const std::string file_name);
+    /// Import legacy input and report the failing section when returning false.
+    bool import_from_file(const std::string& file_name, std::string& error);
 
     /// @brief Import simulation data from a JSON file.
     /// @param file_name Path to the JSON file to import.

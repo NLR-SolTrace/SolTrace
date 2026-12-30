@@ -27,6 +27,8 @@ ComboBox {
         implicitWidth: 160
         implicitHeight: 32
         radius: height / 2
+        border.color: root.visualFocus ? root.Material.accentColor : "black"
+        border.width: root.visualFocus ? 2 : 0
     }
 
     contentItem: RowLayout {

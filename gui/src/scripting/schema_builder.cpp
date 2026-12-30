@@ -1,5 +1,6 @@
 #include "schema_builder.h"
 #include "scripting/script_db_interface.h"
+#include "scripting/script.h"
 
 #include <QDebug>
 #include <QFile>
@@ -7,7 +8,9 @@
 #include <QJsonObject>
 #include <QMetaMethod>
 #include <QMetaObject>
+#include <QRegularExpression>
 #include <QStringList>
+#include <QSet>
 
 #include <algorithm>
 
@@ -127,6 +130,27 @@ static QString clean_type(QString s) {
     return s;
 }
 
+static void append_methods(QJsonArray& methods, const QMetaObject& meta,
+                           QHash<QString, QString> const& descriptions) {
+    QSet<QString> seen;
+    for (int i = meta.methodCount() - 1; i >= meta.methodOffset(); --i) {
+        auto method = meta.method(i);
+        if (method.methodType() != QMetaMethod::Slot || (method.attributes() & QMetaMethod::Cloned)) continue;
+        const QString name = QString::fromLatin1(method.name());
+        if (!descriptions.contains(name) || seen.contains(name)) continue;
+        seen.insert(name);
+        FunctionRecord record;
+        record.name = name;
+        record.desc = descriptions.value(name);
+        for (int p = 0; p < method.parameterCount(); ++p) {
+            record.args.emplace_back(QString::fromLatin1(method.parameterNames()[p]),
+                                     clean_type(QString::fromLatin1(method.parameterTypeName(p))));
+        }
+        record.return_type = clean_type(method.typeName());
+        methods.append(record.to_object());
+    }
+}
+
 QJsonObject SchemaBuilder::build(ScriptDBInterface* iface, QString task) {
 
     QJsonArray all_methods;
@@ -169,7 +193,7 @@ QJsonObject SchemaBuilder::build(ScriptDBInterface* iface, QString task) {
         all_methods.push_back(record.to_object());
     }
 
-    auto const sim_methods = QJsonArray {
+    auto sim_methods = QJsonArray {
         FunctionRecord {
             .name = QStringLiteral("start"),
             .desc = QStringLiteral(
@@ -181,7 +205,7 @@ QJsonObject SchemaBuilder::build(ScriptDBInterface* iface, QString task) {
             .to_object(),
     };
 
-    auto const scenes_methods = QJsonArray {
+    auto scenes_methods = QJsonArray {
         FunctionRecord {
             .name = QStringLiteral("set_current_index"),
             .desc = QStringLiteral("Select an open scene by zero-based index."),
@@ -226,6 +250,27 @@ QJsonObject SchemaBuilder::build(ScriptDBInterface* iface, QString task) {
         }
             .to_object(),
     };
+
+    append_methods(sim_methods, ScriptSimulationInterface::staticMetaObject, {
+        {"list_runners", "List available simulation runners."},
+        {"status", "Read current simulation progress and selected result ID."},
+        {"list_results", "List completed simulation results and their IDs."},
+        {"select_result", "Select a completed simulation result by ID."},
+        {"cancel", "Cancel the running simulation."},
+    });
+    append_methods(scenes_methods, ScriptSceneInterface::staticMetaObject, {
+        {"list", "List open scenes and the current selection."},
+    });
+    QJsonArray flux_methods;
+    append_methods(flux_methods, ScriptFluxInterface::staticMetaObject, {
+        {"generate", "Start a flux map for an element of the selected result; returns a map ID."},
+        {"list_elements", "Query element IDs and hit counts in the selected immutable result scene."},
+        {"list", "List completed and pending maps of the selected result."},
+        {"get_stats", "Get map status and flux statistics by map ID."},
+        {"export_map", "Export a completed map as PNG relative to the working directory."},
+        {"rename_map", "Rename a completed map by ID; an empty name restores the default label."},
+        {"delete_map", "Delete a completed map by ID."},
+    });
 
     auto const refs_methods = QJsonArray {
         FunctionRecord {
@@ -347,7 +392,7 @@ QJsonObject SchemaBuilder::build(ScriptDBInterface* iface, QString task) {
           QJsonObject {
               { QStringLiteral("language"), QStringLiteral("javascript") },
               { QStringLiteral("global_objects"),
-                QJsonArray() << "db" << "refs" << "sim" << "scenes" },
+                QJsonArray() << "db" << "refs" << "sim" << "scenes" << "flux" },
           } },
 
         {
@@ -359,6 +404,7 @@ QJsonObject SchemaBuilder::build(ScriptDBInterface* iface, QString task) {
                 { QStringLiteral("SingleReference"), single_reference_methods },
                 { QStringLiteral("ReferenceGroup"), reference_group_methods },
                 { QStringLiteral("sim"), sim_methods },
+                { QStringLiteral("flux"), flux_methods },
                 { QStringLiteral("scenes"), scenes_methods },
             },
         },
@@ -374,7 +420,7 @@ QString SchemaBuilder::build_markdown(ScriptDBInterface* iface, QString task) {
     QStringList lines;
     lines << QStringLiteral("# SolTrace Script API") << QString { }
           << QStringLiteral("Runtime: JavaScript")
-          << QStringLiteral("Global objects: db, refs, sim, scenes");
+          << QStringLiteral("Global objects: db, refs, sim, scenes, flux");
 
     if (!task.isEmpty()) {
         lines << QString { } << QStringLiteral("Task: %1").arg(task);
@@ -417,6 +463,90 @@ QString SchemaBuilder::build_markdown(ScriptDBInterface* iface, QString task) {
     if (!app_docs.isEmpty()) { lines << QString { } << app_docs; }
 
     return lines.join('\n').trimmed();
+}
+
+static void collect_reference_details(QHash<QString, QString>& details,
+                                      QString const& docs) {
+    static const QRegularExpression heading(
+        QStringLiteral(R"(^## ([\w.]+)\([^\n]*\)[^\S\n]*$)"),
+        QRegularExpression::MultilineOption);
+    auto sections = heading.globalMatch(docs);
+    if (!sections.hasNext()) return;
+
+    auto current = sections.next();
+    while (true) {
+        const auto next = sections.hasNext() ? sections.next()
+                                            : QRegularExpressionMatch();
+        const auto end = next.hasMatch() ? next.capturedStart() : docs.size();
+        details.insert(current.captured(1),
+                       docs.mid(current.capturedEnd(), end - current.capturedEnd())
+                           .trimmed());
+        if (!next.hasMatch()) break;
+        current = next;
+    }
+}
+
+QVariantList SchemaBuilder::build_reference(ScriptDBInterface* iface) {
+    QHash<QString, QString> details;
+    collect_reference_details(details, load_app_api_docs());
+    collect_reference_details(details, load_reference_api_docs());
+
+    const auto api = build(iface, {}).value(QStringLiteral("api")).toObject();
+    const auto objects = { "db", "sim", "scenes", "flux", "refs", "ReferenceScope",
+                           "SingleReference", "ReferenceGroup" };
+    QHash<QString, QStringList> db_signatures;
+    const auto* meta_object = iface->metaObject();
+    for (int i = meta_object->methodOffset(); i < meta_object->methodCount(); ++i) {
+        const auto method = meta_object->method(i);
+        const auto name = QString::fromLatin1(method.name());
+        const auto parameter_names = method.parameterNames();
+        QStringList parameters;
+        for (int argument = 0; argument < method.parameterCount(); ++argument) {
+            parameters.append(QStringLiteral("%1: %2").arg(
+                QString::fromLatin1(parameter_names.value(argument)),
+                clean_type(QString::fromLatin1(method.parameterTypeName(argument)))));
+        }
+        auto& signatures = db_signatures[name];
+        const auto signature = QStringLiteral("db.%1(%2)").arg(
+            name, parameters.join(QStringLiteral(", ")));
+        if (!signatures.contains(signature)) signatures.append(signature);
+    }
+
+    QVariantList entries;
+
+    for (const auto* object : objects) {
+        const auto object_name = QString::fromLatin1(object);
+        const auto methods = api.value(object_name).toArray();
+        for (auto const& value : methods) {
+            const auto method = value.toObject();
+            const auto description =
+                method.value(QStringLiteral("description")).toString();
+            const auto name = method.value(QStringLiteral("name")).toString();
+            const auto qualified_name = object_name + QLatin1Char('.') + name;
+            QStringList parameters;
+            for (auto const& parameter :
+                 method.value(QStringLiteral("args")).toArray()) {
+                const auto argument = parameter.toObject();
+                parameters.append(QStringLiteral("%1: %2").arg(
+                    argument.value(QStringLiteral("name")).toString(),
+                    argument.value(QStringLiteral("type")).toString()));
+            }
+            const auto signature = QStringLiteral("%1(%2)").arg(
+                qualified_name, parameters.join(QStringLiteral(", ")));
+            const auto signatures = object_name == QStringLiteral("db")
+                                        ? db_signatures.value(name, { signature })
+                                        : QStringList { signature };
+            auto entry = method.toVariantMap();
+            entry.insert(QStringLiteral("qualifiedName"), qualified_name);
+            entry.insert(QStringLiteral("category"),
+                         object_name.front().isUpper() ? QStringLiteral("refs") : object_name);
+            entry.insert(QStringLiteral("signatures"), signatures);
+            entry.insert(QStringLiteral("summary"), description.section(QLatin1Char('\n'), 0, 0));
+            entry.insert(QStringLiteral("details"), details.value(qualified_name, description));
+            entries.append(entry);
+        }
+    }
+    return entries;
 }
 
 } // namespace SolTrace::GUI::Scripting

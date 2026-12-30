@@ -1,5 +1,4 @@
 #include "simulationresult.h"
-#include "analysis/rays/ray_volume_raster.h"
 
 #include "database.h"
 

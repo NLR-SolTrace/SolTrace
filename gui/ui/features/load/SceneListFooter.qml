@@ -18,16 +18,16 @@ RowLayout {
     STIconButton {
         enabled: !!AppData.file_source.current_database
         icon: "\ue52f"
-        label: "Example"
-        toolTip: "Load Example"
+        label: qsTr("Example")
+        toolTip: qsTr("Load Example")
         onClicked: file_controller.open_example()
     }
 
     STIconButton {
         enabled: !AppData.file_source.is_loading
         icon: "\uf56f"
-        label: "Import"
-        toolTip: "Import Scene"
+        label: qsTr("Import")
+        toolTip: qsTr("Import Scene")
 
         onClicked: file_menu.open()
 
@@ -38,8 +38,8 @@ RowLayout {
 
     STIconButton {
         icon: "\uf055"
-        label: "Blank"
-        toolTip: "Create Blank Scene"
+        label: qsTr("Blank")
+        toolTip: qsTr("Create Blank Scene")
 
         onClicked: new_name_pop.open()
 
@@ -50,7 +50,7 @@ RowLayout {
 
             STTextField {
                 id: text_input
-                placeholderText: "New scene name..."
+                placeholderText: qsTr("New scene name...")
 
                 onAccepted: new_name_pop.accept()
             }

@@ -8,7 +8,7 @@ ColumnLayout {
     property int from: 0
     property int to: 100
     property int value: 50
-    property string text: "Label"
+    property string text: qsTr("Label")
 
     signal modified()
 

@@ -22,8 +22,8 @@ Item {
     default property alias content: children_area.data
 
     property bool highlighted: ListView.isCurrent ? ListView.isCurrent : false
-    property bool hovered: mouse_area.containsMouse
-    property bool down: mouse_area.containsPress
+    property bool hovered: rowAction.hovered
+    property bool down: rowAction.down
 
     property string text
 
@@ -55,13 +55,14 @@ Item {
                          :
                            "transparent"
         radius: 14
+        border.color: Material.accentColor
+        border.width: rowAction.visualFocus ? 2 : 0
     }
 
-    MouseArea {
-        id: mouse_area
+    STActionTarget {
+        id: rowAction
         anchors.fill: parent
-
-        hoverEnabled: true
+        text: control.text
 
         onClicked: control.clicked()
     }
@@ -88,6 +89,7 @@ Item {
             }
 
             STTextField {
+                id: nameField
                 visible: title_row.is_editing
 
                 Layout.fillWidth: true
@@ -103,15 +105,22 @@ Item {
                 onAccepted: {
                     control.rename(text)
                     title_row.is_editing = false
-                    focus = false
+                    rowAction.forceActiveFocus(Qt.TabFocusReason)
                 }
             }
 
             STIconButton {
                 visible: control.expanded && control.can_rename
                 icon: "\uf303"
+                toolTip: qsTr("Rename")
 
-                onClicked: title_row.is_editing = !title_row.is_editing
+                onClicked: {
+                    title_row.is_editing = !title_row.is_editing
+                    if (title_row.is_editing) {
+                        nameField.forceActiveFocus()
+                        nameField.selectAll()
+                    }
+                }
             }
         }
 

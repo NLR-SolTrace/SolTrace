@@ -6,6 +6,7 @@
 #include "data_io/database_export.h"
 #include "data_io/database_notification.h"
 #include "entity.h"
+#include "support/asynctask.h"
 #include "support/qt_helpers.h"
 #include "support/result.h"
 
@@ -49,7 +50,11 @@ public:
     /// the database constructor. We have this split here so that we can
     /// allocate a database on one thread and fill it in another.
     /// Thus: DO NOT DO QObject THINGS IN THIS FUNCTION, only fill the reg.
-    void import(SD::SimulationData&, bool legacy_import = false);
+    ///
+    /// Optional task controller to report progress
+    void import(SD::SimulationData&,
+                bool                  legacy_import,
+                Support::TaskControl* control);
 
     /// Convert a database back into a Soltrace dataset
     Support::Result<std::shared_ptr<DatabaseExport>, QString>

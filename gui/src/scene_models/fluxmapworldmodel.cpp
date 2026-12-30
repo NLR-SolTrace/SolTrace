@@ -65,14 +65,9 @@ void include_transformed_box(QVectorBoundsAccumulator& bounds,
 
 } // namespace
 
-static QString image_name(Entity e) {
-    return QString::number(entt::to_integral((entt::entity)e));
-}
-
-static QString
-image_key(SimulationResult const& results, Entity entity, quint64 revision) {
-    return results.id.toString(QUuid::WithoutBraces) + QLatin1Char('/') +
-           image_name(entity) + QLatin1Char('/') + QString::number(revision);
+QString flux_map_image_key(SimulationResult const& result, quint64 map_id) {
+    return result.id.toString(QUuid::WithoutBraces) + QLatin1Char('/') +
+           QString::number(map_id);
 }
 
 FluxTextureData::FluxTextureData(QQuick3DObject* parent)
@@ -115,25 +110,50 @@ PendingFluxMapModel::PendingFluxMapModel(QObject* parent)
 
 
 void PendingFluxMapModel::reset(SolTrace::GUI::Data::SimulationResultPtr res) {
+    m_failures.clear();
     emit cleared();
 
+    if (m_results != res) {
+        set_contribution_mode(Analysis::FluxContribution::All);
+        set_upstream_elements({ });
+    }
     m_results = res;
-    m_latest_requests.clear();
+    m_active_requests.clear();
     m_host = res && res->database ? res->database.get() : nullptr;
     m_compute->set_results(res);
 
     on_changed();
 
     if (res && res->database) {
-        for (auto const& [entity, record] : res->flux_maps) {
+        for (auto const& [map_id, record] : res->flux_maps) {
             if (!record.artifact) continue;
-            m_latest_requests[entity] = record.revision;
-            emit ready(entity,
+            m_last_map_id = std::max(m_last_map_id, map_id);
+            emit ready(map_id,
+                       record.entity,
                        record.artifact,
                        res->database.get(),
-                       image_key(*res, entity, record.revision));
+                       flux_map_image_key(*res, map_id));
         }
     }
+}
+
+void PendingFluxMapModel::set_upstream_selected(Entity entity, bool selected) {
+    if (!m_host || !m_host->valid(entity)) return;
+
+    auto elements = upstream_elements();
+    if (selected) {
+        if (!elements.contains(entity)) elements.append(entity);
+    } else {
+        elements.removeAll(entity);
+    }
+    set_upstream_elements(elements);
+}
+
+void PendingFluxMapModel::reset_contribution_filters() {
+    set_contribution_mode(Analysis::FluxContribution::All);
+    set_upstream_elements({ });
+    set_include_direct_sun_rays(true);
+    set_terminal_interactions_only(false);
 }
 
 void PendingFluxMapModel::on_changed() {
@@ -143,34 +163,36 @@ void PendingFluxMapModel::on_changed() {
 bool PendingFluxMapModel::is_current(
     SolTrace::GUI::Analysis::FluxMapRequestId const& request) const {
     if (!m_results || request.result_id != m_results->id) return false;
-    auto const iter = m_latest_requests.find(request.entity);
-    return iter != m_latest_requests.end() && iter->second == request.revision;
+    return m_active_requests.contains(request.map_id);
 }
 
 void PendingFluxMapModel::on_ready(
     SolTrace::GUI::Analysis::FluxMapRequestId request,
     SolTrace::GUI::Analysis::BakedFluxMapPtr  image) {
     if (!m_host || !m_results || !is_current(request)) return;
+    m_active_requests.erase(request.map_id);
 
     {
         // The database only carries a lightweight rendering marker. The
         // artifact itself is owned by SimulationResult::flux_maps.
         auto* ptr = const_cast<SolTrace::GUI::Data::Database*>(m_host.data());
-        ptr->as_registry().emplace_or_replace<HasFluxMapComponent>(
+        ptr->as_registry().get_or_emplace<HasFluxMapComponent>(
             request.entity);
     }
 
-    m_results->flux_maps.insert_or_assign(
-        request.entity,
-        FluxMapRecord { .revision = request.revision, .artifact = image });
+    m_results->flux_maps.emplace(
+        request.map_id,
+        FluxMapRecord { .entity = request.entity, .artifact = image });
 
     store_remove_by_predicate(
-        [request](auto& record) { return record.entity == request.entity; });
+        [request](auto const& record) { return record.map_id == request.map_id; });
 
-    emit ready(request.entity,
+    emit ready(request.map_id,
+               request.entity,
                image,
                m_host,
-               image_key(*m_results, request.entity, request.revision));
+               flux_map_image_key(*m_results, request.map_id));
+    emit map_count_changed(m_host);
 
     if (this->rowCount() == 0) { emit all_done(); }
 }
@@ -179,12 +201,14 @@ void PendingFluxMapModel::on_failed(
     SolTrace::GUI::Analysis::FluxMapRequestId request,
     QString                                   reason) {
     if (!is_current(request)) return;
+    m_active_requests.erase(request.map_id);
 
+    m_failures.insert(request.map_id, reason);
     emit failed(request.entity, reason);
 
     this->store_remove_by_predicate(
         [request](FluxMappedPendingItem const& item) {
-            return item.entity == request.entity;
+            return item.map_id == request.map_id;
         });
 
     if (this->rowCount() == 0) { emit all_done(); }
@@ -202,7 +226,7 @@ void PendingFluxMapModel::on_progress(
 
         if (!p) continue;
 
-        if (p->entity == request.entity) {
+        if (p->map_id == request.map_id) {
             auto copy = *p;
 
             copy.progress = progress;
@@ -270,92 +294,90 @@ static bool surface_wraps_u(Database const* database, Entity entity) {
 // }
 
 bool PendingFluxMapModel::start_generate_for(Entity entity) {
-    if (!m_host || !m_results) return false;
+    const bool all  = contribution_mode() == Analysis::FluxContribution::All;
+    auto       opts = Analysis::FluxMapBakeOptions {
+        .image_resolution = { this->image_resolution().width(),
+                              this->image_resolution().height() },
+        .grid_line_color  = show_mesh_grid() ? mesh_line_color() : QColor(),
+        .color_map_id     = color_map_id(),
+        .dni              = dni(),
+        .smoothing_radius =
+            static_cast<unsigned>(std::max(0, smoothing_radius())),
+        .surface_detail =
+            static_cast<unsigned>(std::max(1, mesh_resolution_multiply())),
+        .include_direct_sun_rays    = all && include_direct_sun_rays(),
+        .terminal_interactions_only = terminal_interactions_only(),
+        .contribution_mode          = contribution_mode(),
+        .upstream_elements = all ? QList<Entity>() : upstream_elements(),
+    };
+    return start_generate(entity, std::move(opts)) != 0;
+}
 
-    qDebug() << Q_FUNC_INFO << entity;
+quint64 PendingFluxMapModel::start_generate(Entity                       entity,
+                                            Analysis::FluxMapBakeOptions opts) {
+    if (!m_host || !m_results || !m_host->valid(entity)) return 0;
+    if (opts.contribution_mode != Analysis::FluxContribution::All &&
+        opts.upstream_elements.isEmpty())
+        return 0;
+    for (auto upstream : opts.upstream_elements) {
+        if (!m_host->valid(upstream)) return 0;
+    }
 
-    auto mesh_res = std::max(1, mesh_resolution_multiply());
-
-    SolTrace::GUI::Data::SurfaceGenerationOptions surface_options;
+    const auto               mesh_res = std::max(1u, opts.surface_detail);
+    SurfaceGenerationOptions surface_options;
     surface_options.subdivide_polygon_apertures = true;
     surface_options.height_field_resolution *= mesh_res;
     surface_options.radial_subdivisions *= mesh_res;
     surface_options.perimeter_subdivisions *= mesh_res;
     surface_options.cylinder_angular_subdivisions *= mesh_res;
     surface_options.cylinder_length_subdivisions *= mesh_res;
-
     auto mesh = find_mesh_for(surface_options, m_host, entity);
+    if (!mesh) return 0;
 
-    if (!mesh) {
-        qDebug() << Q_FUNC_INFO << "entity has no mesh, bailing";
-        return false;
-    }
+    opts.color_map_id     = ColorMapModel::normalized_id(opts.color_map_id);
+    opts.color_map        = ColorMapModel::image_for_id(opts.color_map_id);
+    opts.color_map_name   = ColorMapModel::name_for_id(opts.color_map_id);
+    opts.color_map_source = ColorMapModel::source_for_id(opts.color_map_id);
+    opts.wrap_u           = surface_wraps_u(m_host, entity);
 
-    qDebug() << Q_FUNC_INFO << mesh->vertex.size() << mesh->triangles.size();
-
-    quint64 revision = 1;
-    if (auto iter = m_latest_requests.find(entity);
-        iter != m_latest_requests.end()) {
-        revision = iter->second + 1;
-    }
-    if (auto iter = m_results->flux_maps.find(entity);
-        iter != m_results->flux_maps.end()) {
-        revision = std::max(revision, iter->second.revision + 1);
-    }
-
-    // Make the old request stale before asking it to cancel, so its eventual
-    // cancellation callback cannot remove this request's pending row.
-    m_latest_requests[entity] = revision;
-    cancel_for(entity);
-    store_remove_by_predicate(
-        [entity](auto const& item) { return item.entity == entity; });
-
-    auto const selected_color_map =
-        ColorMapModel::normalized_id(this->color_map_id());
-
-    auto opts = SolTrace::GUI::Analysis::FluxMapBakeOptions {
-        .image_resolution = { this->image_resolution().width(),
-                              this->image_resolution().height(), },
-        .grid_line_color =
-            this->show_mesh_grid() ? this->mesh_line_color() : QColor(),
-        .color_map = ColorMapModel::image_for_id(selected_color_map),
-        .color_map_id = selected_color_map,
-        .color_map_name = ColorMapModel::name_for_id(selected_color_map),
-        .color_map_source = ColorMapModel::source_for_id(selected_color_map),
-        .dni = this->dni(),
-        .smoothing_radius =
-            static_cast<unsigned>(std::max(0, this->smoothing_radius())),
-        .wrap_u         = surface_wraps_u(m_host, entity),
-        .surface_detail = static_cast<unsigned>(mesh_res),
-        .include_direct_sun_rays = this->include_direct_sun_rays(),
-        .terminal_interactions_only = this->terminal_interactions_only(),
-    };
-
+    const quint64 map_id = ++m_last_map_id;
+    m_active_requests.insert(map_id);
     store_push_append(FluxMappedPendingItem {
-        .entity   = entity,
+        .map_id   = map_id,
         .progress = 0,
     });
-
-    auto request = SolTrace::GUI::Analysis::FluxMapRequestId {
+    const auto request = Analysis::FluxMapRequestId {
         .result_id = m_results->id,
         .entity    = entity,
-        .revision  = revision,
+        .map_id    = map_id,
     };
-
     if (!m_compute->start_generate_for(request, *mesh, opts)) {
+        m_active_requests.erase(map_id);
         store_remove_by_predicate(
-            [entity](auto const& item) { return item.entity == entity; });
-        qDebug() << Q_FUNC_INFO << "generation kickoff failed";
-        return false;
+            [map_id](auto const& item) { return item.map_id == map_id; });
+        return 0;
     }
-
-    qDebug() << Q_FUNC_INFO << "generation kickoff success";
-
-    return true;
+    return map_id;
 }
 
-void PendingFluxMapModel::cancel_for(Entity entity) {
-    m_compute->cancel_specific(entity);
+bool PendingFluxMapModel::remove_map(quint64 map_id) {
+    if (!m_results || !m_host) return false;
+
+    auto const map = m_results->flux_maps.find(map_id);
+    if (map == m_results->flux_maps.end()) return false;
+
+    const auto entity = map->second.entity;
+    m_results->flux_maps.erase(map);
+
+    auto* database = const_cast<Database*>(m_host.data());
+    if (database->valid(entity) && std::none_of(
+            m_results->flux_maps.begin(), m_results->flux_maps.end(),
+            [entity](auto const& item) { return item.second.entity == entity; })) {
+        database->as_registry().remove<HasFluxMapComponent>(entity);
+    }
+    emit removed(flux_map_image_key(*m_results, map_id));
+    emit map_count_changed(m_host);
+    return true;
 }
 
 void PendingFluxMapModel::cancel_all() {
@@ -366,6 +388,7 @@ FluxMapProvider* PendingFluxMapModel::make_new_provider() {
     auto ret = new FluxMapProvider();
 
     connect(this, &PendingFluxMapModel::ready, ret, &FluxMapProvider::on_ready);
+    connect(this, &PendingFluxMapModel::removed, ret, &FluxMapProvider::remove_map);
     connect(this, &PendingFluxMapModel::cleared, ret, &FluxMapProvider::clear);
 
     return ret;
@@ -376,6 +399,11 @@ FluxMapProvider* PendingFluxMapModel::make_new_provider() {
 
 void FluxMapWorldModel::on_reset() {
     store_remove_all();
+}
+
+void FluxMapWorldModel::remove_map(Entity entity) {
+    store_remove_by_predicate(
+        [entity](auto const& item) { return item.flux_entity == entity; });
 }
 
 FluxMapWorldModel::FluxMapWorldModel(QObject* parent)
@@ -432,7 +460,8 @@ void FluxMapWorldModel::set_subdivision_scale(unsigned scale) {
 }
 
 
-void FluxMapWorldModel::on_ready(Entity                                   e,
+void FluxMapWorldModel::show_map(quint64                                  map_id,
+                                 Entity                                   e,
                                  SolTrace::GUI::Analysis::BakedFluxMapPtr img,
                                  Database const*                          db,
                                  QString image_key) {
@@ -444,8 +473,10 @@ void FluxMapWorldModel::on_ready(Entity                                   e,
 
     for (int i = 0; i < m_records.size(); ++i) {
         if (m_records[i].flux_entity != e) continue;
+        if (m_records[i].map_id == map_id) return;
 
         auto updated = m_records[i];
+        updated.map_id = map_id;
         if (!updated.flux_texture_data) {
             updated.flux_texture_data = std::make_shared<FluxTextureData>();
         }
@@ -485,6 +516,7 @@ void FluxMapWorldModel::on_ready(Entity                                   e,
 
     store_push_append(FluxMappedItem {
         .flux_entity       = e,
+        .map_id            = map_id,
         .flux_texture_data = texture_data,
         .flux_image_path   = QStringLiteral("image://fluxmap/") + image_key +
                              QStringLiteral("/bins"),
@@ -543,24 +575,14 @@ QImage FluxMapProvider::requestImage(QString const& id,
     return ret;
 }
 
-void FluxMapProvider::on_ready(Entity                                   k,
+void FluxMapProvider::on_ready(quint64,
+                               Entity                                   k,
                                SolTrace::GUI::Analysis::BakedFluxMapPtr v,
                                Database const*,
                                QString image_key) {
     qDebug() << Q_FUNC_INFO << k << v->render.bin_map << image_key;
     QMutexLocker locker(&m_lock);
 
-    // Drop older revisions for this result/entity so versioned URLs do not
-    // turn the provider into an unbounded image cache.
-    auto const owner =
-        image_key.left(image_key.lastIndexOf('/')) + QLatin1Char('/');
-    for (auto iter = m_store.begin(); iter != m_store.end();) {
-        if (iter.key().startsWith(owner)) {
-            iter = m_store.erase(iter);
-        } else {
-            ++iter;
-        }
-    }
     m_store[image_key] = v;
 }
 
@@ -569,22 +591,41 @@ void FluxMapProvider::clear() {
     m_store.clear();
 }
 
+void FluxMapProvider::remove_map(QString const& image_key) {
+    QMutexLocker locker(&m_lock);
+    m_store.remove(image_key);
+}
+
 // ============================================================================
 
 
-QVector<EntityNamePair> AllComputedMapsModel::rebuild_lists() {
-    QVector<EntityNamePair> new_recs;
+QVector<ComputedFluxMapItem> AllComputedMapsModel::rebuild_lists() {
+    QVector<ComputedFluxMapItem> new_recs;
     m_reverse.clear();
 
     if (!m_host || !m_results) return { };
 
-    for (auto const& [entity, map] : m_results->flux_maps) {
+    for (auto const& [map_id, map] : m_results->flux_maps) {
         if (!map.artifact) continue;
-        new_recs.push_back(EntityNamePair::record_for_entity(*m_host, entity));
+        const auto element_name =
+            EntityNamePair::record_for_entity(*m_host, map.entity).name;
+        new_recs.push_back(ComputedFluxMapItem {
+            .entity = map.entity,
+            .name = element_name,
+            .map_id = map_id,
+            .map_name = map.name.isEmpty()
+                ? tr("%1 · Map %2").arg(element_name).arg(map_id)
+                : map.name,
+        });
     }
 
+    std::sort(new_recs.begin(), new_recs.end(), [](auto const& a, auto const& b) {
+        const int order = QString::localeAwareCompare(a.name, b.name);
+        return order == 0 ? a.map_id < b.map_id : order < 0;
+    });
+
     for (qsizetype i = 0; i < new_recs.size(); ++i) {
-        m_reverse[new_recs[i].entity] = static_cast<int>(i);
+        m_reverse[new_recs[i].map_id] = static_cast<int>(i);
     }
 
     return new_recs;
@@ -595,12 +636,9 @@ void AllComputedMapsModel::recompute() {
 }
 
 void AllComputedMapsModel::ident_changed(entt::entity entity) {
-    if (!m_host) return;
-
-    if (auto iter = m_reverse.find(entity); iter != m_reverse.end()) {
-        store_push_update(iter->second,
-                          EntityNamePair::record_for_entity(*m_host, entity));
-    }
+    if (std::any_of(vector().begin(), vector().end(), [entity](auto const& item) {
+            return item.entity.value == entity;
+        })) recompute();
 }
 
 
@@ -624,26 +662,44 @@ void AllComputedMapsModel::reset(SimulationResultPtr results) {
             &AllComputedMapsModel::ident_changed);
 }
 
-void AllComputedMapsModel::map_ready(Entity,
-                                     SolTrace::GUI::Analysis::BakedFluxMapPtr,
-                                     Database const* database,
-                                     QString) {
+void AllComputedMapsModel::map_count_changed(Database const* database) {
     if (database == m_host) recompute();
 }
 
-int AllComputedMapsModel::index_of(SolTrace::GUI::Data::Entity entity) const {
-    if (auto iter = m_reverse.find(entity); iter != m_reverse.end()) {
+bool AllComputedMapsModel::rename_map(quint64 map_id, QString const& name) {
+    const int row = index_of(map_id);
+    if (!m_results || row < 0) return false;
+    auto map = m_results->flux_maps.find(map_id);
+    if (map == m_results->flux_maps.end() || !map->second.artifact) return false;
+
+    auto updated = vector().at(row);
+    map->second.name = name.trimmed();
+    updated.map_name = map->second.name.isEmpty()
+        ? tr("%1 · Map %2").arg(updated.name).arg(map_id)
+        : map->second.name;
+    if (updated.map_name != vector().at(row).map_name)
+        store_push_update(row, updated);
+    return true;
+}
+
+QString AllComputedMapsModel::name_of_map(quint64 map_id) const {
+    const int row = index_of(map_id);
+    return row < 0 ? QString() : vector().at(row).map_name;
+}
+
+int AllComputedMapsModel::index_of(quint64 map_id) const {
+    if (auto iter = m_reverse.find(map_id); iter != m_reverse.end()) {
         return iter->second;
     }
 
     return -1;
 }
 
-SolTrace::GUI::Data::Entity AllComputedMapsModel::entity_at(int index) const {
+quint64 AllComputedMapsModel::map_id_at(int index) const {
     auto const& items = vector();
     if (index < 0 || index >= items.size()) { return { }; }
 
-    return items[index].entity;
+    return items[index].map_id;
 }
 
 } // namespace SolTrace::GUI::Data

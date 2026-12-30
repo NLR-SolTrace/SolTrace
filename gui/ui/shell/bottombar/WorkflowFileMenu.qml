@@ -16,12 +16,12 @@ STMenu {
     MenuItem {
         visible: root.showNewScene
         height: visible ? implicitHeight : 0
-        text: "New Scene"
+        text: qsTr("New Scene")
         onTriggered: file_controller.load_new()
     }
 
     MenuItem {
-        text: "Open File..."
+        text: qsTr("Open File...")
         enabled: !AppData.file_source.is_loading
         onTriggered: file_controller.open_file()
     }
@@ -29,7 +29,7 @@ STMenu {
     STMenu {
         id: recents_menu
 
-        title: "Recent Files"
+        title: qsTr("Recent Files")
         enabled: recent_instantiator.count > 0
 
         Instantiator {

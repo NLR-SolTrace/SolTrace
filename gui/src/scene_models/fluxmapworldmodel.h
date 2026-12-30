@@ -7,6 +7,8 @@
 #include <QQuickImageProvider>
 #include <QVariantMap>
 
+#include <unordered_set>
+
 #include "analysis/flux/flux_map.h"
 #include "data/database.h"
 #include "data/simulationresult.h"
@@ -20,6 +22,8 @@ class FluxMapComputer;
 namespace SolTrace::GUI::Data {
 
 class FluxMapProvider;
+
+QString flux_map_image_key(SimulationResult const& result, quint64 map_id);
 
 /// Quick3D texture data backed by a generated flux-map image.
 class FluxTextureData : public QQuick3DTextureData {
@@ -36,11 +40,11 @@ public:
 
 /// One pending flux-map computation exposed to QML.
 struct FluxMappedPendingItem {
-    Entity entity;
+    quint64 map_id = 0;
     int    progress = 0;
 
     RECORD_META(FluxMappedPendingItem,
-                SM_EXPOSE_RO(entity),
+                SM_EXPOSE_RO(map_id),
                 SM_EXPOSE_RO(progress));
 };
 
@@ -53,7 +57,9 @@ class PendingFluxMapModel
     QPointer<Database const>                           m_host;
     SolTrace::GUI::Data::SimulationResultPtr           m_results;
     QPointer<SolTrace::GUI::Analysis::FluxMapComputer> m_compute;
-    std::unordered_map<entt::entity, quint64>          m_latest_requests;
+    std::unordered_set<quint64> m_active_requests;
+    quint64 m_last_map_id = 0;
+    QHash<quint64, QString> m_failures;
 
     bool is_current(SolTrace::GUI::Analysis::FluxMapRequestId const&) const;
 
@@ -78,6 +84,10 @@ public:
     Q_WRITABLE_PROPERTY(double, dni, 1000.0);
     Q_WRITABLE_PROPERTY(bool, include_direct_sun_rays, true);
     Q_WRITABLE_PROPERTY(bool, terminal_interactions_only, false);
+    Q_WRITABLE_PROPERTY(SolTrace::GUI::Analysis::FluxContribution::Mode,
+                        contribution_mode,
+                        SolTrace::GUI::Analysis::FluxContribution::All);
+    Q_READONLY_PROPERTY(QList<SolTrace::GUI::Data::Entity>, upstream_elements);
 
     explicit PendingFluxMapModel(QObject* parent = nullptr);
     virtual ~PendingFluxMapModel() = default;
@@ -92,22 +102,29 @@ public:
     /// of the app, and before any databases!
     FluxMapProvider* make_new_provider();
 
+    bool remove_map(quint64 map_id);
+    quint64 start_generate(Entity, Analysis::FluxMapBakeOptions);
+    QString failure(quint64 id) const { return m_failures.value(id); }
+
 public slots:
+    void set_upstream_selected(SolTrace::GUI::Data::Entity entity, bool selected);
+    void reset_contribution_filters();
+
     /// Start generating a flux map for entity.
     bool start_generate_for(SolTrace::GUI::Data::Entity);
-
-    /// Cancel the pending map generation for entity.
-    void cancel_for(SolTrace::GUI::Data::Entity);
 
     void cancel_all();
 
 signals:
     /// A new flux map is ready, for an entity, from a given database
-    void ready(SolTrace::GUI::Data::Entity,
+    void ready(quint64 map_id,
+               SolTrace::GUI::Data::Entity,
                SolTrace::GUI::Analysis::BakedFluxMapPtr,
                SolTrace::GUI::Data::Database const*,
                QString image_key);
     void failed(SolTrace::GUI::Data::Entity, QString);
+    void removed(QString image_key);
+    void map_count_changed(SolTrace::GUI::Data::Database const*);
     void cleared();
 
     void all_done();
@@ -118,6 +135,7 @@ signals:
 /// One rendered flux map and its transform in the 3D result scene.
 struct FluxMappedItem {
     Entity                                     flux_entity;
+    quint64                                    map_id;
     std::shared_ptr<FluxTextureData>           flux_texture_data;
     QString                                    flux_image_path;
     QString                                    flux_point_image_path;
@@ -169,9 +187,11 @@ public slots:
 
     /// Clear all completed flux map rows.
     void on_reset();
+    void remove_map(Entity);
 
     /// Add or replace the completed map for an entity.
-    void on_ready(Entity,
+    void show_map(quint64 map_id,
+                  Entity,
                   SolTrace::GUI::Analysis::BakedFluxMapPtr,
                   Database const*,
                   QString image_key);
@@ -196,28 +216,43 @@ public:
 
 public slots:
     /// Store a completed flux map under its generated image id.
-    void on_ready(Entity,
+    void on_ready(quint64 map_id,
+                  Entity,
                   SolTrace::GUI::Analysis::BakedFluxMapPtr,
                   Database const*,
                   QString image_key);
 
     /// Remove all stored images.
     void clear();
+    void remove_map(QString const& image_key);
 };
 
 // =============================================================================
 
-/// Model listing entities that already have computed flux maps.
+struct ComputedFluxMapItem {
+    Entity entity;
+    QString name;
+    quint64 map_id;
+    QString map_name;
+
+    RECORD_META(ComputedFluxMapItem,
+                SM_EXPOSE_RO(entity),
+                SM_EXPOSE_RO(name),
+                SM_EXPOSE_RO(map_id),
+                SM_EXPOSE_RO(map_name));
+};
+
+/// Model listing the individual computed flux maps for the selected result.
 class AllComputedMapsModel
-    : public Support::StructModelAdapter<EntityNamePair> {
+    : public Support::StructModelAdapter<ComputedFluxMapItem> {
     Q_OBJECT
 
     SolTrace::GUI::Data::SimulationResultPtr m_results;
     QPointer<Database>                       m_host;
 
-    std::unordered_map<entt::entity, int> m_reverse;
+    std::unordered_map<quint64, int> m_reverse;
 
-    QVector<EntityNamePair> rebuild_lists();
+    QVector<ComputedFluxMapItem> rebuild_lists();
 
 private slots:
     void recompute();
@@ -231,17 +266,19 @@ public:
     void reset(SolTrace::GUI::Data::SimulationResultPtr results);
 
     /// Refresh after the authoritative result store changes.
-    void map_ready(SolTrace::GUI::Data::Entity,
-                   SolTrace::GUI::Analysis::BakedFluxMapPtr,
-                   SolTrace::GUI::Data::Database const*,
-                   QString);
+    void map_count_changed(SolTrace::GUI::Data::Database const*);
+
+    QString name_of_map(quint64 map_id) const;
 
 public slots:
-    /// Return the row for a computed flux map entity, or -1 if absent.
-    int index_of(SolTrace::GUI::Data::Entity entity) const;
+    /// Rename a computed map. An empty name restores the generated label.
+    bool rename_map(quint64 map_id, QString const& name);
 
-    /// Return the computed flux map entity at row, or an invalid entity.
-    SolTrace::GUI::Data::Entity entity_at(int index) const;
+    /// Return the row for a computed flux map, or -1 if absent.
+    int index_of(quint64 map_id) const;
+
+    /// Return the computed flux map ID at row, or zero if absent.
+    quint64 map_id_at(int index) const;
 };
 
 

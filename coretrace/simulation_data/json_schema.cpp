@@ -469,7 +469,11 @@ void load_json_file(SimulationData& sd, std::string filename, std::string* upgra
     ifs >> root;
 
     // File meta data
-    std::string schema_version     = root.at("schema_version");
+    const auto schema = root.find("schema_version");
+    if (schema == root.end() || !schema->is_string()) {
+        throw std::runtime_error("Missing or invalid SolTrace scene schema version.");
+    }
+    std::string schema_version = schema->get<std::string>();
 
     // Upgrade to modern version
     std::string local_upgrade_log;
@@ -495,8 +499,8 @@ void load_json_file(SimulationData& sd, std::string filename, std::string* upgra
     // Check file is up to date
     if (root.at("schema_version") != kSchemaVersion) {
         std::stringstream ss;
-        ss << "Unsupported or unrecognized schema version: "
-           << root.at("schema_version").get<std::string>();
+        ss << "Unsupported scene schema " << schema_version
+           << ". This build supports " << kSchemaVersion << ".";
         throw std::runtime_error(ss.str());
     }
 

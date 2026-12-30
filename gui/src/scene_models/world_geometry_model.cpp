@@ -292,7 +292,7 @@ QByteArray InstancedElements::getInstanceBuffer(int* instanceCount) {
 
 // =============================================================================
 
-QVariantMap WorldGeometryModel::content_bounds(bool include_flux_mapped) const {
+QVariantMap WorldGeometryModel::content_bounds(bool include_flux_mapped, bool include_hidden) const {
     BoundsAccumulator bounds;
 
     if (!m_host) return bounds_map(bounds);
@@ -308,7 +308,7 @@ QVariantMap WorldGeometryModel::content_bounds(bool include_flux_mapped) const {
         if (!root) continue;
 
         for (auto const& member : root->members) {
-            if (m_host->as_registry().all_of<InvisibleComponent>(member)) {
+            if (!include_hidden && m_host->as_registry().all_of<InvisibleComponent>(member)) {
                 continue;
             }
             if (!include_flux_mapped &&

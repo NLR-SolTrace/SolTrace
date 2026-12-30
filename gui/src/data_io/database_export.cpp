@@ -9,6 +9,7 @@
 
 #include <QDateTime>
 #include <QDebug>
+#include <QStringList>
 
 namespace SolTrace::GUI::Data {
 
@@ -53,15 +54,15 @@ Database::export_to_simdata() {
 
     auto param_ptr = simulation_parameters_resource.get();
     if (!param_ptr) {
-        return QStringLiteral("Internal error: simulation is missing "
-                              "simulation parameters resource.");
+        return tr("Internal error: simulation is missing "
+                  "simulation parameters resource.");
     }
 
     ret.get_simulation_parameters() = *param_ptr;
 
     auto ray_source_ptr = ray_source_resource.get();
     if (!ray_source_ptr) {
-        return QStringLiteral("Ray source is not defined for this simulation.");
+        return tr("Ray source is not defined for this simulation.");
     }
 
     ret.add_ray_source(ray_source_ptr->source);
@@ -69,7 +70,7 @@ Database::export_to_simdata() {
     {
         auto view = m_registry.view<const ElementComponent>();
         if (view->size() == 0) {
-            return QStringLiteral("There are no elements in this simulation.");
+            return tr("There are no elements in this simulation.");
         }
     }
 
@@ -135,38 +136,67 @@ Database::export_to_simdata() {
         }
     }
 
-    {
-        auto view = m_registry.view<const MaterialGroupMemberComponent,
-                                    const GeometryGroupMemberComponent>();
-        for (auto const& [e, mat, geom] : view.each()) {
+    SD::OpticalPropertySetReference probe_optics;
+    SD::OpticalPropertySetReference fallback_optics;
+    QStringList                     fallback_names;
+    int                             fallback_count = 0;
+    std::unordered_map<entt::entity, SD::element_ptr> geometry_proxies;
 
-            // get group, we assume this is valid
-            auto const& mat_group = prop_map.at(mat.group);
-            auto const& geom_group =
-                m_registry.get<GeometryComponent>(geom.group);
+    auto geometry_members = m_registry.view<const ElementComponent,
+                                            const GeometryGroupMemberComponent>();
+    for (auto const& [e, membership] : geometry_members.each()) {
+        auto const* geom =
+            m_registry.try_get<GeometryComponent>(membership.group);
+        if (!geom || !geom->aperture || !geom->surface) {
+            return tr("Element %1 needs a valid aperture and surface.")
+                .arg(name_of(e));
+        }
 
-            auto element = entity_element_map.at(e);
-
-            if (auto ptr = m_registry.try_get<ChildrenComponent>(e); ptr) {
-                if (!ptr->children.empty()) {
-                    // it has children AND a group component. add a proxy that
-                    // will only hold the geometry
-
-                    auto composite =
-                        dynamic_cast<SD::CompositeElement*>(element.get());
-                    Q_ASSERT(composite);
-
-                    auto n = std::make_shared<SD::SingleElement>();
-                    composite->add_element(n);
-                    install_group(n, mat_group, geom_group);
-
-                    continue;
-                }
+        auto const& element = entity_element_map.at(e);
+        auto* const composite =
+            dynamic_cast<SD::CompositeElement*>(element.get());
+        bool const is_probe = is_virtual_element(e);
+        auto       surface  = element;
+        if (composite) {
+            // A composite's surface is represented by a child at local identity.
+            if (is_probe) {
+                surface = std::make_shared<SD::VirtualElement>();
+            } else {
+                surface = std::make_shared<SD::SingleElement>();
             }
+            surface->set_name(element->get_name());
+            if (!element->is_enabled()) surface->disable();
+        }
 
-            // has no children
+        SD::OpticalPropertySetReference optics;
+        if (is_probe) {
+            // Use the probe's neutral optics and register them for JSON reload.
+            if (probe_optics.id == SD::OPTICS_ID_UNASSIGNED) {
+                probe_optics = ret.add_optical_property_set(
+                    *surface->get_optical_property_set());
+            }
+            surface->mark_virtual();
+            optics = probe_optics;
+        } else {
+            auto const material = prop_map.find(material_of(e));
+            if (material != prop_map.end()) {
+                optics = material->second;
+            } else {
+                if (fallback_optics.id == SD::OPTICS_ID_UNASSIGNED) {
+                    SD::OpticalPropertySet absorber(
+                        SD::InteractionType::REFLECTION, "Fallback Absorber");
+                    absorber.set_ideal_absorption(SD::OpticalSide::Both);
+                    fallback_optics = ret.add_optical_property_set(absorber);
+                }
+                optics = fallback_optics;
+                if (++fallback_count <= 5) fallback_names.append(name_of(e));
+            }
+        }
 
-            install_group(element, mat_group, geom_group);
+        install_group(surface, optics, *geom);
+        if (composite) {
+            composite->add_element(surface);
+            geometry_proxies.emplace(e, std::move(surface));
         }
     }
 
@@ -226,6 +256,9 @@ Database::export_to_simdata() {
          ++iter) {
         entity_rev_map[iter->second->get_id()] = iter->first;
     }
+    for (auto const& [entity, surface] : geometry_proxies) {
+        entity_rev_map[surface->get_id()] = entity;
+    }
 
     auto new_name = QString("%1 v%2")
                         .arg(this->name())
@@ -247,6 +280,17 @@ Database::export_to_simdata() {
     export_ret.data = std::make_shared<SD::SimulationData>(std::move(ret));
     export_ret.element_map     = std::move(entity_rev_map);
     export_ret.source_database = std::move(clone_result.database);
+    if (fallback_count) {
+        auto names = fallback_names.join(QStringLiteral(", "));
+        if (fallback_count > fallback_names.size()) {
+            names += QStringLiteral(", ...");
+        }
+        export_ret.material_warning =
+            tr("Used a fully absorbing fallback material for unassigned "
+               "surfaces (%1). %2")
+                .arg(fallback_count)
+                .arg(names);
+    }
 
     return std::make_shared<DatabaseExport>(std::move(export_ret));
 }

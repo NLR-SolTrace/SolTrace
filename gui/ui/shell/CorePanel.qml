@@ -9,6 +9,7 @@ import SolTrace
 Item {
     id: root
     property var blur_source
+    required property var projectedAxes
 
     onWidthChanged: {
         App.view.fit_panels(width, false, true)
@@ -97,6 +98,15 @@ Item {
                 height: left_panel.header_height
                 blur_source: root.blur_source
                 available_width: root.width
+            }
+
+            AxisIndicator {
+                anchors.left: parent.left
+                anchors.bottom: parent.bottom
+                anchors.margins: 10
+                projectedAxes: root.projectedAxes
+                visible: projectedAxes.length === 3
+                         && parent.width >= width + scene_view_toolbar.width + 3 * anchors.margins
             }
 
             ShadowedGlassRectangle {

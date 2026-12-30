@@ -21,7 +21,7 @@ ColumnLayout {
     }
 
     WorkflowStepper {
-        next: "Configure Scene"
+        next: qsTr("Configure Scene")
         currentIndex: ViewModule.Load
     }
 }

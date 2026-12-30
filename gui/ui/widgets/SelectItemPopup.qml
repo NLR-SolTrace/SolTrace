@@ -20,14 +20,6 @@ STPopup {
     signal selectedEntity(db_entity item)
     signal selectedNothing()
 
-    onFilterTextChanged: {
-        filtered_model.invalidate()
-    }
-
-    onExcludeChanged: {
-        filtered_model.invalidate()
-    }
-
     ColumnLayout {
         anchors.fill: parent
 
@@ -49,47 +41,11 @@ STPopup {
             Layout.fillWidth: true
             clip: true
 
-            component NameEntityPair: QtObject {
-                property string name
-                property db_entity entity
-            }
-
-            model: SortFilterProxyModel {
-                id: filtered_model
-                model: root.source_model
-
-                filters: [
-                    FunctionFilter {
-                        id: filter
-
-                        function filter(data: NameEntityPair) : bool {
-                            if (root.filterText.length) {
-                                return (data.name || "").toLowerCase().includes(
-                                            root.filterText.toLowerCase()
-                                            )
-                            }
-                            return true
-                        }
-                    },
-                    FunctionFilter {
-                        id: exclude_filter
-
-                        enabled: root.exclude.length > 0
-
-                        inverted: true
-
-                        function filter(data: NameEntityPair) : bool {
-                            return root.exclude.includes(data.entity)
-                        }
-                    },
-                    FunctionFilter {
-                        enabled: root.acceptEntity !== null
-
-                        function filter(data: NameEntityPair) : bool {
-                            return root.acceptEntity(data.entity)
-                        }
-                    }
-                ]
+            model: EntityListFilter {
+                sourceModel: root.visible ? root.source_model : null
+                name_filter: root.filterText
+                excluded_entities: root.exclude
+                accept_entity: root.acceptEntity
             }
 
             ScrollBar.vertical: STScrollBar { }

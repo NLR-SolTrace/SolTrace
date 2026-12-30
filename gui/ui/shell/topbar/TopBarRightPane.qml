@@ -19,7 +19,7 @@ RowLayout {
         iconSize: 20
 
         icon: "\uf0f3"
-        toolTip: "Notifications"
+        toolTip: qsTr("Notifications")
 
         onClicked: notification_settings.open()
 
@@ -155,7 +155,7 @@ RowLayout {
         iconSize: 20
 
         icon: "\uf013"
-        toolTip: "Settings"
+        toolTip: qsTr("Settings")
 
         onClicked: settings_popup.open()
 
@@ -170,7 +170,7 @@ RowLayout {
         Layout.preferredHeight: implicitHeight
 
         icon: "\uf121"
-        toolTip: (App.view.right_panel.visible ? "Close": "Open") + " Right Panel"
+        toolTip: App.view.right_panel.visible ? qsTr("Close Right Panel") : qsTr("Open Right Panel")
         iconSize: 20
         onClicked: App.view.toggle_right_panel(root.available_width)
     }

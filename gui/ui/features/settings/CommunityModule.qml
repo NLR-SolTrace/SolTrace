@@ -36,7 +36,7 @@ STScrollView {
         spacing: 12
 
         Header {
-            text: "Community"
+            text: qsTr("Community")
         }
 
         Rectangle {
@@ -61,7 +61,7 @@ STScrollView {
 
                 Label {
                     Layout.alignment: Qt.AlignHCenter
-                    text: "Join SolTrace Discussions ->"
+                    text: qsTr("Join SolTrace Discussions ->")
                     color: "white"
                     font.bold: true
                     font.pointSize: App.theme.labelSize + 2
@@ -84,11 +84,11 @@ STScrollView {
 
                     Repeater {
                         model: [
-                            { emoji: "\uf0a1", label: "Announcements", slug: "announcements" },
-                            { emoji: "\uf4ad", label: "General", slug: "general" },
-                            { emoji: "\uf0eb", label: "Ideas", slug: "ideas" },
+                            { emoji: "\uf0a1", label: qsTr("Announcements"), slug: "announcements" },
+                            { emoji: "\uf4ad", label: qsTr("General"), slug: "general" },
+                            { emoji: "\uf0eb", label: qsTr("Ideas"), slug: "ideas" },
                             { emoji: "\uf059", label: "Q&A", slug: "q-a" },
-                            { emoji: "\ue209", label: "Show and tell", slug: "show-and-tell" }
+                            { emoji: "\ue209", label: qsTr("Show and tell"), slug: "show-and-tell" }
                         ]
 
                         Rectangle {
@@ -135,7 +135,7 @@ STScrollView {
         STPropertyPanel {
             Layout.fillWidth: true
 
-            title: "Links"
+            title: qsTr("Links")
             collapsed: false
 
             Flow {
@@ -152,7 +152,7 @@ STScrollView {
                 }
 
                 STButton {
-                    text: "SolTrace Issue Tracker"
+                    text: qsTr("SolTrace Issue Tracker")
                     left_text_icon: "\uf08e"
 
                     onClicked: {
@@ -166,7 +166,7 @@ STScrollView {
                 Layout.fillWidth: true
 
                 STButton {
-                    text: "SolTrace GUI"
+                    text: qsTr("SolTrace GUI")
                     left_text_icon: "\uf08e"
 
                     onClicked: {
@@ -175,7 +175,7 @@ STScrollView {
                 }
 
                 STButton {
-                    text: "SolTrace GUI Issue Tracker"
+                    text: qsTr("SolTrace GUI Issue Tracker")
                     left_text_icon: "\uf08e"
 
                     onClicked: {
@@ -186,7 +186,7 @@ STScrollView {
         }
 
         TeamGallery {
-            title: "Principal Investigator"
+            title: qsTr("Principal Investigator")
             Layout.fillWidth: true
             model: ListModel {
                 Component.onCompleted: root.addMembers(this, ["w_hamilton"])
@@ -194,7 +194,7 @@ STScrollView {
         }
 
         TeamGallery {
-            title: "Backend Team"
+            title: qsTr("Backend Team")
             Layout.fillWidth: true
             model: ListModel {
                 Component.onCompleted: root.addMembers(this,
@@ -203,7 +203,7 @@ STScrollView {
         }
 
         TeamGallery {
-            title: "Frontend Team"
+            title: qsTr("Frontend Team")
             Layout.fillWidth: true
             model: ListModel {
                 Component.onCompleted: root.addMembers(this,

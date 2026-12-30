@@ -95,7 +95,7 @@ STPropertyPanel {
 
                         RowLayout {
                             STButton {
-                                text: "Website"
+                                text: qsTr("Website")
                                 left_text_icon: "\uf0c1"
                                 enabled: card.website.length > 0
                                 onClicked: Qt.openUrlExternally(card.website)

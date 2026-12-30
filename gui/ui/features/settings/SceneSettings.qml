@@ -17,24 +17,25 @@ STScrollView {
         spacing: 12
 
         Header {
-            text: "Scene"
+            text: qsTr("Scene")
         }
 
         Label {
-            text: "Edit scene visualization options"
+            text: qsTr("Edit scene visualization options")
             wrapMode: Text.WordWrap
         }
 
         STPropertyPanel {
             Layout.fillWidth: true
+            visible: App.view.sim.sky !== SimulationViewState.Blueprint
 
-            title: "Geometry"
+            title: qsTr("Geometry")
             collapsed: false
 
             ColorPickerField {
                 id: geometryColorPicker
                 color: App.view.sim.geometry_color
-                label: "Global Geometry Color"
+                label: qsTr("Global Geometry Color")
                 onUpdated: {
                     App.view.sim.geometry_color = geometryColorPicker.color
                 }
@@ -44,7 +45,7 @@ STScrollView {
         STPropertyPanel {
             Layout.fillWidth: true
 
-            title: "Sky"
+            title: qsTr("Sky")
             collapsed: false
 
             GridLayout {
@@ -55,7 +56,7 @@ STScrollView {
                     Layout.row: 0
                     Layout.column: 0
 
-                    model: ["Day", "Blueprint", "Adaptive", "Realistic"]
+                    model: [qsTr("Day"), qsTr("Blueprint"), qsTr("Adaptive"), qsTr("Realistic")]
                     currentIndex: App.view.sim.sky
                     onCurrentIndexChanged: App.view.sim.sky = currentIndex
                 }
@@ -80,11 +81,7 @@ STScrollView {
                             anchors.margins: 10
                             textFormat: Text.MarkdownText
                             wrapMode: Text.WordWrap
-                            text: "**Set the environment sky to one of the following options:**\n" +
-                                  "- **Adaptive**: adapts to ray source elevation \n" +
-                                  "- **Blueprint**: neutral gray gradient\n" +
-                                  "- **Day**: bright blue sky\n" +
-                                  "- **Realistic**: decorative, realistic skies"
+                            text: qsTr("**Set the environment sky to one of the following options:**\n- **Adaptive**: adapts to ray source elevation \n- **Blueprint**: Classic Blue, Dark, or Paper solid background\n- **Day**: bright blue sky\n- **Realistic**: decorative, realistic skies")
                         }
 
                     }
@@ -106,9 +103,7 @@ STScrollView {
 
                     textFormat: Text.MarkdownText
                     wrapMode: Text.WordWrap
-                    text: "**Realistic skies are purely decorative and do not affect SolTrace's ray-trace results.**\n" +
-                          "Recommended for presentation-quality renders of optical systems and their ray-trace results.\n\n" +
-                          "**The sun embedded in the realistic sky does not affect Soltrace's ray source.**"
+                    text: qsTr("**Realistic skies are purely decorative and do not affect SolTrace's ray-trace results.**\nRecommended for presentation-quality renders of optical systems and their ray-trace results.\n\n**The sun embedded in the realistic sky does not affect Soltrace's ray source.**")
                 }
 
                 STComboBox {
@@ -116,7 +111,7 @@ STScrollView {
                     Layout.column: 0
                     visible: App.view.sim.sky == SimulationViewState.Realistic
 
-                    model: ["Clear", "Partly Cloudy", "Low Sun"]
+                    model: [qsTr("Clear"), qsTr("Partly Cloudy"), qsTr("Low Sun")]
                     currentIndex: App.view.sim.realistic_sky
                     onCurrentIndexChanged: App.view.sim.realistic_sky = currentIndex
                 }
@@ -126,7 +121,7 @@ STScrollView {
         STPropertyPanel {
             Layout.fillWidth: true
 
-            title: "Ray Source"
+            title: qsTr("Ray Source")
             collapsed: false
 
             ColumnLayout {
@@ -134,7 +129,7 @@ STScrollView {
 
                 ColorPickerField {
                     id: sunColorPicker
-                    label: "Color"
+                    label: qsTr("Color")
                     color: App.view.sim.sun_color
                     onUpdated: App.view.sim.sun_color = sunColorPicker.color
                 }
@@ -145,11 +140,11 @@ STScrollView {
                     onValueModified: App.view.sim.sun_viz_scale = value
                     from: 0
                     to: 100
-                    label: "Scale Factor"
+                    label: qsTr("Scale Factor")
                 }
 
                 STSwitch {
-                    text: "Visibility"
+                    text: qsTr("Visibility")
                     checked: App.view.sim.sun_viz
                     onToggled: App.view.sim.sun_viz = checked
                 }
@@ -159,11 +154,11 @@ STScrollView {
         STPropertyPanel {
             Layout.fillWidth: true
 
-            title: "Other"
+            title: qsTr("Other")
             collapsed: false
 
             STSwitch {
-                text: "Show Infinite Grid"
+                text: qsTr("Show Infinite Grid")
                 checked: App.view.sim.show_grid
                 onToggled: App.view.sim.show_grid = checked
             }

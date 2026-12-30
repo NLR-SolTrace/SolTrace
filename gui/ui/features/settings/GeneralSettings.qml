@@ -18,13 +18,13 @@ STScrollView {
         spacing: 12
 
         Header {
-            text: "Settings"
+            text: qsTr("Settings")
         }
 
         STPropertyPanel {
             Layout.fillWidth: true
 
-            title: "Recording"
+            title: qsTr("Recording")
             collapsed: false
 
             ColumnLayout {
@@ -34,12 +34,12 @@ STScrollView {
 
                 Label {
                     Layout.fillWidth: true
-                    text: "Recording mode hides prerelease warnings from the interface. It does not change simulation behavior."
+                    text: qsTr("Recording mode hides prerelease warnings from the interface. It does not change simulation behavior.")
                     wrapMode: Label.WrapAtWordBoundaryOrAnywhere
                 }
 
                 STSwitch {
-                    text: "Recording mode"
+                    text: qsTr("Recording mode")
                     checked: AppData.recording_mode
                     onToggled: AppData.recording_mode = checked
                 }

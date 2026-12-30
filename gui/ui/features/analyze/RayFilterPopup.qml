@@ -57,12 +57,12 @@ STPopup {
     }
 
     property var ray_type_model: [
-        { label: "Create", ray_type: "create" },
-        { label: "Absorb", ray_type: "absorb" },
-        { label: "Reflect", ray_type: "reflect" },
-        { label: "Transmit", ray_type: "transmit" },
-        { label: "Virtual", ray_type: "virtual" },
-        { label: "Exit", ray_type: "exit" },
+        { label: qsTr("Create"), ray_type: "create" },
+        { label: qsTr("Absorb"), ray_type: "absorb" },
+        { label: qsTr("Reflect"), ray_type: "reflect" },
+        { label: qsTr("Transmit"), ray_type: "transmit" },
+        { label: qsTr("Virtual"), ray_type: "virtual" },
+        { label: qsTr("Exit"), ray_type: "exit" },
     ]
 
     ColumnLayout {
@@ -70,7 +70,7 @@ STPopup {
 
         Label {
             Layout.fillWidth: true
-            text: "Interaction Types"
+            text: qsTr("Interaction Types")
             font.bold: true
         }
 
@@ -103,14 +103,14 @@ STPopup {
             Item { Layout.fillWidth: true }
 
             STIconButton {
-                label: "None"
-                toolTip: "Hide all interaction types"
+                label: qsTr("None")
+                toolTip: qsTr("Hide all interaction types")
                 onClicked: root.set_all(false)
             }
 
             STIconButton {
-                label: "All"
-                toolTip: "Show all interaction types"
+                label: qsTr("All")
+                toolTip: qsTr("Show all interaction types")
                 onClicked: root.set_all(true)
             }
         }

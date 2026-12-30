@@ -44,10 +44,7 @@ public slots:
     void set_results(SolTrace::GUI::Data::SimulationResultPtr);
 
     /// Refresh derived export counts after the current result store changes.
-    void flux_map_ready(SolTrace::GUI::Data::Entity,
-                        SolTrace::GUI::Analysis::BakedFluxMapPtr,
-                        SolTrace::GUI::Data::Database const*,
-                        QString image_key);
+    void flux_map_count_changed(SolTrace::GUI::Data::Database const*);
 
     /// Export the current result according to the configured export options.
     void export_current();

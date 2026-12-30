@@ -108,6 +108,17 @@ public slots:
     /// Return all element entities in the database.
     QVector<SolTrace::GUI::Data::Entity> get_all_elements();
 
+    /// Describe the current scene and its element/material/geometry counts.
+    QJsonObject get_scene_summary();
+    /// Query element summaries with optional name, tag, offset and limit.
+    QJsonObject get_elements(QJsonObject filter = {});
+    /// Inspect an element and its assigned geometry/material.
+    QJsonObject get_element(SolTrace::GUI::Data::Entity entity);
+    /// Convert a database-scoped entity handle to a numeric ID.
+    QJsonValue entity_id(SolTrace::GUI::Data::Entity entity);
+    /// Resolve a numeric ID in the current database.
+    SolTrace::GUI::Data::Entity entity_from_id(QJsonValue id);
+
     /// Create a new element entity.
     SolTrace::GUI::Data::Entity create();
 

@@ -12,6 +12,7 @@ if(MSVC)
 endif()
 
 option(SOLTRACE_BUILD_GUI "Build the GUI parts of Soltrace" ON)
+option(SOLTRACE_BUILD_MCP "Build the optional native Rust MCP companion" OFF)
 option(
 	SOLTRACE_BUILD_CORETRACE 
 	"Legacy ray tracing backend including the strace executable"

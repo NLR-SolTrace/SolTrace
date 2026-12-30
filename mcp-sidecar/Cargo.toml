@@ -1,0 +1,18 @@
+[package]
+name = "soltrace-mcp"
+version = "0.1.0"
+edition = "2024"
+publish = false
+description = "A small sidecar application to bridge MCP and the SolTrace JSONRPC endpoint"
+
+[dependencies]
+serde_json = "1"
+
+[dependencies.rmcp]
+version = "3.12"
+default-features = false
+features = ["server", "transport-io", "base64"]
+
+[dependencies.tokio]
+version = "1"
+features = ["rt", "macros", "io-util", "io-std", "net", "time"]

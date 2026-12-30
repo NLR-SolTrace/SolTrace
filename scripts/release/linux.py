@@ -77,6 +77,9 @@ def _prepare_appdir(
         require_path(install_dir / "bin" / app_name, "installed Linux executable"),
         executable,
     )
+    sidecar = install_dir / "bin" / "soltrace-mcp"
+    if sidecar.is_file():
+        shutil.copy2(sidecar, executable.parent / sidecar.name)
     shutil.copy2(
         require_path(workspace / "packaging" / "linux" / "SolTrace.desktop", "desktop file"),
         desktop,
@@ -212,6 +215,9 @@ def package_appimage(
     shutil.move(next(iter(generated)), asset)
 
     run([asset, "--appimage-extract"], cwd=workspace, env=environment, capture=True)
+    if (install_dir / "bin" / "soltrace-mcp").is_file():
+        require_path(extracted / "usr" / "bin" / "soltrace-mcp", "extracted MCP companion")
+
     _validate_extracted(
         workspace=workspace,
         extracted=extracted,

@@ -1,7 +1,7 @@
 #pragma once
 
 #include "analysis/flux/baked_flux_map.h"
-#include "support/grid3d.h"
+#include "analysis/volume/ray_volume.h"
 #include "support/structmodel.h"
 
 #include <entt/entity/entity.hpp>
@@ -11,6 +11,7 @@
 #include <entt/entity/fwd.hpp>
 #include <glm/ext/vector_double3.hpp>
 
+#include <map>
 #include <vector>
 
 #include <QDateTime>
@@ -25,8 +26,9 @@ class Database;
 
 /// One authoritative, result-owned flux-map record.
 struct FluxMapRecord {
-    quint64                                  revision = 0;
+    Entity                                   entity;
     SolTrace::GUI::Analysis::BakedFluxMapPtr artifact;
+    QString name; // optional user-assigned display name
 };
 
 /// Inputs needed to translate library simulation results into GUI ray records.
@@ -72,16 +74,18 @@ public:
 
     std::vector<RayRecord> records;
 
-    glm::dvec3 bounds_min;
-    glm::dvec3 bounds_max;
+    glm::dvec3 bounds_min{0.0};
+    glm::dvec3 bounds_max{0.0};
 
     double  sun_width       = 0.0;
     double  sun_height      = 0.0;
     double  sun_area        = 0.0;
     quint64 sun_ray_count   = 0;
     double  ray_area_weight = 0.0;
+    bool    max_rays_reached = false;
 
-    Support::SparseGrid3D<float> ray_volume;
+    /// User-generated ray volumes, including their scalar fields and meshes.
+    std::map<quint64, Analysis::RayVolumePtr> ray_volumes;
 
     std::unordered_map<entt::entity, std::vector<uint64_t>> entity_to_ray_ids;
 
@@ -90,7 +94,7 @@ public:
     QUuid id = QUuid::createUuid();
 
     /// Derived flux maps belong to the trace result, not its scene snapshot.
-    std::unordered_map<entt::entity, FluxMapRecord> flux_maps;
+    std::map<quint64, FluxMapRecord> flux_maps;
 
     std::unique_ptr<Database const> database;
 

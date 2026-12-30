@@ -38,6 +38,44 @@ TEST(ScriptExecutor, UsesFreshEngineForEveryInvocation) {
     EXPECT_TRUE(second.success) << second.error.toStdString();
 }
 
+TEST(ScriptExecutor, NormalizesParabolaInputFromExistingScripts) {
+    SolTrace::GUI::Data::Database database(QStringLiteral("Script"));
+    auto result = ScriptExecutor::execute(request_for(database, QStringLiteral(R"(
+        (function() {
+            const geometry = db.create_geometry();
+            db.set_geometry_properties(geometry, { surface: {
+                surface_type: "PARABOLA", focal_length_x: 0, focal_length_y: 50
+            } });
+            const curved = db.get_geometry_properties(geometry).surface;
+            if (curved.surface_type !== "PARABOLA" ||
+                curved.vertex_curv_x !== 0 || curved.vertex_curv_y !== 0.01)
+                throw new Error("Legacy focal lengths were not converted");
+            db.set_geometry_properties(geometry, { surface: {
+                surface_type: "PARABOLA", vertex_curv_x: 0, vertex_curv_y: 0
+            } });
+            if (db.get_geometry_properties(geometry).surface.surface_type !== "FLAT")
+                throw new Error("Zero curvature did not produce a flat surface");
+        })
+    )")));
+    EXPECT_TRUE(result.success) << result.error.toStdString();
+}
+
+TEST(ScriptExecutor, UsesGuiDefaultForNewSun) {
+    SolTrace::GUI::Data::Database database(QStringLiteral("Script"));
+    auto result = ScriptExecutor::execute(request_for(database, QStringLiteral(R"(
+        (function() {
+            db.set_sun_direction([0, 0, 1]);
+            const sun = db.get_ray_source();
+            if (sun.shape !== "gaussian" || sun.sigma !== 2.73)
+                throw new Error("Unexpected Gaussian default");
+            db.set_sun_shape({ shape: "pillbox" });
+            if (db.get_ray_source().half_width !== 4.65)
+                throw new Error("Unexpected pillbox default");
+        })
+    )")));
+    EXPECT_TRUE(result.success) << result.error.toStdString();
+}
+
 TEST(ScriptExecutor, ConvertsArgumentsAndForwardsConsoleOutput) {
     SolTrace::GUI::Data::Database database(QStringLiteral("Script"));
     auto request = request_for(
@@ -101,11 +139,15 @@ TEST(ScriptExecutor, ReturnsStructuredEvaluationAndRuntimeErrors) {
 
     auto runtime = ScriptExecutor::execute(request_for(
         database,
-        QStringLiteral("(function() { throw new Error('failure'); })")));
+        QStringLiteral("(function() {\n"
+                       "    function fail() { throw new Error('failure'); }\n"
+                       "    fail();\n"
+                       "})")));
     EXPECT_FALSE(runtime.success);
     EXPECT_TRUE(runtime.error.contains(QStringLiteral("runtime")));
     EXPECT_TRUE(runtime.error.contains(QStringLiteral("failure")));
-    EXPECT_GE(runtime.line, 1);
+    EXPECT_EQ(runtime.line, 2);
+    EXPECT_TRUE(runtime.stack.contains(QStringLiteral("fail")));
 }
 
 } // namespace

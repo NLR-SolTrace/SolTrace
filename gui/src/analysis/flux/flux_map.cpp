@@ -7,17 +7,20 @@
 #include "support/triangle_bvh.h"
 #include "vector_utility.hpp"
 
+#include <QCoreApplication>
 #include <QDateTime>
 #include <QFile>
 #include <QImage>
 #include <QLoggingCategory>
 #include <QPainter>
+#include <QStringList>
 #include <QTextStream>
 
 #include <algorithm>
 #include <cmath>
 #include <limits>
 #include <optional>
+#include <unordered_set>
 #include <vector>
 
 namespace SolTrace::GUI::Analysis {
@@ -126,15 +129,6 @@ static bool is_physical_interaction(SolTrace::GUI::Data::RayEventType event) {
     }
 
     return false;
-}
-
-static bool is_direct_sun_interaction(SolTrace::GUI::Data::RayRecord const& ray,
-                                      size_t interaction_index) {
-    for (size_t i = 0; i < interaction_index; ++i) {
-        if (is_physical_interaction(ray.events[i].event)) return false;
-    }
-
-    return true;
 }
 
 /// Make triangle bins; the per-triangle stat bin
@@ -736,6 +730,21 @@ static void set_generation_metadata(QImage&                   image,
     image.setText(QStringLiteral("SolTrace.TerminalInteractionsOnly"),
                   opts.terminal_interactions_only ? QStringLiteral("true")
                                                   : QStringLiteral("false"));
+    QString mode;
+    switch (opts.contribution_mode) {
+    case FluxContribution::All: mode = QStringLiteral("All"); break;
+    case FluxContribution::ImmediatelyFrom:
+        mode = QStringLiteral("ImmediatelyFrom");
+        break;
+    case FluxContribution::From: mode = QStringLiteral("From"); break;
+    }
+    image.setText(QStringLiteral("SolTrace.ContributionMode"), mode);
+    QStringList upstream_entities;
+    for (auto upstream : opts.upstream_elements) {
+        upstream_entities.append(QString::number(entt::to_integral(upstream.value)));
+    }
+    image.setText(QStringLiteral("SolTrace.UpstreamEntities"),
+                  upstream_entities.join(QLatin1Char(',')));
     image.setText(QStringLiteral("SolTrace.SourceRayCount"),
                   QString::number(stats.source_ray_count));
     image.setText(QStringLiteral("SolTrace.ContributingHits"),
@@ -759,7 +768,8 @@ execute_map_generation_for(Support::TaskControl&                    control,
     // Image size makes no sense, bail
     if (!glm::all(glm::lessThan(glm::uvec2(1), opts.image_resolution))) {
         qCDebug(fluxMapLog) << Q_FUNC_INFO << "image resolution is too small";
-        return QStringLiteral("Image resolution is not sufficient");
+        return QCoreApplication::translate(
+            "FluxMap", "Image resolution is not sufficient");
     }
 
     // We need to know what rays have hit this entity
@@ -767,7 +777,8 @@ execute_map_generation_for(Support::TaskControl&                    control,
 
     if (iter == results->entity_to_ray_ids.end()) {
         qCDebug(fluxMapLog) << Q_FUNC_INFO << "no rays for this element";
-        return QStringLiteral("No rays have interacted with selected element");
+        return QCoreApplication::translate(
+            "FluxMap", "No rays have interacted with selected element");
     }
 
     // TODO: rescope. might also be good to have a little util for all this
@@ -814,6 +825,8 @@ execute_map_generation_for(Support::TaskControl&                    control,
     size_t ray_count = 0;
     size_t ray_count_chunk =
         std::clamp<size_t>(iter->second.size() / 10, 1, 500);
+    const std::unordered_set<Data::Entity> upstream_elements(
+        opts.upstream_elements.begin(), opts.upstream_elements.end());
 
     // Burn rays to triangle bins
     for (auto ray_index : iter->second) {
@@ -829,27 +842,25 @@ execute_map_generation_for(Support::TaskControl&                    control,
         ASYNC_TASK_SYNC_POINT(control);
 
         auto const& ray = results->records.at(ray_index);
-        for (size_t interaction_index = 0;
-             interaction_index < ray.events.size();
-             ++interaction_index) {
-            auto const& interaction = ray.events[interaction_index];
+        bool has_previous_interaction = false;
+        bool previous_is_selected = false;
+        bool any_earlier_is_selected = false;
+        for (auto const& interaction : ray.events) {
+            if (!is_physical_interaction(interaction.event)) continue;
 
-            // TODO: we need to double check that this is ok
-            if (interaction.entity != entity) { continue; }
-            switch (interaction.event) {
-            case SolTrace::GUI::Data::RayEventType::CREATE:
-            case SolTrace::GUI::Data::RayEventType::VIRTUAL:
-            case SolTrace::GUI::Data::RayEventType::EXIT:
-            case SolTrace::GUI::Data::RayEventType::UNKNOWN: continue;
-            case SolTrace::GUI::Data::RayEventType::ABSORB:
-            case SolTrace::GUI::Data::RayEventType::REFLECT:
-            case SolTrace::GUI::Data::RayEventType::TRANSMIT: break;
-            }
+            const bool is_direct_sun = !has_previous_interaction;
+            const bool comes_immediately_from_selection = previous_is_selected;
+            const bool comes_from_selection = any_earlier_is_selected;
+            has_previous_interaction = true;
+            previous_is_selected = upstream_elements.contains(interaction.entity);
+            any_earlier_is_selected |= previous_is_selected;
 
-            if (!opts.include_direct_sun_rays &&
-                is_direct_sun_interaction(ray, interaction_index)) {
-                continue;
-            }
+            if (interaction.entity != entity) continue;
+            if (!opts.include_direct_sun_rays && is_direct_sun) continue;
+            if (opts.contribution_mode == FluxContribution::ImmediatelyFrom &&
+                !comes_immediately_from_selection) continue;
+            if (opts.contribution_mode == FluxContribution::From &&
+                !comes_from_selection) continue;
 
             if (opts.terminal_interactions_only &&
                 interaction.event !=
@@ -994,6 +1005,8 @@ execute_map_generation_for(Support::TaskControl&                    control,
                 .dni                        = opts.dni,
                 .include_direct_sun_rays    = opts.include_direct_sun_rays,
                 .terminal_interactions_only = opts.terminal_interactions_only,
+                .contribution_mode          = opts.contribution_mode,
+                .upstream_elements          = opts.upstream_elements,
                 .color_map_id               = opts.color_map_id,
                 .color_map_name             = opts.color_map_name,
                 .color_map_source           = opts.color_map_source,
@@ -1059,14 +1072,6 @@ bool FluxMapComputer::start_generate_for(FluxMapRequestId          request,
             &FluxMapComputer::cancel_all,
             task,
             &Support::AsyncTaskBase::cancel);
-
-    // Set up targeted cancelling
-    connect(this,
-            &FluxMapComputer::cancel_specific,
-            task,
-            [request, task](SolTrace::GUI::Data::Entity item) {
-                if (item == request.entity) { task->cancel(); }
-            });
 
     qCDebug(fluxMapLog) << Q_FUNC_INFO << "Job kicked off to thread.";
 

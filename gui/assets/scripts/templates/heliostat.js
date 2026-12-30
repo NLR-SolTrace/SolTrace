@@ -99,7 +99,7 @@
     {
       "id": "focal_length_x",
       "name": "Focal length X",
-      "description": "Facet focal length along X. Set both focal lengths to zero for flat facets.",
+      "description": "Facet focal length along X. Set to zero for no curvature along X.",
       "type": "real",
       "default": 0,
       "minimum": 0,
@@ -109,7 +109,7 @@
     {
       "id": "focal_length_y",
       "name": "Focal length Y",
-      "description": "Facet focal length along Y. Set both focal lengths to zero for flat facets.",
+      "description": "Facet focal length along Y. Set to zero for no curvature along Y.",
       "type": "real",
       "default": 0,
       "minimum": 0,
@@ -376,12 +376,6 @@ const canting = String(canting_method).trim().toUpperCase()
 if (canting !== "NONE" && canting !== "ON_AXIS" && canting !== "OFF_AXIS") {
     throw new Error("Canting method must be NONE, ON_AXIS, or OFF_AXIS")
 }
-if ((focal_length_x === 0.0) !== (focal_length_y === 0.0)) {
-    throw new Error(
-        "Focal lengths must either both be zero (flat) or both be positive"
-    )
-}
-
 const panelWidth = (
     aperture_width - gap_x * (panels_x - 1)
 ) / panels_x
@@ -427,12 +421,14 @@ db.set_material_properties(material, {
     back: mirrorBack,
 })
 
-const surface = focal_length_x === 0.0
+const curvatureX = focal_length_x === 0.0 ? 0.0 : 0.5 / focal_length_x
+const curvatureY = focal_length_y === 0.0 ? 0.0 : 0.5 / focal_length_y
+const surface = curvatureX === 0.0 && curvatureY === 0.0
     ? { surface_type: "FLAT" }
     : {
         surface_type: "PARABOLA",
-        focal_length_x: focal_length_x,
-        focal_length_y: focal_length_y,
+        vertex_curv_x: curvatureX,
+        vertex_curv_y: curvatureY,
     }
 db.set_geometry_properties(geometry, {
     aperture: {

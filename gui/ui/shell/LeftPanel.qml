@@ -41,7 +41,6 @@ ShadowedGlassRectangle {
             Layout.fillWidth: true
 
             available_width: root.available_width
-            show_logos: true
             show_context: true
         }
     }

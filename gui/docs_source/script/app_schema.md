@@ -89,3 +89,55 @@ Example:
 ```js
 scenes.export_json("exports/current_scene.json")
 ```
+
+## sim.list_runners()
+
+List available runner names and numeric IDs.
+
+## sim.status()
+
+Return running, progress, stage, elapsed_seconds, runner and selected result_id.
+
+## sim.list_results()
+
+Return completed simulation results with stable UUIDs, their names, ray counts and flux map counts.
+
+## sim.select_result(result_id)
+
+Select a completed result by UUID. Returns true on success.
+
+## sim.cancel()
+
+Cancel an active trace.
+
+## scenes.list()
+
+List open scenes by index and name, indicating the current scene.
+
+## flux.generate(config)
+
+Asynchronously generate a surface flux map on an element of the selected simulation result. Supply element_id from flux.list_elements(). The returned object contains map_id (a string) and result_id, or error. The configuration object also accepts width/height (1–4096, default 1024), dni (default 1000 W/m²), smoothing_radius (0–8), surface_detail (1–16), color_map_id, include_direct_sun_rays, terminal_interactions_only, contribution_mode (all, immediately_from, from), upstream_elements (numeric entity IDs from the result scene), and result_id to require a particular selected result.
+
+## flux.list_elements(filter)
+
+Query the selected result snapshot by name, tag, offset and limit with numeric element IDs and ray counts. These IDs belong to the result, whose entity mapping can differ from the editable scene.
+
+## flux.list()
+
+List pending and completed maps for the selected result.
+
+## flux.get_stats(map_id)
+
+Poll a map by its string ID. Status is pending, complete, failed, or missing. Completed maps include their display name, peak, average and minimum flux, plotted power, interaction counts, uncertainty and centroid.
+
+## flux.export_map(map_id, relative_path)
+
+Save the selected result's completed map as a PNG, relative to the script working directory. Returns true on success.
+
+## flux.rename_map(map_id, name)
+
+Rename a completed map in the selected result. An empty name restores the default numbered label. Returns true on success.
+
+## flux.delete_map(map_id)
+
+Delete a completed map from the selected result. Returns true on success.

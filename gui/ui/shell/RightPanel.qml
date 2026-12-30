@@ -36,7 +36,7 @@ ShadowedGlassRectangle {
                 id: info_row
                 Layout.fillWidth: true
 
-                text: "Scripting"
+                text: qsTr("Scripting")
                 font.pointSize: 16
                 font.family: "CMU Serif"
                 font.bold: true

@@ -6,11 +6,14 @@
 #include "support/structmodel.h"
 
 #include <QObject>
+#include <QUrl>
 #include <QVector>
 #include <QtTypes>
 #include <entt/entity/fwd.hpp>
 
 #include <vector>
+
+class QTextStream;
 
 namespace SolTrace::GUI::Data {
 
@@ -28,6 +31,9 @@ class AngularOpticalTableModel
     Q_OBJECT
     Q_PROPERTY(int count READ count NOTIFY countChanged)
 
+    QString read_csv(QTextStream& stream);
+    void    write_csv(QTextStream& stream) const;
+
 public:
     explicit AngularOpticalTableModel(QObject* parent = nullptr);
 
@@ -36,16 +42,22 @@ public:
                  int                role = Qt::EditRole) override;
 
     std::vector<SD::AngularTablePoint> points() const;
-    void reset_points(std::vector<SD::AngularTablePoint> const& points);
+    bool reset_points(std::vector<SD::AngularTablePoint> const& points);
 
 public slots:
     void append();
     void remove(int index);
     int  count() const;
 
+    QString import_csv(QUrl const& url);
+    QString export_csv(QUrl const& url) const;
+    bool open_csv_in_browser();
+    bool save_csv_in_browser(QString const& filename) const;
+
 signals:
     void changed();
     void countChanged();
+    void csv_import_failed(QString const& message);
 };
 
 /// QML-facing editor for one optical side of a material group.

@@ -2,32 +2,85 @@
 
 #include "app/app_data.h"
 
+#include <QCoreApplication>
+#include <QLocale>
 #include <QSettings>
+#include <QTranslator>
 
 #include <algorithm>
 
 namespace SolTrace::GUI::App {
 
-static DocumentationModule::Locale locale_from_setting(QVariant const& value) {
-    auto const locale = value.toInt();
-    if (locale == static_cast<int>(DocumentationModule::Locale::ES)) {
-        return DocumentationModule::Locale::ES;
-    }
+static AppData::LanguagePreference load_language_preference() {
+    using Preference = AppData::LanguagePreference;
+    bool ok = false;
+    const auto stored = QSettings().value("Language/locale").toInt(&ok);
+    if (ok && stored == static_cast<int>(Preference::English))
+        return Preference::English;
+    if (ok && stored == static_cast<int>(Preference::Spanish))
+        return Preference::Spanish;
+    if (ok && stored == static_cast<int>(Preference::German))
+        return Preference::German;
+    return Preference::System;
+}
 
-    return DocumentationModule::Locale::EN;
+static DocumentationModule::Locale resolve_ui_locale(
+    AppData::LanguagePreference preference) {
+    using Locale = DocumentationModule::Locale;
+    using Preference = AppData::LanguagePreference;
+    switch (preference) {
+    case Preference::English: return Locale::EN;
+    case Preference::Spanish: return Locale::ES;
+    case Preference::German: return Locale::DE;
+    case Preference::System:
+        for (const auto& name : QLocale::system().uiLanguages()) {
+            switch (QLocale(name).language()) {
+            case QLocale::English: return Locale::EN;
+            case QLocale::Spanish: return Locale::ES;
+            case QLocale::German: return Locale::DE;
+            default: break;
+            }
+        }
+        return Locale::EN;
+    }
+    return Locale::EN;
+}
+
+DocumentationModule::Locale AppSettings::startup_locale() {
+    static const auto locale = resolve_ui_locale(load_language_preference());
+    return locale;
+}
+
+void AppSettings::install_startup_translation(QTranslator& translator) {
+    using Locale = DocumentationModule::Locale;
+    const auto locale = startup_locale();
+
+    if (load_language_preference() != AppData::LanguagePreference::System) {
+        QLocale::setDefault(QLocale(DocumentationModule::locale_code(locale)));
+    }
+    if (locale != Locale::EN) {
+        const auto catalog = QStringLiteral(":/i18n/soltrace_%1.qm")
+                                 .arg(DocumentationModule::locale_code(locale));
+        if (translator.load(catalog)) {
+            QCoreApplication::installTranslator(&translator);
+        } else {
+            qWarning() << "Unable to load UI translation" << catalog;
+        }
+    }
+}
+
+void AppSettings::save_language_preference(AppData const& app) {
+    QSettings().setValue("Language/locale",
+                         static_cast<int>(app.language_preference()));
 }
 
 void AppSettings::load_session(AppData& app) {
     QSettings s;
 
-    auto* docs = app.docs();
     auto* view = app.view();
     auto* sun  = app.sun();
 
-    s.beginGroup("Language");
-    docs->set_locale(locale_from_setting(
-        s.value("locale", static_cast<int>(DocumentationModule::Locale::EN))));
-    s.endGroup();
+    app.set_language_preference(load_language_preference());
 
     s.beginGroup("View");
     view->left_panel()->set_visible(s.value("show_left_panel", true).toBool());
@@ -41,20 +94,16 @@ void AppSettings::load_session(AppData& app) {
     app.set_show_get_started_on_start(
         s.value("show_get_started_on_start", true).toBool());
 
-    auto workflow_phase =
-        s.value("workflow_phase",
-                static_cast<int>(ViewModule::WorkflowPhase::Load))
-            .toInt();
-    if (workflow_phase <= static_cast<int>(ViewModule::WorkflowPhase::Start) ||
-        workflow_phase > static_cast<int>(ViewModule::WorkflowPhase::Analyze)) {
-        workflow_phase = static_cast<int>(ViewModule::WorkflowPhase::Load);
-    }
-    view->set_workflow_phase(
-        static_cast<ViewModule::WorkflowPhase>(workflow_phase));
+    view->set_workflow_phase(ViewModule::WorkflowPhase::Load);
 
     view->set_configure_section(s.value("configure_section", 0).toUInt());
     view->set_simulate_section(s.value("simulate_section", 0).toUInt());
-    view->set_analyze_section(s.value("analyze_section", 0).toUInt());
+    auto analyze_section = s.value("analyze_section", 0).toInt();
+    if (s.value("analyze_section_order", 0).toInt() == 0) {
+        if (analyze_section == 3) analyze_section = 4;
+        else if (analyze_section == 4) analyze_section = 3;
+    }
+    view->set_analyze_section(std::clamp(analyze_section, 0, 4));
 
     view->set_sun_section(s.value("sun_section", 0).toUInt());
     view->set_right_panel_section(s.value("right_panel_section", 0).toUInt());
@@ -65,6 +114,14 @@ void AppSettings::load_session(AppData& app) {
         s.value("info_section", s.value("docs_section", 0)).toUInt());
 
     auto* sim = view->sim();
+    using BlueprintPreset = SimulationViewState::BlueprintPreset;
+    auto const preset = s.value("sim_blueprint_preset").toInt();
+    if (preset == static_cast<int>(BlueprintPreset::Dark) ||
+        preset == static_cast<int>(BlueprintPreset::Paper)) {
+        sim->set_blueprint_preset(static_cast<BlueprintPreset>(preset));
+    } else {
+        sim->set_blueprint_preset(BlueprintPreset::ClassicBlue);
+    }
     sim->set_perspective(static_cast<SimulationViewState::Perspective>(
         s.value("sim_perspective", 0).toInt()));
     sim->set_sun_viz(s.value("sim_sun_viz", true).toBool());
@@ -80,6 +137,8 @@ void AppSettings::load_session(AppData& app) {
         SolTrace::GUI::Data::ColorMapModel::normalized_id(
             s.value("flux_color_map", QStringLiteral("classic")).toString()));
     sim->set_show_grid(s.value("sim_show_grid", true).toBool());
+    sim->set_grid_spacing(
+        s.value("sim_grid_spacing", sim->grid_spacing()).toDouble());
     s.endGroup();
 
     s.beginGroup("Sun");
@@ -131,13 +190,8 @@ void AppSettings::load_session(AppData& app) {
 void AppSettings::save_session(AppData const& app) {
     QSettings s;
 
-    auto const* docs = app.docs();
     auto const* view = app.view();
     auto const* sun  = app.sun();
-
-    s.beginGroup("Language");
-    s.setValue("locale", static_cast<int>(docs->locale()));
-    s.endGroup();
 
     s.beginGroup("View");
     s.setValue("show_left_panel", view->left_panel()->visible());
@@ -147,15 +201,12 @@ void AppSettings::save_session(AppData const& app) {
 
     s.setValue("show_get_started_on_start", app.show_get_started_on_start());
 
-    auto workflow_phase = view->workflow_phase();
-    if (workflow_phase == ViewModule::WorkflowPhase::Start) {
-        workflow_phase = ViewModule::WorkflowPhase::Load;
-    }
-    s.setValue("workflow_phase", workflow_phase);
+    s.remove("workflow_phase");
 
     s.setValue("configure_section", view->configure_section());
     s.setValue("simulate_section", view->simulate_section());
     s.setValue("analyze_section", view->analyze_section());
+    s.setValue("analyze_section_order", 1);
 
     s.setValue("sun_section", view->sun_section());
     s.setValue("right_panel_section", view->right_panel_section());
@@ -164,6 +215,7 @@ void AppSettings::save_session(AppData const& app) {
     s.setValue("info_section", view->info_section());
 
     auto* sim = view->sim();
+    s.setValue("sim_blueprint_preset", static_cast<int>(sim->blueprint_preset()));
     s.setValue("sim_perspective", static_cast<int>(sim->perspective()));
     s.setValue("sim_sun_viz", sim->sun_viz());
     s.setValue("sim_sun_viz_scale", sim->sun_viz_scale());
@@ -174,6 +226,7 @@ void AppSettings::save_session(AppData const& app) {
     s.setValue("flux_color_map",
                app.flux()->pending_flux_maps()->color_map_id());
     s.setValue("sim_show_grid", sim->show_grid());
+    s.setValue("sim_grid_spacing", sim->grid_spacing());
     s.endGroup();
 
     s.beginGroup("Sun");

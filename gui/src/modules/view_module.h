@@ -34,6 +34,8 @@ public slots:
 class SimulationViewState : public QObject {
     Q_OBJECT
     QML_ELEMENT
+    Q_PROPERTY(double grid_spacing READ grid_spacing WRITE set_grid_spacing
+                   NOTIFY grid_spacing_changed)
 
 public:
     enum class Camera { WASD = 0, Orbital = 1 };
@@ -42,6 +44,7 @@ public:
 
     enum class SkyType { Day, Blueprint, Adaptive, Realistic };
     enum class RealisticSkyType { Clear, PartlyCloudy, LowSun };
+    enum class BlueprintPreset { ClassicBlue, Dark, Paper };
 
     explicit SimulationViewState(QObject* parent = nullptr)
         : QObject(parent) { }
@@ -50,6 +53,7 @@ public:
     Q_ENUM(Perspective)
     Q_ENUM(SkyType)
     Q_ENUM(RealisticSkyType)
+    Q_ENUM(BlueprintPreset)
 
     Q_WRITABLE_PROPERTY(Camera, camera, Camera::Orbital)
     Q_WRITABLE_PROPERTY(Perspective, perspective, Perspective::Normal)
@@ -59,6 +63,9 @@ public:
     Q_WRITABLE_PROPERTY(RealisticSkyType,
                         realistic_sky,
                         RealisticSkyType::Clear)
+    Q_WRITABLE_PROPERTY(BlueprintPreset,
+                        blueprint_preset,
+                        BlueprintPreset::ClassicBlue)
 
     Q_WRITABLE_PROPERTY(double, sun_viz_scale, 50)
     Q_WRITABLE_PROPERTY(QColor, sun_color, "yellow")
@@ -68,6 +75,15 @@ public:
     Q_WRITABLE_PROPERTY(unsigned, geometry_subdivision_scale, 2)
 
     Q_WRITABLE_PROPERTY(int, fps_walk_speed, 10)
+
+    double grid_spacing() const { return m_grid_spacing; }
+    void set_grid_spacing(double spacing);
+
+Q_SIGNALS:
+    void grid_spacing_changed();
+
+private:
+    double m_grid_spacing = 1.0;
 };
 
 /// Top-level QML-facing state machine for panels, workflow sections, and view
@@ -89,7 +105,9 @@ public:
         EditElement            = 4,
         PickRay                = 5,
         SelectRayFilterElement = 6,
-        EditPosition           = 7
+        EditPosition           = 7,
+        SelectFluxUpstreamElement = 8,
+        SelectRayVolumeUpstreamElement = 9
     };
 
     Q_ENUM(MouseMode)
@@ -100,7 +118,7 @@ public:
     QOBJECT_READONLY_PROPERTY(SplitPanelData, right_panel)
 
     // Left Panel Section State
-    Q_WRITABLE_PROPERTY(WorkflowPhase, workflow_phase, Configure)
+    Q_WRITABLE_PROPERTY(WorkflowPhase, workflow_phase, Load)
     Q_WRITABLE_PROPERTY(int, configure_section, 0)
     Q_WRITABLE_PROPERTY(int, simulate_section, 0)
     Q_WRITABLE_PROPERTY(int, analyze_section, 0)
